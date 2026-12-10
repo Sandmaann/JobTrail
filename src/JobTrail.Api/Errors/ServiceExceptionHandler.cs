@@ -1,3 +1,4 @@
+using JobTrail.Application.Ai;
 using JobTrail.Application.Common;
 using JobTrail.Domain.Common;
 using Microsoft.AspNetCore.Diagnostics;
@@ -15,7 +16,20 @@ internal sealed class ServiceExceptionHandler(IProblemDetailsService problemDeta
 
     /// <summary>Exceptions this handler turns into responses; they are expected outcomes and not logged as errors.</summary>
     public static bool IsExpected(Exception exception) =>
-        exception is DomainException or NotFoundException or ConflictException or BadHttpRequestException;
+        exception is DomainException or NotFoundException or ConflictException or BadHttpRequestException or AiException;
+
+    /// <summary>
+    /// HTTP status for an AI error code. Failures on the provider's side are 502/504; the AI client logs them
+    /// (and the AI log keeps the details), so the handler treats them as expected.
+    /// </summary>
+    internal static int AiStatusCode(string code) => code switch
+    {
+        AiErrorCodes.Unavailable => StatusCodes.Status503ServiceUnavailable,
+        AiErrorCodes.RateLimited => StatusCodes.Status429TooManyRequests,
+        AiErrorCodes.Timeout => StatusCodes.Status504GatewayTimeout,
+        AiErrorCodes.Refused => StatusCodes.Status422UnprocessableEntity,
+        _ => StatusCodes.Status502BadGateway,
+    };
 
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
@@ -25,6 +39,7 @@ internal sealed class ServiceExceptionHandler(IProblemDetailsService problemDeta
             NotFoundException e => (StatusCodes.Status404NotFound, NotFoundCode, e.Message),
             ConflictException e => (StatusCodes.Status409Conflict, e.Code, e.Message),
             BadHttpRequestException e => (e.StatusCode, ValidationCode, "The request body is invalid."),
+            AiException e => (AiStatusCode(e.Code), e.Code, e.Message),
             _ => null,
         };
         if (problem is not { } p)

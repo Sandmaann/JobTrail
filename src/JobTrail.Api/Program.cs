@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Text.Json.Serialization;
+using JobTrail.Api.Ai;
 using JobTrail.Api.Applications;
 using JobTrail.Api.Auth;
 using JobTrail.Api.Companies;
@@ -79,6 +80,7 @@ app.MapAuthEndpoints();
 app.MapCompanyEndpoints();
 app.MapApplicationEndpoints();
 app.MapImportEndpoints();
+app.MapAiEndpoints();
 app.MapSpaFallback();
 
 if (!isGeneratingOpenApiDocument)

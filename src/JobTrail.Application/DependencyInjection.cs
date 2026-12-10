@@ -1,3 +1,4 @@
+using JobTrail.Application.Ai;
 using JobTrail.Application.Applications;
 using JobTrail.Application.Companies;
 using JobTrail.Application.Import;
@@ -9,7 +10,10 @@ namespace JobTrail.Application;
 
 public static class DependencyInjection
 {
-    /// <summary>Registers the application services. <see cref="Persistence.IJobTrailDbContext"/> comes from Infrastructure.</summary>
+    /// <summary>
+    /// Registers the application services. <see cref="Persistence.IJobTrailDbContext"/>, <see cref="IAiProvider"/> and
+    /// <see cref="AiOptions"/> come from Infrastructure.
+    /// </summary>
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
         services.TryAddSingleton(TimeProvider.System);
@@ -17,6 +21,8 @@ public static class DependencyInjection
         services.AddScoped<IJobApplicationService, JobApplicationService>();
         services.AddScoped<IJobPostingService, JobPostingService>();
         services.AddScoped<ITrackerImportService, TrackerImportService>();
+        services.AddScoped<IAiClient, AiClient>();
+        services.AddScoped<IAiLogService, AiLogService>();
         return services;
     }
 }

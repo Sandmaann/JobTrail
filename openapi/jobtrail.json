@@ -1715,10 +1715,70 @@
           }
         }
       }
+    },
+    "/api/ai/status": {
+      "get": {
+        "tags": [
+          "AI"
+        ],
+        "operationId": "GetAiStatus",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ai/log": {
+      "delete": {
+        "tags": [
+          "AI"
+        ],
+        "summary": "Deletes all AI log entries.",
+        "operationId": "DeleteAiLog",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AiStatus": {
+        "required": [
+          "available",
+          "provider",
+          "model"
+        ],
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "provider": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "model": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "Whether AI features can be used, and with which provider and model."
+      },
       "ApplicationInput": {
         "type": "object",
         "properties": {
@@ -3275,6 +3335,9 @@
     },
     {
       "name": "Import"
+    },
+    {
+      "name": "AI"
     }
   ]
 }

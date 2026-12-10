@@ -1,0 +1,52 @@
+:host {
+  display: block;
+  max-width: 1080px;
+}
+
+.back {
+  margin-bottom: 8px;
+}
+
+.detail-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+
+  h1 {
+    margin: 0;
+  }
+}
+
+.company {
+  font: var(--mat-sys-title-medium);
+  color: var(--mat-sys-on-surface-variant);
+  margin: 4px 0 0;
+}
+
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.status {
+  font: var(--mat-sys-label-large);
+  padding: 6px 12px;
+  border-radius: 16px;
+  background-color: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+}
+
+.archived-note {
+  padding: 8px 16px;
+  border-radius: 8px;
+  background-color: var(--mat-sys-surface-container-high);
+}
+
+.saved {
+  align-self: center;
+}

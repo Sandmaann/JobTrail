@@ -1,5 +1,19 @@
 <mat-toolbar color="primary">
   <a class="brand" routerLink="/">{{ t.app.name }}</a>
+  @if (auth.isLoggedIn()) {
+    <nav>
+      <a
+        mat-button
+        routerLink="/"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        {{ t.nav.applications }}
+      </a>
+      <a mat-button routerLink="/companies" routerLinkActive="active">{{ t.nav.companies }}</a>
+      <a mat-button routerLink="/import" routerLinkActive="active">{{ t.nav.import }}</a>
+    </nav>
+  }
   <span class="spacer"></span>
   @if (auth.isLoggedIn()) {
     <span class="user">{{ auth.email() }}</span>

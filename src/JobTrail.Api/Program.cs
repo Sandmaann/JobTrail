@@ -1,7 +1,13 @@
 using System.Reflection;
+using System.Text.Json.Serialization;
+using JobTrail.Api.Applications;
 using JobTrail.Api.Auth;
+using JobTrail.Api.Companies;
+using JobTrail.Api.Errors;
 using JobTrail.Api.Health;
+using JobTrail.Api.Import;
 using JobTrail.Api.Spa;
+using JobTrail.Application;
 using JobTrail.Infrastructure;
 using JobTrail.Infrastructure.Persistence;
 using JobTrail.Infrastructure.Storage;
@@ -20,16 +26,42 @@ if (isGeneratingOpenApiDocument)
 }
 
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddApplication();
 builder.Services.AddAuth();
 builder.Services.AddProblemDetails();
-builder.Services.AddApiHealthChecks();
-builder.Services.AddOpenApi("v1", options => options.AddDocumentTransformer((document, _, _) =>
+builder.Services.AddExceptionHandler<ServiceExceptionHandler>();
+
+// Unreadable request bodies raise BadHttpRequestException, so they get the same problem response as other errors.
+builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = true);
+builder.Services.ConfigureHttpJsonOptions(options =>
 {
-    document.Info = new OpenApiInfo { Title = "JobTrail API", Version = "v1" };
-    return Task.CompletedTask;
-}));
+    // Enums as text and numbers only as numbers keep the API contract (and the generated client types) strict.
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict;
+});
+builder.Services.AddApiHealthChecks();
+builder.Services.AddOpenApi("v1", options =>
+{
+    options.AddDocumentTransformer((document, _, _) =>
+    {
+        document.Info = new OpenApiInfo { Title = "JobTrail API", Version = "v1" };
+        return Task.CompletedTask;
+    });
+    // XML comments carry the build platform's line endings; keep the committed document the same on Windows and Linux.
+    options.AddSchemaTransformer((schema, _, _) =>
+    {
+        schema.Description = schema.Description?.ReplaceLineEndings("\n");
+        return Task.CompletedTask;
+    });
+});
 
 var app = builder.Build();
+
+app.UseExceptionHandler(new ExceptionHandlerOptions
+{
+    // Validation, not-found and conflict responses are expected outcomes, not errors worth logging.
+    SuppressDiagnosticsCallback = context => ServiceExceptionHandler.IsExpected(context.Exception),
+});
 
 // Order matters: static files first (public app shell), then routing, so fallback endpoints do not shadow files.
 app.UseSpaStaticFiles();
@@ -44,6 +76,9 @@ if (app.Environment.IsDevelopment())
 
 app.MapApiHealthChecks();
 app.MapAuthEndpoints();
+app.MapCompanyEndpoints();
+app.MapApplicationEndpoints();
+app.MapImportEndpoints();
 app.MapSpaFallback();
 
 if (!isGeneratingOpenApiDocument)

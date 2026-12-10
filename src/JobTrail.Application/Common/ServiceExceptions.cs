@@ -1,0 +1,22 @@
+namespace JobTrail.Application.Common;
+
+/// <summary>The requested record does not exist (or was deleted).</summary>
+public sealed class NotFoundException(string entity) : Exception($"{entity} not found.")
+{
+    public string Entity { get; } = entity;
+}
+
+/// <summary>The request conflicts with the current data, e.g. deleting a company that still has applications.</summary>
+public sealed class ConflictException(string code, string message) : Exception(message)
+{
+    public string Code { get; } = code;
+}
+
+/// <summary>Stable error codes of <see cref="ConflictException"/>.</summary>
+public static class ConflictCodes
+{
+    public const string CompanyInUse = "company_in_use";
+
+    /// <summary>The import still has file problems or open decisions; run the preview and resolve them first.</summary>
+    public const string ImportUnresolved = "import_unresolved";
+}

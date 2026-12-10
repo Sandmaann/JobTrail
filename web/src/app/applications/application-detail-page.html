@@ -1,0 +1,136 @@
+<a mat-button routerLink="/" class="back">← {{ t.common.back }}</a>
+
+@if (application(); as a) {
+  <header class="detail-header">
+    <div>
+      <h1>{{ a.posting?.title ?? t.applications.unsolicited }}</h1>
+      <p class="company">
+        <a [routerLink]="['/companies', a.company.id]">{{ a.company.name }}</a>
+      </p>
+    </div>
+    <div class="header-actions">
+      <span class="status">{{ t.applicationStatus[a.status] }}</span>
+      @if (a.nextStatuses.length > 0) {
+        <button
+          mat-stroked-button
+          type="button"
+          class="change-status"
+          [matMenuTriggerFor]="statusMenu"
+        >
+          {{ t.applicationDetail.changeStatus }}
+        </button>
+        <mat-menu #statusMenu="matMenu">
+          @for (s of a.nextStatuses; track s) {
+            <button mat-menu-item type="button" class="status-option" (click)="changeStatus(s)">
+              {{ t.applicationStatus[s] }}
+            </button>
+          }
+        </mat-menu>
+      } @else {
+        <span class="muted">{{ t.applicationDetail.noTransitions }}</span>
+      }
+      @if (a.archivedAt) {
+        <button mat-stroked-button type="button" class="restore" (click)="restore()">
+          {{ t.common.restore }}
+        </button>
+      } @else {
+        <button mat-stroked-button type="button" class="archive" (click)="archive()">
+          {{ t.common.archive }}
+        </button>
+      }
+      <button mat-button type="button" class="delete" (click)="remove()">
+        {{ t.common.delete }}
+      </button>
+    </div>
+  </header>
+
+  @if (a.archivedAt) {
+    <p class="archived-note">{{ archivedSince(a) }}</p>
+  }
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  <section class="card">
+    <h2>{{ t.applicationDetail.details }}</h2>
+    @if (a.lastContactOn) {
+      <p class="muted">{{ t.applicationDetail.lastContact }}: {{ formatDate(a.lastContactOn) }}</p>
+    }
+    <form [formGroup]="form" (ngSubmit)="save()" class="grid details-form" novalidate>
+      <mat-form-field>
+        <mat-label>{{ t.newApplication.appliedOn }}</mat-label>
+        <input matInput type="date" formControlName="appliedOn" />
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ t.newApplication.interest }}</mat-label>
+        <mat-select formControlName="interest">
+          <mat-option [value]="null">{{ t.common.none }}</mat-option>
+          @for (i of interests; track i) {
+            <mat-option [value]="i">{{ i }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ t.applicationDetail.source }}</mat-label>
+        <input matInput formControlName="source" />
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ t.newApplication.nextStep }}</mat-label>
+        <input matInput formControlName="nextStep" />
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ t.newApplication.nextStepDue }}</mat-label>
+        <input matInput type="date" formControlName="nextStepDue" />
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ t.applicationDetail.contactPerson }}</mat-label>
+        <mat-select formControlName="contactPersonId">
+          <mat-option [value]="null">{{ t.common.none }}</mat-option>
+          @for (c of contacts(); track c.id) {
+            <mat-option [value]="c.id">{{ c.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ t.applicationDetail.recruiter }}</mat-label>
+        <mat-select formControlName="recruiterContactId">
+          <mat-option [value]="null">{{ t.common.none }}</mat-option>
+          @for (c of recruiters(); track c.id) {
+            <mat-option [value]="c.id">{{ c.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ t.applicationDetail.postedSalary }}</mat-label>
+        <input matInput type="number" min="0" formControlName="postedSalary" />
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ t.applicationDetail.salaryExpectation }}</mat-label>
+        <input matInput type="number" min="0" formControlName="salaryExpectation" />
+      </mat-form-field>
+      <mat-form-field class="wide">
+        <mat-label>{{ t.applicationDetail.documentsSent }}</mat-label>
+        <input matInput formControlName="documentsSent" />
+      </mat-form-field>
+      <mat-form-field class="wide">
+        <mat-label>{{ t.newApplication.notes }}</mat-label>
+        <textarea matInput rows="3" formControlName="notes"></textarea>
+      </mat-form-field>
+      <div class="actions wide">
+        @if (saved()) {
+          <span class="muted saved">{{ t.common.saved }}</span>
+        }
+        <button mat-flat-button type="submit" class="save" [disabled]="busy()">
+          {{ t.common.save }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <app-history-timeline [application]="a" (changed)="historyChanged($event)" />
+  <app-posting-card [posting]="a.posting" (changed)="postingChanged($event)" />
+} @else if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+} @else {
+  <p>{{ t.common.loading }}</p>
+}

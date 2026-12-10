@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/JobTrail.Api/JobTrail.Api.csproj" />
+    <Project Path="src/JobTrail.Application/JobTrail.Application.csproj" />
+    <Project Path="src/JobTrail.Domain/JobTrail.Domain.csproj" />
+    <Project Path="src/JobTrail.Infrastructure/JobTrail.Infrastructure.csproj" />
+    <Project Path="src/JobTrail.Worker/JobTrail.Worker.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/JobTrail.Api.Tests/JobTrail.Api.Tests.csproj" />
+    <Project Path="tests/JobTrail.Application.Tests/JobTrail.Application.Tests.csproj" />
+    <Project Path="tests/JobTrail.Domain.Tests/JobTrail.Domain.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,126 @@
+<section class="card">
+  <div class="posting-head">
+    <h2>{{ t.applicationDetail.history }}</h2>
+    @if (editing() === null) {
+      <button mat-flat-button type="button" class="add-entry" (click)="startNew()">
+        {{ t.applicationDetail.addEntry }}
+      </button>
+    }
+  </div>
+
+  @if (editing() !== null) {
+    <form [formGroup]="form" (ngSubmit)="save()" class="grid entry-form" novalidate>
+      <h3 class="wide">
+        {{ editing() === 'new' ? t.applicationDetail.addEntry : t.applicationDetail.editEntry }}
+      </h3>
+      <mat-form-field>
+        <mat-label>{{ t.applicationDetail.occurredOn }}</mat-label>
+        <input matInput type="date" formControlName="occurredOn" />
+        @if (form.controls.occurredOn.hasError('required')) {
+          <mat-error>{{ t.errors.required }}</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ t.applicationDetail.type }}</mat-label>
+        <mat-select formControlName="type">
+          @for (type of types; track type) {
+            <mat-option [value]="type">{{ t.historyType[type] }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ t.applicationDetail.direction }}</mat-label>
+        <mat-select formControlName="direction">
+          @for (direction of directions; track direction) {
+            <mat-option [value]="direction">{{ t.historyDirection[direction] }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ t.applicationDetail.participant }}</mat-label>
+        <input matInput formControlName="participant" />
+      </mat-form-field>
+      <mat-form-field class="wide">
+        <mat-label>{{ t.applicationDetail.content }}</mat-label>
+        <textarea matInput rows="3" formControlName="content"></textarea>
+      </mat-form-field>
+      <mat-form-field class="wide">
+        <mat-label>{{ t.applicationDetail.feedback }}</mat-label>
+        <textarea matInput rows="2" formControlName="feedback"></textarea>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ t.applicationDetail.entryNextStep }}</mat-label>
+        <input matInput formControlName="nextStep" />
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ t.applicationDetail.entryNextStepDue }}</mat-label>
+        <input matInput type="date" formControlName="nextStepDue" />
+      </mat-form-field>
+      @if (replyCandidates().length > 0) {
+        <mat-form-field>
+          <mat-label>{{ t.applicationDetail.inReplyTo }}</mat-label>
+          <mat-select formControlName="inReplyToId">
+            <mat-option [value]="null">{{ t.common.none }}</mat-option>
+            @for (candidate of replyCandidates(); track candidate.id) {
+              <mat-option [value]="candidate.id">{{ label(candidate) }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      }
+      <div class="actions wide">
+        <button mat-button type="button" (click)="cancel()">{{ t.common.cancel }}</button>
+        <button mat-flat-button type="submit" [disabled]="busy()">{{ t.common.save }}</button>
+      </div>
+    </form>
+  }
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  @if (entries().length === 0) {
+    <p class="muted">{{ t.applicationDetail.noHistory }}</p>
+  } @else {
+    <ol class="timeline">
+      @for (entry of entries(); track entry.id) {
+        <li class="entry">
+          <div class="entry-head">
+            <span>{{ formatDate(entry.occurredOn) }}</span>
+            <span class="entry-type">{{ t.historyType[entry.type] }}</span>
+            <span class="entry-meta">{{ t.historyDirection[entry.direction] }}</span>
+            @if (entry.participant) {
+              <span class="entry-meta">{{ entry.participant }}</span>
+            }
+            <span class="entry-actions">
+              <button mat-button type="button" class="edit-entry" (click)="startEdit(entry)">
+                {{ t.common.edit }}
+              </button>
+              <button mat-button type="button" class="delete-entry" (click)="remove(entry)">
+                {{ t.common.delete }}
+              </button>
+            </span>
+          </div>
+          @if (replyLabel(entry.inReplyToId); as reply) {
+            <div class="entry-meta">{{ t.applicationDetail.inReplyTo }}: {{ reply }}</div>
+          }
+          @if (entry.content) {
+            <p class="entry-text">{{ entry.content }}</p>
+          }
+          @if (entry.feedback) {
+            <p class="entry-text">
+              <strong>{{ t.applicationDetail.feedback }}:</strong> {{ entry.feedback }}
+            </p>
+          }
+          @if (entry.nextStep) {
+            <div class="entry-meta">
+              {{ t.applicationDetail.entryNextStep }}: {{ entry.nextStep }}
+              @if (entry.nextStepDue) {
+                ({{ formatDate(entry.nextStepDue) }})
+              }
+            </div>
+          }
+        </li>
+      }
+    </ol>
+  }
+</section>

@@ -23,5 +23,11 @@ export const routes: Routes = [
       import('./applications/new-application-page').then((m) => m.NewApplicationPage),
     canActivate: [authGuard],
   },
+  {
+    path: 'applications/:id',
+    loadComponent: () =>
+      import('./applications/application-detail-page').then((m) => m.ApplicationDetailPage),
+    canActivate: [authGuard],
+  },
   { path: '**', redirectTo: '' },
 ];

@@ -1,0 +1,16 @@
+using JobTrail.Application.Companies;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+
+namespace JobTrail.Application;
+
+public static class DependencyInjection
+{
+    /// <summary>Registers the application services. <see cref="Persistence.IJobTrailDbContext"/> comes from Infrastructure.</summary>
+    public static IServiceCollection AddApplication(this IServiceCollection services)
+    {
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddScoped<ICompanyService, CompanyService>();
+        return services;
+    }
+}

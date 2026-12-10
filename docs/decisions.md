@@ -91,3 +91,8 @@ Short log of decisions: date, question, decision, reason. One entry per decision
 - **Question:** How are history rows and status values of the tracker mapped during import?
 - **Decision:** History rows are matched to applications by normalized company name; when a company has several applications, the user chooses in the preview. Status: Interesse → preparing, Beworben → applied, Gespräch → interview, Angebot → offer, Absage → rejected; unknown values are mapped by the user in the preview. Rows already imported (same company, title and application date) are skipped.
 - **Reason:** The tracker links history only by company name; a preview avoids wrong assignments.
+
+## 2026-12-10 – Data access in application services
+- **Question:** How do application services in `JobTrail.Application` access the database without referencing Infrastructure?
+- **Decision:** `JobTrail.Application` references the EF Core core package and defines `IJobTrailDbContext` (entity sets and `SaveChangesAsync`); the EF Core context in Infrastructure implements it. Services query with LINQ. No database provider in `Application`; the architecture test checks this.
+- **Reason:** Simplest option that keeps the layer rule; repositories per aggregate would add code without a concrete need in a single-user tool.

@@ -1,0 +1,23 @@
+using JobTrail.Domain.Applications;
+using JobTrail.Domain.Companies;
+using JobTrail.Domain.Postings;
+using Microsoft.EntityFrameworkCore;
+
+namespace JobTrail.Application.Persistence;
+
+/// <summary>
+/// Data access for application services. Implemented by the EF Core context in Infrastructure; services query with LINQ.
+/// Archived records are filtered out unless <see cref="ArchivedFilter.IncludeArchived{T}(IQueryable{T})"/> is used.
+/// </summary>
+public interface IJobTrailDbContext
+{
+    DbSet<Company> Companies { get; }
+
+    DbSet<Contact> Contacts { get; }
+
+    DbSet<JobPosting> JobPostings { get; }
+
+    DbSet<JobApplication> Applications { get; }
+
+    Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+}

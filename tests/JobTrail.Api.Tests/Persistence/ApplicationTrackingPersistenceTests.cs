@@ -1,4 +1,5 @@
 using JobTrail.Api.Tests.Infrastructure;
+using JobTrail.Application.Persistence;
 using JobTrail.Domain.Applications;
 using JobTrail.Domain.Companies;
 using JobTrail.Domain.Postings;

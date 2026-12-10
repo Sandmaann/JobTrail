@@ -1,0 +1,112 @@
+<section class="card">
+  <h2>{{ t.applicationDetail.posting }}</h2>
+  @if (posting(); as p) {
+    @if (editing()) {
+      <form [formGroup]="form" (ngSubmit)="save(p)" class="grid" novalidate>
+        <mat-form-field class="wide">
+          <mat-label>{{ t.applicationDetail.postingTitle }}</mat-label>
+          <input matInput formControlName="title" />
+          @if (form.controls.title.hasError('required')) {
+            <mat-error>{{ t.errors.required }}</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ t.applicationDetail.location }}</mat-label>
+          <input matInput formControlName="location" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ t.applicationDetail.remote }}</mat-label>
+          <input matInput formControlName="remote" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ t.applicationDetail.salary }}</mat-label>
+          <input matInput formControlName="salary" />
+        </mat-form-field>
+        <mat-form-field class="wide">
+          <mat-label>{{ t.applicationDetail.description }}</mat-label>
+          <textarea matInput rows="10" formControlName="description"></textarea>
+        </mat-form-field>
+        <div class="actions wide">
+          <button mat-button type="button" (click)="editing.set(false)">
+            {{ t.common.cancel }}
+          </button>
+          <button mat-flat-button type="submit" [disabled]="busy()">{{ t.common.save }}</button>
+        </div>
+      </form>
+    } @else {
+      <div class="posting-head">
+        <h3 class="posting-title">{{ p.title }}</h3>
+        <button mat-button type="button" class="edit-posting" (click)="startEdit(p)">
+          {{ t.common.edit }}
+        </button>
+      </div>
+      <dl class="facts">
+        @if (p.location) {
+          <dt>{{ t.applicationDetail.location }}</dt>
+          <dd>{{ p.location }}</dd>
+        }
+        @if (p.remote) {
+          <dt>{{ t.applicationDetail.remote }}</dt>
+          <dd>{{ p.remote }}</dd>
+        }
+        @if (p.salary) {
+          <dt>{{ t.applicationDetail.salary }}</dt>
+          <dd>{{ p.salary }}</dd>
+        }
+      </dl>
+      <h3>{{ t.applicationDetail.links }}</h3>
+      <ul class="links">
+        @for (s of p.sightings; track s.id) {
+          <li>
+            @if (s.url) {
+              <a [href]="s.url" target="_blank" rel="noopener noreferrer">{{ s.source }}</a>
+            } @else {
+              {{ s.source }}
+            }
+          </li>
+        }
+      </ul>
+      @if (addingLink()) {
+        <form [formGroup]="linkForm" (ngSubmit)="addLink(p)" class="grid" novalidate>
+          <mat-form-field>
+            <mat-label>{{ t.applicationDetail.linkSource }}</mat-label>
+            <input matInput formControlName="source" />
+            @if (linkForm.controls.source.hasError('required')) {
+              <mat-error>{{ t.errors.required }}</mat-error>
+            }
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>{{ t.applicationDetail.linkUrl }}</mat-label>
+            <input matInput type="url" formControlName="url" />
+            @if (linkForm.controls.url.hasError('required')) {
+              <mat-error>{{ t.errors.required }}</mat-error>
+            } @else if (linkForm.controls.url.hasError('pattern')) {
+              <mat-error>{{ t.errors.invalid_url }}</mat-error>
+            }
+          </mat-form-field>
+          <div class="actions wide">
+            <button mat-button type="button" (click)="addingLink.set(false)">
+              {{ t.common.cancel }}
+            </button>
+            <button mat-flat-button type="submit" [disabled]="busy()">{{ t.common.save }}</button>
+          </div>
+        </form>
+      } @else {
+        <button mat-button type="button" class="add-link" (click)="addingLink.set(true)">
+          {{ t.applicationDetail.addLink }}
+        </button>
+      }
+      <h3>{{ t.applicationDetail.description }}</h3>
+      @if (p.description) {
+        <p class="description">{{ p.description }}</p>
+      } @else {
+        <p class="muted">{{ t.applicationDetail.noDescription }}</p>
+      }
+    }
+    @if (error(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+  } @else {
+    <p class="muted">{{ t.applicationDetail.unsolicited }}</p>
+  }
+</section>

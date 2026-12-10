@@ -1,0 +1,28 @@
+# syntax=docker/dockerfile:1
+# JobTrail worker: scheduled background jobs. Build context: repository root.
+
+FROM mcr.microsoft.com/dotnet/sdk:10.0-alpine AS build
+WORKDIR /src
+COPY global.json Directory.Build.props Directory.Packages.props .editorconfig ./
+COPY src/JobTrail.Domain/*.csproj src/JobTrail.Domain/packages.lock.json src/JobTrail.Domain/
+COPY src/JobTrail.Application/*.csproj src/JobTrail.Application/packages.lock.json src/JobTrail.Application/
+COPY src/JobTrail.Infrastructure/*.csproj src/JobTrail.Infrastructure/packages.lock.json src/JobTrail.Infrastructure/
+COPY src/JobTrail.Worker/*.csproj src/JobTrail.Worker/packages.lock.json src/JobTrail.Worker/
+RUN dotnet restore src/JobTrail.Worker/JobTrail.Worker.csproj --locked-mode
+COPY src/ src/
+RUN dotnet publish src/JobTrail.Worker/JobTrail.Worker.csproj -c Release --no-restore -o /app
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine
+RUN apk add --no-cache icu-libs tzdata
+ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false \
+    DOTNET_gcServer=0 \
+    DOTNET_GCConserveMemory=5 \
+    Kestrel__Endpoints__Http__Url=http://+:8081 \
+    Storage__DataDirectory=/data
+WORKDIR /app
+COPY --from=build /app ./
+USER $APP_UID
+EXPOSE 8081
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+    CMD wget -q -O /dev/null http://127.0.0.1:8081/health || exit 1
+ENTRYPOINT ["dotnet", "JobTrail.Worker.dll"]

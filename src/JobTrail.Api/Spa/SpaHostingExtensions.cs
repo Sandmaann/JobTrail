@@ -9,17 +9,23 @@ public static partial class SpaHostingExtensions
 {
     private const string IndexFile = "index.html";
 
-    public static WebApplication MapSpa(this WebApplication app)
+    private static readonly StaticFileOptions StaticFileOptions = new() { OnPrepareResponse = SetCacheHeaders };
+
+    /// <summary>Static files of the web app. Runs before authentication: the app shell is public, the API is not.</summary>
+    public static WebApplication UseSpaStaticFiles(this WebApplication app)
     {
-        var staticFileOptions = new StaticFileOptions { OnPrepareResponse = SetCacheHeaders };
+        app.UseStaticFiles(StaticFileOptions);
+        return app;
+    }
 
-        app.UseStaticFiles(staticFileOptions);
-
+    public static WebApplication MapSpaFallback(this WebApplication app)
+    {
         // Unknown API and health paths must stay 404 instead of returning the SPA.
-        app.MapFallback("/api/{**path}", () => Results.NotFound());
-        app.MapFallback("/health/{**path}", () => Results.NotFound());
-        app.MapFallbackToFile(IndexFile, staticFileOptions);
-
+        app.MapFallback("/api/{**path}", () => Results.NotFound()).AllowAnonymous();
+        app.MapFallback("/health/{**path}", () => Results.NotFound()).AllowAnonymous();
+        // Missing files (paths with an extension) are 404, not 401 from the authorization fallback policy.
+        app.MapFallback("{*path:file}", () => Results.NotFound()).AllowAnonymous();
+        app.MapFallbackToFile(IndexFile, StaticFileOptions).AllowAnonymous();
         return app;
     }
 

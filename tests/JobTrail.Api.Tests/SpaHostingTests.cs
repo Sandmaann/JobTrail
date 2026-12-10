@@ -58,7 +58,8 @@ public sealed class SpaHostingTests : IDisposable
     [InlineData("/api/does-not-exist")]
     [InlineData("/api")]
     [InlineData("/health/unknown")]
-    public async Task Unknown_api_and_health_paths_return_404_instead_of_the_app(string path)
+    [InlineData("/missing-ABCD1234.js")]
+    public async Task Unknown_api_health_and_file_paths_return_404_instead_of_the_app(string path)
     {
         var response = await GetAsync(path);
 

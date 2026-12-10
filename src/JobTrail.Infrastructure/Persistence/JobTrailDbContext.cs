@@ -1,4 +1,5 @@
 using JobTrail.Application.Persistence;
+using JobTrail.Domain.Ai;
 using JobTrail.Domain.Applications;
 using JobTrail.Domain.Companies;
 using JobTrail.Domain.Postings;
@@ -20,6 +21,8 @@ public sealed class JobTrailDbContext(DbContextOptions<JobTrailDbContext> option
     public DbSet<JobPosting> JobPostings => Set<JobPosting>();
 
     public DbSet<JobApplication> Applications => Set<JobApplication>();
+
+    public DbSet<AiCallLog> AiCallLogs => Set<AiCallLog>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

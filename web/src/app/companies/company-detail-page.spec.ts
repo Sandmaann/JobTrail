@@ -90,8 +90,9 @@ describe('CompanyDetailPage', () => {
       de.applicationStatus.Interview,
     );
     const postingLinks = element.querySelectorAll<HTMLAnchorElement>('.company-postings a');
-    expect(postingLinks[0].href).toBe('https://jobs.example.com/1');
-    expect(postingLinks[1].getAttribute('href')).toBe(`/applications/${applicationId}`);
+    expect(postingLinks[0].getAttribute('href')).toBe('/postings/posting-1');
+    expect(postingLinks[1].href).toBe('https://jobs.example.com/1');
+    expect(postingLinks[2].getAttribute('href')).toBe(`/applications/${applicationId}`);
   });
 
   it('asks for all applications and postings of the company, archived included', async () => {

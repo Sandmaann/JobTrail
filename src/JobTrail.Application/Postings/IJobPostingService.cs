@@ -6,6 +6,13 @@ public interface IJobPostingService
     /// <summary>Postings of a company, newest first; archived ones only when requested.</summary>
     Task<IReadOnlyList<JobPostingSummary>> ListAsync(Guid companyId, bool includeArchived, CancellationToken cancellationToken);
 
+    /// <summary>Postings without any application, newest first.</summary>
+    Task<IReadOnlyList<SavedPostingSummary>> ListSavedAsync(bool includeArchived, CancellationToken cancellationToken);
+
+    Task ArchiveAsync(Guid id, CancellationToken cancellationToken);
+
+    Task RestoreAsync(Guid id, CancellationToken cancellationToken);
+
     Task<JobPostingResponse> GetAsync(Guid id, CancellationToken cancellationToken);
 
     Task<JobPostingResponse> UpdateAsync(Guid id, JobPostingInput input, CancellationToken cancellationToken);

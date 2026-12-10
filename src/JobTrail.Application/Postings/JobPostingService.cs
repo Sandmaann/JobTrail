@@ -32,6 +32,43 @@ internal sealed class JobPostingService(IJobTrailDbContext db, TimeProvider time
             .ToList();
     }
 
+    public async Task<IReadOnlyList<SavedPostingSummary>> ListSavedAsync(bool includeArchived, CancellationToken cancellationToken)
+    {
+        var postings = await db.JobPostings.IncludeArchived()
+            .Where(p => includeArchived || p.ArchivedAt == null)
+            .Where(p => !db.Applications.IncludeArchived().Any(a => a.JobPostingId == p.Id))
+            .ToListAsync(cancellationToken);
+        var companyIds = postings.Select(p => p.CompanyId).Distinct().ToList();
+        var companies = await db.Companies.IncludeArchived()
+            .Where(c => companyIds.Contains(c.Id))
+            .ToDictionaryAsync(c => c.Id, c => c.Name, cancellationToken);
+
+        return postings
+            .OrderByDescending(p => p.CreatedAt)
+            .Select(p => new SavedPostingSummary(
+                p.Id,
+                p.Title,
+                p.CompanyId,
+                companies.GetValueOrDefault(p.CompanyId, string.Empty),
+                p.Location,
+                p.Sightings.OrderBy(s => s.SeenAt).Select(s => s.Url).FirstOrDefault(u => u != null),
+                p.CreatedAt,
+                p.ArchivedAt))
+            .ToList();
+    }
+
+    public async Task ArchiveAsync(Guid id, CancellationToken cancellationToken)
+    {
+        (await FindAsync(id, cancellationToken)).Archive(time.GetUtcNow());
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task RestoreAsync(Guid id, CancellationToken cancellationToken)
+    {
+        (await FindAsync(id, cancellationToken)).Restore();
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
     public async Task<JobPostingResponse> GetAsync(Guid id, CancellationToken cancellationToken) =>
         (await FindAsync(id, cancellationToken)).ToResponse();
 

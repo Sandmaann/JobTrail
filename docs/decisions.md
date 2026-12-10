@@ -96,3 +96,8 @@ Short log of decisions: date, question, decision, reason. One entry per decision
 - **Question:** How do application services in `JobTrail.Application` access the database without referencing Infrastructure?
 - **Decision:** `JobTrail.Application` references the EF Core core package and defines `IJobTrailDbContext` (entity sets and `SaveChangesAsync`); the EF Core context in Infrastructure implements it. Services query with LINQ. No database provider in `Application`; the architecture test checks this.
 - **Reason:** Simplest option that keeps the layer rule; repositories per aggregate would add code without a concrete need in a single-user tool.
+
+## 2026-12-10 – Major version updates from Dependabot
+- **Question:** How to handle Dependabot PRs for .NET 11 and TypeScript 7 (#33, #34, #37, #38), which fail or mix major versions?
+- **Decision:** Stay on .NET 10 (LTS). Dependabot ignores major updates for `Microsoft.*`, `dotnet-ef`, the `mcr.microsoft.com/dotnet/*` images and `typescript`; minor, patch and security updates stay automatic. Major upgrades are planned as their own issue (e.g. the next LTS).
+- **Reason:** Fits the plan (LTS, low maintenance) and avoids a steady stream of failing PRs. TypeScript majors depend on Angular support.

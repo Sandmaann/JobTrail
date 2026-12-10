@@ -1,0 +1,12 @@
+# gitleaks configuration: default rules plus project allowlist.
+title = "JobTrail gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Generated or third-party files without secrets"
+paths = [
+  '''(^|/)package-lock\.json$''',
+  '''(^|/)packages\.lock\.json$''',
+]

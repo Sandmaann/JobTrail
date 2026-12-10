@@ -21,6 +21,14 @@ JobTrail does not scrape job portals. The browser extension (planned) reads only
 
 Requirements: .NET 10 SDK, Node.js (LTS), Docker (optional, for the compose setup), [gitleaks](https://github.com/gitleaks/gitleaks).
 
+### Secret scanning
+
+A pre-commit hook runs [gitleaks](https://github.com/gitleaks/gitleaks) on staged changes and blocks commits that contain secrets. Install the gitleaks binary (for example `winget install gitleaks`, `brew install gitleaks` or a release from GitHub), then enable the hook once per clone:
+
+```sh
+git config core.hooksPath .githooks
+```
+
 Details follow as the foundation is built.
 
 ## License

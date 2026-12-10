@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # JobTrail worker: scheduled background jobs. Build context: repository root.
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0-alpine AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0-alpine AS build
 WORKDIR /src
 COPY global.json Directory.Build.props Directory.Packages.props .editorconfig ./
 COPY src/JobTrail.Domain/*.csproj src/JobTrail.Domain/packages.lock.json src/JobTrail.Domain/
@@ -12,7 +12,7 @@ RUN dotnet restore src/JobTrail.Worker/JobTrail.Worker.csproj --locked-mode
 COPY src/ src/
 RUN dotnet publish src/JobTrail.Worker/JobTrail.Worker.csproj -c Release --no-restore -o /app
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine
+FROM mcr.microsoft.com/dotnet/aspnet:11.0-alpine
 RUN apk add --no-cache icu-libs tzdata
 ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false \
     DOTNET_gcServer=0 \

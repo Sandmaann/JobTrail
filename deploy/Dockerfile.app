@@ -11,7 +11,7 @@ COPY web/ ./
 RUN npm run build
 
 # --- API -------------------------------------------------------------------
-FROM mcr.microsoft.com/dotnet/sdk:10.0-alpine AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0-alpine AS build
 WORKDIR /src
 COPY global.json Directory.Build.props Directory.Packages.props .editorconfig ./
 COPY src/JobTrail.Domain/*.csproj src/JobTrail.Domain/packages.lock.json src/JobTrail.Domain/
@@ -25,7 +25,7 @@ RUN dotnet publish src/JobTrail.Api/JobTrail.Api.csproj -c Release --no-restore 
     -p:OpenApiGenerateDocuments=false
 
 # --- Runtime ---------------------------------------------------------------
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine
+FROM mcr.microsoft.com/dotnet/aspnet:11.0-alpine
 # ICU for culture-aware text handling (German), tzdata for TZ.
 RUN apk add --no-cache icu-libs tzdata
 ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false \

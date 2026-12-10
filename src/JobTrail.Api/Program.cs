@@ -1,4 +1,5 @@
 using System.Reflection;
+using JobTrail.Api.Spa;
 using JobTrail.Infrastructure;
 using JobTrail.Infrastructure.Persistence;
 using Microsoft.OpenApi;
@@ -18,6 +19,8 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
+
+app.MapSpa();
 
 // The build generates openapi/jobtrail.json by starting this app through GetDocument.Insider.
 // That run must not touch the data directory (it does not exist on CI runners).

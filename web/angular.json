@@ -30,7 +30,11 @@
                 "input": "public"
               }
             ],
-            "styles": ["src/styles.scss"]
+            "styles": ["src/styles.scss"],
+            "outputPath": {
+              "base": "../src/JobTrail.Api/wwwroot",
+              "browser": ""
+            }
           },
           "configurations": {
             "production": {

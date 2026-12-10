@@ -15,6 +15,7 @@ public static class SchedulingServiceCollectionExtensions
 
         services.AddSingleton<SchedulerHeartbeat>();
         services.AddScoped<IScheduledJob, HeartbeatJob>();
+        services.AddScoped<IScheduledJob, AiLogRetentionJob>();
         services.AddHostedService<SchedulerService>();
 
         return services;

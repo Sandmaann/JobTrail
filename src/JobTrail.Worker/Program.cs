@@ -1,15 +1,26 @@
 using JobTrail.Infrastructure;
 using JobTrail.Worker.Database;
+using JobTrail.Worker.Health;
 using JobTrail.Worker.Scheduling;
 
-var builder = Host.CreateApplicationBuilder(args);
+// A slim web host: the worker only serves /health (internal port, not published by compose).
+var builder = WebApplication.CreateSlimBuilder(args);
 
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<DatabaseReadiness>();
 builder.Services.AddHostedService<DatabaseReadinessService>();
 builder.Services.AddScheduling(builder.Configuration);
+builder.Services.AddSingleton<SchedulerHealthCheck>();
+builder.Services.AddHealthChecks()
+    .AddCheck<DatabaseReadyHealthCheck>(DatabaseReadyHealthCheck.Name)
+    .AddCheck<SchedulerHealthCheck>(SchedulerHealthCheck.Name);
 
-var host = builder.Build();
+var app = builder.Build();
 
-await host.RunAsync();
+app.MapHealthChecks("/health");
+
+await app.RunAsync();
+
+/// <summary>Entry point; public for integration tests.</summary>
+public partial class Program;

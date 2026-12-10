@@ -4,6 +4,14 @@
   font: var(--mat-sys-title-large);
 }
 
+nav {
+  margin-left: 24px;
+
+  .active {
+    text-decoration: underline;
+  }
+}
+
 .spacer {
   flex: 1 1 auto;
 }

@@ -1,12 +1,27 @@
 import { Routes } from '@angular/router';
 import { authGuard, loginGuard, setupGuard } from './auth/auth.guards';
-import { LoginPage } from './auth/login-page';
-import { SetupPage } from './auth/setup-page';
-import { Home } from './home/home';
 
 export const routes: Routes = [
-  { path: 'setup', component: SetupPage, canActivate: [setupGuard] },
-  { path: 'login', component: LoginPage, canActivate: [loginGuard] },
-  { path: '', component: Home, canActivate: [authGuard] },
+  {
+    path: 'setup',
+    loadComponent: () => import('./auth/setup-page').then((m) => m.SetupPage),
+    canActivate: [setupGuard],
+  },
+  {
+    path: 'login',
+    loadComponent: () => import('./auth/login-page').then((m) => m.LoginPage),
+    canActivate: [loginGuard],
+  },
+  {
+    path: '',
+    loadComponent: () => import('./applications/applications-page').then((m) => m.ApplicationsPage),
+    canActivate: [authGuard],
+  },
+  {
+    path: 'applications/new',
+    loadComponent: () =>
+      import('./applications/new-application-page').then((m) => m.NewApplicationPage),
+    canActivate: [authGuard],
+  },
   { path: '**', redirectTo: '' },
 ];

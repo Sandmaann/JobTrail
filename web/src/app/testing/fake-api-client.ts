@@ -6,26 +6,39 @@ export interface FakeResponse {
   error?: unknown;
 }
 
-type Handler = (body: unknown) => FakeResponse | Promise<FakeResponse>;
+type Method = 'GET' | 'POST' | 'PUT' | 'DELETE';
+
+interface RequestInit {
+  body?: unknown;
+  params?: { path?: Record<string, unknown>; query?: Record<string, unknown> };
+}
+
+type Handler = (body: unknown, init: RequestInit) => FakeResponse | Promise<FakeResponse>;
 
 /**
  * Minimal stand-in for the openapi-fetch client: routes `METHOD path` to handlers and records calls.
  * Unknown routes answer 404.
  */
 export class FakeApiClient {
-  readonly calls: { method: string; path: string; body: unknown }[] = [];
+  readonly calls: {
+    method: string;
+    path: string;
+    body: unknown;
+    params?: RequestInit['params'];
+  }[] = [];
   private readonly handlers = new Map<string, Handler>();
 
-  on(method: 'GET' | 'POST', path: string, handler: Handler | FakeResponse): this {
+  /** `path` is the OpenAPI path template, e.g. `/api/applications/{id}`. */
+  on(method: Method, path: string, handler: Handler | FakeResponse): this {
     this.handlers.set(`${method} ${path}`, typeof handler === 'function' ? handler : () => handler);
     return this;
   }
 
   asClient(): ApiClient {
-    const call = (method: string) => async (path: string, init?: { body?: unknown }) => {
-      this.calls.push({ method, path, body: init?.body });
+    const call = (method: Method) => async (path: string, init?: RequestInit) => {
+      this.calls.push({ method, path, body: init?.body, params: init?.params });
       const handler = this.handlers.get(`${method} ${path}`);
-      const result = handler ? await handler(init?.body) : { status: 404 };
+      const result = handler ? await handler(init?.body, init ?? {}) : { status: 404 };
       const ok = result.status >= 200 && result.status < 300;
       return {
         data: ok ? result.data : undefined,
@@ -33,7 +46,12 @@ export class FakeApiClient {
         response: { ok, status: result.status } as Response,
       };
     };
-    return { GET: call('GET'), POST: call('POST') } as unknown as ApiClient;
+    return {
+      GET: call('GET'),
+      POST: call('POST'),
+      PUT: call('PUT'),
+      DELETE: call('DELETE'),
+    } as unknown as ApiClient;
   }
 }
 

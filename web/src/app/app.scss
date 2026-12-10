@@ -4,6 +4,15 @@
   font: var(--mat-sys-title-large);
 }
 
+.spacer {
+  flex: 1 1 auto;
+}
+
+.user {
+  font: var(--mat-sys-body-medium);
+  margin-right: 8px;
+}
+
 main {
   padding: 24px;
 }

@@ -1,4 +1,6 @@
+using JobTrail.Application.Applications;
 using JobTrail.Application.Companies;
+using JobTrail.Application.Postings;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -11,6 +13,8 @@ public static class DependencyInjection
     {
         services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<ICompanyService, CompanyService>();
+        services.AddScoped<IJobApplicationService, JobApplicationService>();
+        services.AddScoped<IJobPostingService, JobPostingService>();
         return services;
     }
 }

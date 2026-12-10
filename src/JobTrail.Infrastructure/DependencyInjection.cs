@@ -1,3 +1,4 @@
+using JobTrail.Application.Persistence;
 using JobTrail.Infrastructure.Persistence;
 using JobTrail.Infrastructure.Storage;
 using Microsoft.EntityFrameworkCore;
@@ -19,6 +20,7 @@ public static class DependencyInjection
 
         services.AddDbContext<JobTrailDbContext>((sp, options) =>
             options.UseSqlite(SqliteConnectionStrings.ForDataDirectory(sp.GetRequiredService<DataDirectory>().Path)));
+        services.AddScoped<IJobTrailDbContext>(sp => sp.GetRequiredService<JobTrailDbContext>());
         services.AddScoped<IDatabaseMigrator, DatabaseMigrator>();
 
         return services;

@@ -4,4 +4,9 @@
     <ProjectReference Include="..\JobTrail.Domain\JobTrail.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- EF Core core only (no provider): services query through IJobTrailDbContext, see docs/decisions.md. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+  </ItemGroup>
+
 </Project>

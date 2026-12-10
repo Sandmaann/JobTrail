@@ -1,5 +1,6 @@
 using JobTrail.Application.Ai;
 using JobTrail.Application.Applications;
+using JobTrail.Application.Capture;
 using JobTrail.Application.Companies;
 using JobTrail.Application.Import;
 using JobTrail.Application.Postings;
@@ -23,6 +24,7 @@ public static class DependencyInjection
         services.AddScoped<ITrackerImportService, TrackerImportService>();
         services.AddScoped<IAiClient, AiClient>();
         services.AddScoped<IAiLogService, AiLogService>();
+        services.AddScoped<IPostingExtractor, PostingExtractor>();
         return services;
     }
 }

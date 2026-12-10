@@ -66,3 +66,8 @@ Short log of decisions: date, question, decision, reason. One entry per decision
 - **Question:** Which Angular setup?
 - **Decision:** Latest stable Angular, the CLI's default test runner, angular-eslint and Prettier. All UI strings in `web/src/app/i18n/de.ts`.
 - **Reason:** Defaults keep maintenance low; one string file allows i18n later.
+
+## 2026-12-10 – Major version updates from Dependabot
+- **Question:** How to handle Dependabot PRs for .NET 11 and TypeScript 7 (#33, #34, #37, #38), which fail or mix major versions?
+- **Decision:** Stay on .NET 10 (LTS). Dependabot ignores major updates for `Microsoft.*`, `dotnet-ef`, the `mcr.microsoft.com/dotnet/*` images and `typescript`; minor, patch and security updates stay automatic. Major upgrades are planned as their own issue (e.g. the next LTS).
+- **Reason:** Fits the plan (LTS, low maintenance) and avoids a steady stream of failing PRs. TypeScript majors depend on Angular support.

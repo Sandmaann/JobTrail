@@ -38,6 +38,11 @@ jobs:
       - name: Test
         run: dotnet test --no-build --configuration Release
 
+      - name: OpenAPI document is up to date
+        run: |
+          git add --intent-to-add openapi
+          git diff --exit-code -- openapi || { echo "::error::openapi/jobtrail.json is out of date. Build the Api and commit the result."; exit 1; }
+
       - name: Format check
         run: dotnet format --no-restore --verify-no-changes
 
@@ -58,6 +63,11 @@ jobs:
 
       - name: Install
         run: npm ci
+
+      - name: Generated API client is up to date
+        run: |
+          npm run generate:api
+          git diff --exit-code -- src/app/api || { echo "::error::The generated API client is out of date. Run 'npm run generate:api' and commit the result."; exit 1; }
 
       - name: Lint
         run: npm run lint

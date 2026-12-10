@@ -9,7 +9,8 @@
     "test": "ng test --watch=false",
     "lint": "ng lint",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "generate:api": "openapi-typescript ../openapi/jobtrail.json -o src/app/api/schema.d.ts"
   },
   "private": true,
   "packageManager": "npm@11.21.3",
@@ -22,6 +23,7 @@
     "@angular/material": "^22.3.2",
     "@angular/platform-browser": "^22.3.0",
     "@angular/router": "^22.3.0",
+    "openapi-fetch": "^0.17.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },
@@ -36,6 +38,12 @@
     "prettier": "^3.8.1",
     "typescript": "~6.0.2",
     "typescript-eslint": "8.72.2",
-    "vitest": "^5.0.0"
+    "vitest": "^5.0.0",
+    "openapi-typescript": "^7.13.0"
+  },
+  "overrides": {
+    "openapi-typescript": {
+      "typescript": "$typescript"
+    }
   }
 }

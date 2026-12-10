@@ -15,3 +15,8 @@
 *.woff2 binary
 *.db binary
 *.sqlite binary
+
+# Generated files (do not edit by hand)
+openapi/jobtrail.json linguist-generated=true
+web/src/app/api/schema.d.ts linguist-generated=true
+src/JobTrail.Infrastructure/Persistence/Migrations/** linguist-generated=true

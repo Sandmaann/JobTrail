@@ -17,16 +17,15 @@ import { MatSelectModule } from '@angular/material/select';
 import { Router, RouterLink } from '@angular/router';
 import { de } from '../i18n/de';
 import { todayIso } from '../shared/dates';
+import { orNull, webUrlPattern } from './form-values';
 import { problemMessage } from '../shared/problems';
+import { CompaniesService, type CompanySummary } from '../companies/companies.service';
 import {
   ApplicationsService,
   applicationStatuses,
   type ApplicationStatus,
-  type CompanySummary,
   type CreateApplicationInput,
 } from './applications.service';
-
-const webUrl = /^https?:\/\/\S+$/i;
 
 /** Form for a new application: company (existing or new), optional posting, status and next step. */
 @Component({
@@ -47,6 +46,7 @@ const webUrl = /^https?:\/\/\S+$/i;
 })
 export class NewApplicationPage implements OnInit {
   private readonly service = inject(ApplicationsService);
+  private readonly companiesService = inject(CompaniesService);
   private readonly router = inject(Router);
 
   protected readonly t = de;
@@ -62,7 +62,7 @@ export class NewApplicationPage implements OnInit {
     postingTitle: new FormControl('', { nonNullable: true }),
     postingUrl: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.pattern(webUrl)],
+      validators: [Validators.pattern(webUrlPattern)],
     }),
     postingSource: new FormControl('', { nonNullable: true }),
     postingLocation: new FormControl('', { nonNullable: true }),
@@ -106,7 +106,7 @@ export class NewApplicationPage implements OnInit {
   });
 
   async ngOnInit(): Promise<void> {
-    const result = await this.service.companies();
+    const result = await this.companiesService.list();
     if (result.ok) {
       this.companies.set(result.data);
     }
@@ -159,9 +159,4 @@ export class NewApplicationPage implements OnInit {
       },
     };
   }
-}
-
-function orNull(value: string): string | null {
-  const trimmed = value.trim();
-  return trimmed ? trimmed : null;
 }

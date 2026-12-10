@@ -15,10 +15,8 @@ public static class ActivityEndpoints
         return app;
     }
 
-    /// <summary>
-    /// Entries newest first; filter by area, action, application, company, period (<c>from</c> inclusive, <c>to</c>
-    /// exclusive) and text in the name or the changed values.
-    /// </summary>
+    /// <summary>Entries newest first, filtered by area, action, application, company, period and text.</summary>
+    /// <remarks><c>from</c> is inclusive, <c>to</c> exclusive; the text is searched in the name and the changed values.</remarks>
     internal static async Task<Ok<ActivityPage>> ListActivityAsync(
         IActivityService service,
         CancellationToken cancellationToken,

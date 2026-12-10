@@ -558,8 +558,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Entries newest first; filter by area, action, application, company, period (`from` inclusive, `to`
-         *     exclusive) and text in the name or the changed values.
+         * Entries newest first, filtered by area, action, application, company, period and text.
+         * @description `from` is inclusive, `to` exclusive; the text is searched in the name and the changed values.
          */
         get: operations["ListActivity"];
         put?: never;

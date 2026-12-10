@@ -515,9 +515,16 @@
       "jobtrail.worker": {
         "type": "Project",
         "dependencies": {
+          "Cronos": "[0.13.0, )",
           "JobTrail.Infrastructure": "[1.0.0, )",
           "Microsoft.Extensions.Hosting": "[10.0.16, )"
         }
+      },
+      "Cronos": {
+        "type": "CentralTransitive",
+        "requested": "[0.13.0, )",
+        "resolved": "0.13.0",
+        "contentHash": "Nkve+Yi0+ol3ntSBRHeW0ka9cJQ8vndSUvvkXqF9LVqwpoqWueyxu/HS275r98RDOmF7/mzRnZW5XXUBXob+TA=="
       },
       "Microsoft.EntityFrameworkCore.Sqlite": {
         "type": "CentralTransitive",

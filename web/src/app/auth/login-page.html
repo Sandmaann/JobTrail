@@ -1,0 +1,41 @@
+<mat-card class="auth-card" appearance="outlined">
+  <mat-card-header>
+    <mat-card-title>
+      <h1>{{ t.auth.login.title }}</h1>
+    </mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <mat-form-field appearance="outline">
+        <mat-label>{{ t.auth.email }}</mat-label>
+        <input matInput type="email" formControlName="email" autocomplete="username" />
+        @if (form.controls.email.hasError('required')) {
+          <mat-error>{{ t.auth.errors.required }}</mat-error>
+        } @else if (form.controls.email.hasError('email')) {
+          <mat-error>{{ t.auth.errors.email }}</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ t.auth.password }}</mat-label>
+        <input
+          matInput
+          type="password"
+          formControlName="password"
+          autocomplete="current-password"
+        />
+        @if (form.controls.password.hasError('required')) {
+          <mat-error>{{ t.auth.errors.required }}</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-checkbox formControlName="rememberMe">{{ t.auth.login.rememberMe }}</mat-checkbox>
+
+      @if (error(); as message) {
+        <p class="form-error" role="alert">{{ message }}</p>
+      }
+
+      <button mat-flat-button type="submit" [disabled]="busy()">{{ t.auth.login.submit }}</button>
+    </form>
+  </mat-card-content>
+</mat-card>

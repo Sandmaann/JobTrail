@@ -1,3 +1,4 @@
+using JobTrail.Api.Auth;
 using JobTrail.Api.Health;
 using JobTrail.Api.Spa;
 using JobTrail.Infrastructure;
@@ -7,6 +8,8 @@ using Microsoft.OpenApi;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddAuth();
+builder.Services.AddProblemDetails();
 builder.Services.AddApiHealthChecks();
 builder.Services.AddOpenApi("v1", options => options.AddDocumentTransformer((document, _, _) =>
 {
@@ -16,13 +19,20 @@ builder.Services.AddOpenApi("v1", options => options.AddDocumentTransformer((doc
 
 var app = builder.Build();
 
+// Order matters: static files first (public app shell), then routing, so fallback endpoints do not shadow files.
+app.UseSpaStaticFiles();
+app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
+
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    app.MapOpenApi().AllowAnonymous();
 }
 
 app.MapApiHealthChecks();
-app.MapSpa();
+app.MapAuthEndpoints();
+app.MapSpaFallback();
 
 await app.Services.MigrateDatabaseAsync(app.Lifetime.ApplicationStopping);
 

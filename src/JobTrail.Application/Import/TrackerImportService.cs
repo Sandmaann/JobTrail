@@ -1,6 +1,9 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
+using JobTrail.Application.Activity;
 using JobTrail.Application.Common;
 using JobTrail.Application.Persistence;
+using JobTrail.Domain.Activity;
 using JobTrail.Domain.Applications;
 using JobTrail.Domain.Common;
 using JobTrail.Domain.Companies;
@@ -13,7 +16,7 @@ namespace JobTrail.Application.Import;
 /// Analyses both tracker files, then builds all entities in memory. The preview stops there; the import adds them and
 /// saves once, so it is all or nothing.
 /// </summary>
-internal sealed partial class TrackerImportService(IJobTrailDbContext db, TimeProvider time) : ITrackerImportService
+internal sealed partial class TrackerImportService(IJobTrailDbContext db, TimeProvider time, ActivityScope activity) : ITrackerImportService
 {
     internal const string ImportSource = "Import";
     internal const string UntitledPosting = "Stelle ohne Titel";
@@ -54,12 +57,25 @@ internal sealed partial class TrackerImportService(IJobTrailDbContext db, TimePr
             throw new ConflictException(ConflictCodes.ImportUnresolved, "The import has file problems or open decisions.");
         }
 
+        var summary = run.Preview.Summary;
         db.Companies.AddRange(run.NewCompanies);
         db.Contacts.AddRange(run.NewContacts);
         db.JobPostings.AddRange(run.NewPostings);
         db.Applications.AddRange(run.NewApplications);
-        await db.SaveChangesAsync(cancellationToken);
-        return run.Preview.Summary;
+        db.ActivityEntries.Add(new ActivityEntry(time.GetUtcNow(), ActivityAction.Imported, ActivityArea.Import, changes:
+        [
+            new ActivityChange(nameof(summary.Applications), null, summary.Applications.ToString(CultureInfo.InvariantCulture)),
+            new ActivityChange(nameof(summary.HistoryEntries), null, summary.HistoryEntries.ToString(CultureInfo.InvariantCulture)),
+            new ActivityChange(nameof(summary.Companies), null, summary.Companies.ToString(CultureInfo.InvariantCulture)),
+            new ActivityChange(nameof(summary.Contacts), null, summary.Contacts.ToString(CultureInfo.InvariantCulture)),
+            new ActivityChange(nameof(summary.Postings), null, summary.Postings.ToString(CultureInfo.InvariantCulture)),
+        ]));
+        using (activity.Begin(ActivityAction.Imported))
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
+        return summary;
     }
 
     private sealed record Run(

@@ -1,3 +1,4 @@
+using JobTrail.Application.Activity;
 using JobTrail.Application.Persistence;
 using JobTrail.Infrastructure.Ai;
 using JobTrail.Infrastructure.Persistence;
@@ -19,6 +20,10 @@ public static class DependencyInjection
             .ValidateDataAnnotations()
             .ValidateOnStart();
         services.AddSingleton<DataDirectory>();
+        services.AddOptions<ActivityOptions>()
+            .Bind(configuration.GetSection(ActivityOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
 
         services.AddDbContext<JobTrailDbContext>((sp, options) =>
             options.UseSqlite(SqliteConnectionStrings.ForDataDirectory(sp.GetRequiredService<DataDirectory>().Path)));

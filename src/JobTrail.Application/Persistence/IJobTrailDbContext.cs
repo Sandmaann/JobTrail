@@ -1,3 +1,4 @@
+using JobTrail.Domain.Activity;
 using JobTrail.Domain.Ai;
 using JobTrail.Domain.Applications;
 using JobTrail.Domain.Companies;
@@ -21,6 +22,8 @@ public interface IJobTrailDbContext
     DbSet<JobApplication> Applications { get; }
 
     DbSet<AiCallLog> AiCallLogs { get; }
+
+    DbSet<ActivityEntry> ActivityEntries { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

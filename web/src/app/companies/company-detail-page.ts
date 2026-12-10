@@ -1,3 +1,4 @@
+import { ActivitySection } from '../activity/activity-section';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -32,6 +33,7 @@ import { ContactsCard } from './contacts-card';
 @Component({
   selector: 'app-company-detail-page',
   imports: [
+    ActivitySection,
     ReactiveFormsModule,
     MatButtonModule,
     MatFormFieldModule,

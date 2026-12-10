@@ -2140,10 +2140,282 @@
           }
         }
       }
+    },
+    "/api/activity": {
+      "get": {
+        "tags": [
+          "Activity"
+        ],
+        "summary": "Entries newest first, filtered by area, action, application, company, period and text.",
+        "description": "`from` is inclusive, `to` exclusive; the text is searched in the name and the changed values.",
+        "operationId": "ListActivity",
+        "parameters": [
+          {
+            "name": "area",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ActivityArea"
+            }
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ActivityAction"
+            }
+          },
+          {
+            "name": "applicationId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "companyId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivityPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "ActivityAction": {
+        "enum": [
+          "Created",
+          "Changed",
+          "StatusChanged",
+          "Archived",
+          "Restored",
+          "Deleted",
+          "Imported",
+          "Captured",
+          "LoggedIn",
+          "LoginFailed"
+        ]
+      },
+      "ActivityArea": {
+        "enum": [
+          "Application",
+          "HistoryEntry",
+          "Company",
+          "Contact",
+          "Posting",
+          "Import",
+          "Account"
+        ]
+      },
+      "ActivityChange": {
+        "required": [
+          "field",
+          "oldValue",
+          "newValue"
+        ],
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "oldValue": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "newValue": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "One changed field: old and new value as text (null when empty)."
+      },
+      "ActivityLinkTarget": {
+        "enum": [
+          "Application",
+          "Company",
+          "Posting",
+          null
+        ]
+      },
+      "ActivityPage": {
+        "required": [
+          "items",
+          "totalCount",
+          "page",
+          "pageSize",
+          "retentionDays"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivitySummary"
+            }
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "retentionDays": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ActivitySummary": {
+        "required": [
+          "id",
+          "createdAt",
+          "action",
+          "area",
+          "entityType",
+          "entityId",
+          "displayName",
+          "changes",
+          "linkTarget",
+          "linkId"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "action": {
+            "$ref": "#/components/schemas/ActivityAction"
+          },
+          "area": {
+            "$ref": "#/components/schemas/ActivityArea"
+          },
+          "entityType": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "entityId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "displayName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivityChange"
+            }
+          },
+          "linkTarget": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ActivityLinkTarget"
+              }
+            ]
+          },
+          "linkId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        },
+        "description": "One entry of the activity history. `LinkTarget`/`LinkId` point to the related application, company or posting\nif it still exists."
+      },
       "AiLogEntry": {
         "required": [
           "id",
@@ -4381,6 +4653,9 @@
     },
     {
       "name": "Capture"
+    },
+    {
+      "name": "Activity"
     }
   ]
 }

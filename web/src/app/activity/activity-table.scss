@@ -1,0 +1,41 @@
+.activity {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    text-align: left;
+    vertical-align: top;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+  }
+
+  th {
+    font: var(--mat-sys-label-large);
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+.time {
+  white-space: nowrap;
+}
+
+.changes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  word-break: break-word;
+}
+
+.field {
+  font-weight: 500;
+}
+
+.old {
+  color: var(--mat-sys-on-surface-variant);
+  text-decoration: line-through;
+}
+
+.failed {
+  color: var(--mat-sys-error);
+}

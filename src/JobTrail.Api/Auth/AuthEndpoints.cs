@@ -1,4 +1,6 @@
 using System.Security.Claims;
+using JobTrail.Application.Activity;
+using JobTrail.Domain.Activity;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -65,20 +67,26 @@ public static partial class AuthEndpoints
         LoginRequest request,
         UserManager<IdentityUser> users,
         SignInManager<IdentityUser> signIn,
-        ILogger<AuthLog> logger)
+        IActivityService activity,
+        ILogger<AuthLog> logger,
+        CancellationToken cancellationToken)
     {
         var user = await users.FindByEmailAsync(request.Email.Trim());
         if (user is null)
         {
             LogLoginFailed(logger);
+            await activity.RecordAccountAsync(ActivityAction.LoginFailed, cancellationToken);
             return InvalidCredentials();
         }
 
         var result = await signIn.PasswordSignInAsync(user, request.Password, request.RememberMe, lockoutOnFailure: true);
         if (result.Succeeded)
         {
+            await activity.RecordAccountAsync(ActivityAction.LoggedIn, cancellationToken);
             return TypedResults.NoContent();
         }
+
+        await activity.RecordAccountAsync(ActivityAction.LoginFailed, cancellationToken);
 
         if (result.IsLockedOut)
         {

@@ -101,3 +101,23 @@ Short log of decisions: date, question, decision, reason. One entry per decision
 - **Question:** How to handle Dependabot PRs for .NET 11 and TypeScript 7 (#33, #34, #37, #38), which fail or mix major versions?
 - **Decision:** Stay on .NET 10 (LTS). Dependabot ignores major updates for `Microsoft.*`, `dotnet-ef`, the `mcr.microsoft.com/dotnet/*` images and `typescript`; minor, patch and security updates stay automatic. Major upgrades are planned as their own issue (e.g. the next LTS).
 - **Reason:** Fits the plan (LTS, low maintenance) and avoids a steady stream of failing PRs. TypeScript majors depend on Angular support.
+
+## 2026-12-10 – AI provider and structure
+- **Question:** Which AI provider is used first, and how are further providers added?
+- **Decision:** Claude (official `Anthropic` NuGet package) is the first provider. `JobTrail.Application` defines the provider-neutral `IAiProvider` (structured JSON answer for instructions, input and schema) and `IAiClient`; providers live in `JobTrail.Infrastructure/Ai`. Adding a provider means a new implementation plus one registration entry, nothing else. Default model is a small, cheap one (`claude-haiku-5-5`), configurable. Without an API key AI features are off.
+- **Reason:** Claude is wanted now; the interface keeps the rest of the app independent of the provider.
+
+## 2026-12-10 – Loading a posting from a link
+- **Question:** Does the server fetch a posting page from a link, given the rule against scraping job portals?
+- **Decision:** One fetch per user click, no following links, no retries. If it fails, the UI asks for the pasted text. Expected to work mostly on company career pages; the big portals usually block it, and the browser extension (step 4) covers them.
+- **Reason:** Convenient where it works and within the rule; a single user-triggered fetch is not crawling.
+
+## 2026-12-10 – What capture saves
+- **Question:** Does capture always create an application?
+- **Decision:** Capture saves a posting alone or a posting with an application (choice in the UI). Saved postings without application get their own list. A posting that is already known gets only a new sighting.
+- **Reason:** Postings can be kept without cluttering the applications list; prepares the inbox of step 5.
+
+## 2026-12-10 – AI log and activity log
+- **Question:** What is logged about AI calls and other actions, and for how long?
+- **Decision:** Every AI call is stored in full (instructions, input, response, model, duration, tokens, estimated cost, result, purpose and related record), never the API key. Entries are deleted after a configurable period (default 90 days); deleting all is possible. An activity log records data changes made in the app (what, which record, when) with its own page and filters, at the end of step 3. Technical server logs in the UI may follow later (#69).
+- **Reason:** Makes AI behaviour traceable and keeps sensitive texts only for a limited time.

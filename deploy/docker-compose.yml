@@ -6,6 +6,9 @@ x-dotnet-env: &dotnet-env
   DOTNET_gcServer: "0"
   DOTNET_GCConserveMemory: "5"
   TZ: ${TZ:-Europe/Berlin}
+  Ai__Provider: ${JOBTRAIL_AI_PROVIDER:-Claude}
+  Ai__LogRetentionDays: ${JOBTRAIL_AI_LOG_RETENTION_DAYS:-90}
+  Ai__Claude__Model: ${JOBTRAIL_AI_CLAUDE_MODEL:-claude-haiku-5-5}
 
 services:
   app:
@@ -16,6 +19,8 @@ services:
       - "${JOBTRAIL_PORT:-8080}:8080"
     environment:
       <<: *dotnet-env
+      # Only the app calls the AI provider; the worker never gets the key.
+      Ai__Claude__ApiKey: ${JOBTRAIL_AI_CLAUDE_API_KEY:-}
     volumes:
       - ${JOBTRAIL_DATA_DIR:-./data}:/data
     mem_limit: ${JOBTRAIL_APP_MEMORY:-384m}

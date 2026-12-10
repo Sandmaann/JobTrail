@@ -5,6 +5,7 @@ using JobTrail.Api.Auth;
 using JobTrail.Api.Companies;
 using JobTrail.Api.Errors;
 using JobTrail.Api.Health;
+using JobTrail.Api.Import;
 using JobTrail.Api.Spa;
 using JobTrail.Application;
 using JobTrail.Infrastructure;
@@ -77,6 +78,7 @@ app.MapApiHealthChecks();
 app.MapAuthEndpoints();
 app.MapCompanyEndpoints();
 app.MapApplicationEndpoints();
+app.MapImportEndpoints();
 app.MapSpaFallback();
 
 if (!isGeneratingOpenApiDocument)

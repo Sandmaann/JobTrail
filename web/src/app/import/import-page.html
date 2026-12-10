@@ -1,0 +1,211 @@
+<h1>{{ t.import.title }}</h1>
+
+@if (result(); as r) {
+  <section class="done">
+    <h2>{{ t.import.done }}</h2>
+    <ul class="summary">
+      @for (key of summaryKeys; track key) {
+        <li>
+          <strong>{{ r[key] }}</strong> {{ t.import.summaryItems[key] }}
+        </li>
+      }
+    </ul>
+    <a mat-flat-button routerLink="/">{{ t.import.toApplications }}</a>
+    <button mat-button type="button" class="again" (click)="reset()">{{ t.import.again }}</button>
+  </section>
+} @else {
+  <p class="intro">{{ t.import.intro }}</p>
+
+  <div class="files">
+    <label class="file">
+      <span class="file-label">{{ t.import.applicationsFile }}</span>
+      <input
+        type="file"
+        accept=".csv,text/csv"
+        class="applications-file"
+        (change)="chooseFile('applications', $event)"
+      />
+      <span class="file-name">{{ applicationsFile()?.name ?? t.import.noFile }}</span>
+    </label>
+    <label class="file">
+      <span class="file-label">{{ t.import.historyFile }}</span>
+      <input
+        type="file"
+        accept=".csv,text/csv"
+        class="history-file"
+        (change)="chooseFile('history', $event)"
+      />
+      <span class="file-name">{{ historyFile()?.name ?? t.import.noFile }}</span>
+    </label>
+    <button
+      mat-flat-button
+      type="button"
+      class="show-preview"
+      [disabled]="!applicationsFile() || busy()"
+      (click)="showPreview()"
+    >
+      {{ t.import.preview }}
+    </button>
+  </div>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  @if (preview(); as p) {
+    @if (p.fileProblems.length > 0) {
+      <section class="problems-box" role="alert">
+        <h2>{{ t.import.fileProblems }}</h2>
+        <ul>
+          @for (problem of p.fileProblems; track $index) {
+            <li class="file-problem">{{ problemText(problem) }}</li>
+          }
+        </ul>
+      </section>
+    }
+
+    <section>
+      <h2>{{ t.import.summary }}</h2>
+      <ul class="summary">
+        @for (key of summaryKeys; track key) {
+          <li>
+            <strong>{{ p.summary[key] }}</strong> {{ t.import.summaryItems[key] }}
+          </li>
+        }
+      </ul>
+    </section>
+
+    @if (p.unknownStatuses.length > 0) {
+      <section>
+        <h2>{{ t.import.statusMappings }}</h2>
+        <p>{{ t.import.statusMappingHint }}</p>
+        <div class="filters">
+          @for (value of p.unknownStatuses; track value) {
+            <mat-form-field class="status-mapping">
+              <mat-label>„{{ value }}“</mat-label>
+              <mat-select
+                [value]="statusMappings()[value]"
+                (valueChange)="mapStatus(value, $event)"
+              >
+                @for (s of statuses; track s) {
+                  <mat-option [value]="s">{{ t.applicationStatus[s] }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          }
+        </div>
+      </section>
+    }
+
+    <section>
+      <h2>{{ t.import.applications }}</h2>
+      <table class="applications import-applications">
+        <thead>
+          <tr>
+            <th>{{ t.import.row }}</th>
+            <th>{{ t.import.company }}</th>
+            <th>{{ t.import.title_ }}</th>
+            <th>{{ t.import.status }}</th>
+            <th>{{ t.import.appliedOn }}</th>
+            <th>{{ t.import.action }}</th>
+            <th>{{ t.import.notes }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of p.applications; track row.row) {
+            <tr [class]="'action-' + row.action">
+              <td>{{ row.row }}</td>
+              <td>
+                {{ row.company }}
+                @if (row.newCompany) {
+                  <span class="tag">{{ t.import.newCompany }}</span>
+                }
+              </td>
+              <td>{{ row.title ?? '' }}</td>
+              <td>
+                {{ row.mappedStatus ? t.applicationStatus[row.mappedStatus] : (row.status ?? '') }}
+              </td>
+              <td>{{ formatDate(row.appliedOn) }}</td>
+              <td>{{ t.import.actions[row.action] }}</td>
+              <td>
+                @for (problem of row.problems; track $index) {
+                  <div class="problem">{{ problemText(problem) }}</div>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+
+    @if (p.history.length > 0) {
+      <section>
+        <h2>{{ t.import.history }}</h2>
+        <table class="applications import-history">
+          <thead>
+            <tr>
+              <th>{{ t.import.row }}</th>
+              <th>{{ t.import.date }}</th>
+              <th>{{ t.import.company }}</th>
+              <th>{{ t.import.type }}</th>
+              <th>{{ t.import.application }}</th>
+              <th>{{ t.import.action }}</th>
+              <th>{{ t.import.notes }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of p.history; track row.row) {
+              <tr [class]="'action-' + row.action">
+                <td>{{ row.row }}</td>
+                <td>{{ formatDate(row.date) }}</td>
+                <td>{{ row.company }}</td>
+                <td>{{ row.mappedType ? t.historyType[row.mappedType] : (row.type ?? '') }}</td>
+                <td>
+                  @if (row.candidateRows.length > 1) {
+                    <mat-form-field class="assignment" subscriptSizing="dynamic">
+                      <mat-label>{{ t.import.chooseApplication }}</mat-label>
+                      <mat-select
+                        [value]="assignedValue(row)"
+                        (valueChange)="assign(row.row, $event)"
+                      >
+                        @for (candidate of row.candidateRows; track candidate) {
+                          <mat-option [value]="candidate">{{
+                            rowLabels().get(candidate)
+                          }}</mat-option>
+                        }
+                        <mat-option [value]="null">{{ t.import.skipEntry }}</mat-option>
+                      </mat-select>
+                    </mat-form-field>
+                  } @else if (row.applicationRow) {
+                    {{ t.import.row }} {{ row.applicationRow }}
+                  }
+                </td>
+                <td>{{ t.import.actions[row.action] }}</td>
+                <td>
+                  @for (problem of row.problems; track $index) {
+                    <div class="problem">{{ problemText(problem) }}</div>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    }
+
+    <div class="actions">
+      @if (!p.canImport) {
+        <span class="blocked">{{ t.import.blocked }}</span>
+      }
+      <button
+        mat-flat-button
+        type="button"
+        class="run-import"
+        [disabled]="!p.canImport || busy()"
+        (click)="runImport()"
+      >
+        {{ busy() ? t.import.importing : t.import.import }}
+      </button>
+    </div>
+  }
+}

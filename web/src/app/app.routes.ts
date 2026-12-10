@@ -39,5 +39,10 @@ export const routes: Routes = [
     loadComponent: () => import('./companies/company-detail-page').then((m) => m.CompanyDetailPage),
     canActivate: [authGuard],
   },
+  {
+    path: 'import',
+    loadComponent: () => import('./import/import-page').then((m) => m.ImportPage),
+    canActivate: [authGuard],
+  },
   { path: '**', redirectTo: '' },
 ];

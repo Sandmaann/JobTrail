@@ -16,4 +16,7 @@ public sealed class ConflictException(string code, string message) : Exception(m
 public static class ConflictCodes
 {
     public const string CompanyInUse = "company_in_use";
+
+    /// <summary>The import still has file problems or open decisions; run the preview and resolve them first.</summary>
+    public const string ImportUnresolved = "import_unresolved";
 }

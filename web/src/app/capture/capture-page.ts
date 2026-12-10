@@ -166,7 +166,7 @@ export class CapturePage implements OnInit {
     if (saved.applicationId) {
       await this.router.navigate(['/applications', saved.applicationId]);
     } else {
-      await this.router.navigate(['/companies', saved.companyId]);
+      await this.router.navigate(['/postings', saved.postingId]);
     }
   }
 

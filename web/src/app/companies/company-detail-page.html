@@ -118,7 +118,7 @@
       <ul class="links company-postings">
         @for (p of postings(); track p.id) {
           <li [class.muted]="!!p.archivedAt">
-            {{ p.title }}
+            <a [routerLink]="['/postings', p.id]">{{ p.title }}</a>
             @if (p.location) {
               ({{ p.location }})
             }

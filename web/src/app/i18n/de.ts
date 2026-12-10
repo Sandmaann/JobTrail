@@ -9,6 +9,7 @@ export const de = {
   nav: {
     applications: 'Bewerbungen',
     capture: 'Stelle erfassen',
+    savedPostings: 'Gemerkte Stellen',
     companies: 'Firmen',
     import: 'Import',
   },
@@ -296,6 +297,21 @@ export const de = {
     nextStepDue: 'Fällig am',
     save: 'Stelle speichern',
     startOver: 'Neu beginnen',
+  },
+  savedPostings: {
+    title: 'Gemerkte Stellen',
+    empty: 'Keine gemerkten Stellen. Stellen ohne Bewerbung erscheinen hier.',
+    openAd: 'Anzeige öffnen',
+    createApplication: 'Bewerbung anlegen',
+    columns: {
+      title: 'Stelle',
+      company: 'Firma',
+      location: 'Ort',
+      created: 'Gemerkt am',
+    },
+  },
+  postingDetail: {
+    back: 'Zurück zu den gemerkten Stellen',
   },
   newApplication: {
     title: 'Neue Bewerbung',

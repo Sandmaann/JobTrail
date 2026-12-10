@@ -127,7 +127,7 @@ describe('CapturePage', () => {
     expect(body.existingPostingId).toBeNull();
     expect(body.source).toBe('Company website');
     expect(body.application).toBeNull();
-    expect(navigate).toHaveBeenCalledWith(['/companies', 'company-1']);
+    expect(navigate).toHaveBeenCalledWith(['/postings', 'posting-1']);
   });
 
   it('shows known company and posting and adds the sighting to the known posting', async () => {

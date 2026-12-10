@@ -197,6 +197,7 @@ export class CapturePage implements OnInit {
       source: orNull(v.source),
       url: orNull(v.url),
       description: orNull(v.description),
+      aiLogId: preview?.aiLogId ?? null,
       application: v.withApplication
         ? {
             status: v.status,

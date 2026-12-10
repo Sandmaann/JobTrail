@@ -51,6 +51,7 @@ public sealed record CaptureApplicationInput(
 /// <summary>
 /// The reviewed posting to save. <c>CompanyId</c> picks an existing company, otherwise a company named
 /// <c>CompanyName</c> is used or created. <c>ExistingPostingId</c> adds the sighting to a known posting.
+/// <c>AiLogId</c> (from the preview) links the AI log entry to the saved posting.
 /// </summary>
 public sealed record CaptureRequest(
     string CompanyName,
@@ -63,7 +64,8 @@ public sealed record CaptureRequest(
     string? Url = null,
     Guid? CompanyId = null,
     Guid? ExistingPostingId = null,
-    CaptureApplicationInput? Application = null);
+    CaptureApplicationInput? Application = null,
+    Guid? AiLogId = null);
 
 public sealed record CaptureResult(Guid CompanyId, bool CompanyCreated, Guid PostingId, bool PostingCreated, Guid? ApplicationId);
 
@@ -177,6 +179,12 @@ internal sealed class CaptureService(
             application.SetNextStep(input.NextStep, input.NextStepDue);
             db.Applications.Add(application);
             applicationId = application.Id;
+        }
+
+        if (request.AiLogId is { } logId
+            && await db.AiCallLogs.FirstOrDefaultAsync(l => l.Id == logId, cancellationToken) is { } log)
+        {
+            log.RelateTo(nameof(JobPosting), posting.Id);
         }
 
         await db.SaveChangesAsync(cancellationToken);

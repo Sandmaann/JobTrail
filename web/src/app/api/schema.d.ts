@@ -491,11 +491,28 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** AI calls, newest first; filter by purpose, result and period (`from` inclusive, `to` exclusive). */
+        get: operations["ListAiLog"];
         put?: never;
         post?: never;
         /** Deletes all AI log entries. */
         delete: operations["DeleteAiLog"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/log/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetAiLogEntry"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -537,6 +554,72 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @description One AI call in full: what was sent and what came back. */
+        AiLogEntry: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            createdAt: string;
+            purpose: string;
+            relatedEntityType: null | string;
+            /** Format: uuid */
+            relatedEntityId: null | string;
+            provider: string;
+            model: string;
+            instructions: string;
+            input: string;
+            response: null | string;
+            /** Format: int32 */
+            durationMs: number;
+            /** Format: int32 */
+            inputTokens: null | number;
+            /** Format: int32 */
+            outputTokens: null | number;
+            /** Format: double */
+            estimatedCostUsd: null | number;
+            succeeded: boolean;
+            errorCode: null | string;
+            errorMessage: null | string;
+        };
+        /**
+         * @description One page of the AI log, newest first. `Purposes` are all purposes in the log (for the filter);
+         *     `RetentionDays` is how long entries are kept.
+         */
+        AiLogPage: {
+            items: components["schemas"]["AiLogSummary"][];
+            /** Format: int32 */
+            totalCount: number;
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            purposes: string[];
+            /** Format: int32 */
+            retentionDays: number;
+        };
+        /** @description One AI call in the list, without the texts. */
+        AiLogSummary: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            createdAt: string;
+            purpose: string;
+            relatedEntityType: null | string;
+            /** Format: uuid */
+            relatedEntityId: null | string;
+            provider: string;
+            model: string;
+            /** Format: int32 */
+            durationMs: number;
+            /** Format: int32 */
+            inputTokens: null | number;
+            /** Format: int32 */
+            outputTokens: null | number;
+            /** Format: double */
+            estimatedCostUsd: null | number;
+            succeeded: boolean;
+            errorCode: null | string;
+        };
         /** @description Whether AI features can be used, and with which provider and model. */
         AiStatus: {
             available: boolean;
@@ -664,6 +747,7 @@ export interface components {
         /**
          * @description The reviewed posting to save. `CompanyId` picks an existing company, otherwise a company named
          *     `CompanyName` is used or created. `ExistingPostingId` adds the sighting to a known posting.
+         *     `AiLogId` (from the preview) links the AI log entry to the saved posting.
          */
         CaptureRequest: {
             companyName: string;
@@ -679,6 +763,8 @@ export interface components {
             /** Format: uuid */
             existingPostingId?: null | string;
             application?: null | components["schemas"]["CaptureApplicationInput"];
+            /** Format: uuid */
+            aiLogId?: null | string;
         };
         CaptureResult: {
             /** Format: uuid */
@@ -2542,6 +2628,42 @@ export interface operations {
             };
         };
     };
+    ListAiLog: {
+        parameters: {
+            query?: {
+                purpose?: string;
+                succeeded?: boolean;
+                from?: string;
+                to?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiLogPage"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     DeleteAiLog: {
         parameters: {
             query?: never;
@@ -2557,6 +2679,37 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    GetAiLogEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiLogEntry"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
             };
         };
     };

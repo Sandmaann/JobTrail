@@ -1,0 +1,129 @@
+<header class="page-header">
+  <h1>{{ t.aiLog.title }}</h1>
+  <button
+    mat-button
+    type="button"
+    class="delete-all"
+    [disabled]="busy() || !page()?.totalCount"
+    (click)="deleteAll()"
+  >
+    {{ t.aiLog.deleteAll }}
+  </button>
+</header>
+
+@if (page()) {
+  <p class="muted retention">{{ retentionText() }}</p>
+}
+
+<form class="filters" [formGroup]="filters" (ngSubmit)="applyFilters()" novalidate>
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-label>{{ t.aiLog.filters.purpose }}</mat-label>
+    <mat-select formControlName="purpose">
+      <mat-option [value]="null">{{ t.aiLog.filters.all }}</mat-option>
+      @for (p of page()?.purposes ?? []; track p) {
+        <mat-option [value]="p">{{ purposeLabel(p) }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-label>{{ t.aiLog.filters.result }}</mat-label>
+    <mat-select formControlName="result">
+      <mat-option [value]="null">{{ t.aiLog.filters.all }}</mat-option>
+      <mat-option value="ok">{{ t.aiLog.ok }}</mat-option>
+      <mat-option value="error">{{ t.aiLog.failed }}</mat-option>
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-label>{{ t.aiLog.filters.from }}</mat-label>
+    <input matInput type="date" formControlName="from" />
+  </mat-form-field>
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-label>{{ t.aiLog.filters.to }}</mat-label>
+    <input matInput type="date" formControlName="to" />
+  </mat-form-field>
+  <button mat-flat-button type="submit">{{ t.aiLog.filters.apply }}</button>
+  <button mat-button type="button" (click)="resetFilters()">{{ t.aiLog.filters.reset }}</button>
+</form>
+
+@if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
+@if (page(); as p) {
+  @if (p.items.length === 0) {
+    <p class="empty">{{ t.aiLog.empty }}</p>
+  } @else {
+    <table class="applications">
+      <thead>
+        <tr>
+          <th>{{ t.aiLog.columns.time }}</th>
+          <th>{{ t.aiLog.columns.purpose }}</th>
+          <th>{{ t.aiLog.columns.related }}</th>
+          <th>{{ t.aiLog.columns.model }}</th>
+          <th class="number">{{ t.aiLog.columns.duration }}</th>
+          <th class="number">{{ t.aiLog.columns.tokens }}</th>
+          <th class="number">{{ t.aiLog.columns.cost }}</th>
+          <th>{{ t.aiLog.columns.result }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of p.items; track item.id) {
+          <tr>
+            <td>
+              <a [routerLink]="['/ai-log', item.id]">{{
+                item.createdAt | date: 'dd.MM.yyyy HH:mm:ss'
+              }}</a>
+            </td>
+            <td>{{ purposeLabel(item.purpose) }}</td>
+            <td>
+              @if (relatedLink(item.relatedEntityType, item.relatedEntityId); as link) {
+                <a [routerLink]="link">{{ t.aiLog.openRelated }}</a>
+              }
+            </td>
+            <td>{{ item.model }}</td>
+            <td class="number">{{ item.durationMs / 1000 | number: '1.1-1' }} s</td>
+            <td class="number">{{ tokens(item) }}</td>
+            <td class="number">
+              @if (item.estimatedCostUsd !== null && item.estimatedCostUsd !== undefined) {
+                {{ item.estimatedCostUsd | number: '1.4-4' }} $
+              }
+            </td>
+            <td>
+              @if (item.succeeded) {
+                <span class="ok">{{ t.aiLog.ok }}</span>
+              } @else {
+                <span class="failed">{{ t.aiLog.failed }}</span>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    @if (pageCount() > 1) {
+      <nav class="pager">
+        <button
+          mat-button
+          type="button"
+          class="previous"
+          [disabled]="pageNumber() <= 1"
+          (click)="goTo(pageNumber() - 1)"
+        >
+          {{ t.aiLog.previous }}
+        </button>
+        <span>{{ pageNumber() }} / {{ pageCount() }}</span>
+        <button
+          mat-button
+          type="button"
+          class="next"
+          [disabled]="pageNumber() >= pageCount()"
+          (click)="goTo(pageNumber() + 1)"
+        >
+          {{ t.aiLog.next }}
+        </button>
+      </nav>
+    }
+  }
+} @else if (!error()) {
+  <p>{{ t.common.loading }}</p>
+}

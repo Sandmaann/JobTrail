@@ -1,0 +1,170 @@
+<h1>{{ t.capture.title }}</h1>
+
+@if (aiAvailable() === false) {
+  <p class="notice" role="note">{{ t.capture.aiOff }}</p>
+}
+
+@if (!reviewing()) {
+  <form class="source" [formGroup]="source" (ngSubmit)="createPreview()" novalidate>
+    <p>{{ t.capture.intro }}</p>
+    <mat-form-field class="wide">
+      <mat-label>{{ t.capture.url }}</mat-label>
+      <input matInput type="url" formControlName="url" />
+      @if (source.controls.url.hasError('pattern')) {
+        <mat-error>{{ t.errors.invalid_url }}</mat-error>
+      }
+    </mat-form-field>
+    <mat-form-field class="wide" [class.highlight]="askForText()">
+      <mat-label>{{ t.capture.text }}</mat-label>
+      <textarea matInput rows="10" formControlName="text"></textarea>
+      <mat-hint>{{ t.capture.textHint }}</mat-hint>
+    </mat-form-field>
+
+    @if (busy()) {
+      <mat-progress-bar mode="indeterminate" [attr.aria-label]="t.capture.previewing" />
+    }
+    @if (error(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+
+    <div class="actions">
+      <button mat-button type="button" (click)="startManual()">{{ t.capture.manual }}</button>
+      <button mat-flat-button type="submit" [disabled]="busy()">{{ t.capture.preview }}</button>
+    </div>
+  </form>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    @if (preview(); as p) {
+      <h2>{{ t.capture.review }}</h2>
+      @if (!p.aiUsed) {
+        <p class="notice" role="note">{{ t.capture.fromStructuredData }}</p>
+      }
+      @if (p.inputTruncated) {
+        <p class="notice" role="note">{{ t.capture.truncated }}</p>
+      }
+      @if (p.existingCompany; as company) {
+        <p class="known">
+          {{ t.capture.knownCompany }}
+          <a [routerLink]="['/companies', company.id]">{{ company.name }}</a>
+        </p>
+      }
+      @if (p.existingPosting; as posting) {
+        <div class="known">
+          <p>
+            {{ t.capture.knownPosting }}
+            @if (posting.applicationIds.length > 0) {
+              <a [routerLink]="['/applications', posting.applicationIds[0]]">
+                {{ t.capture.knownPostingApplication }}
+              </a>
+            }
+          </p>
+          <mat-checkbox formControlName="addToKnownPosting">
+            {{ t.capture.addToKnownPosting }}
+          </mat-checkbox>
+        </div>
+      }
+      @if (p.draft.contact; as contact) {
+        <p class="contact">
+          {{ t.capture.contact }} {{ contact.name }}
+          @if (contact.role) {
+            ({{ contact.role }})
+          }
+          @if (contact.email) {
+            · {{ contact.email }}
+          }
+          @if (contact.phone) {
+            · {{ contact.phone }}
+          }
+        </p>
+      }
+    }
+
+    <section class="grid">
+      <mat-form-field class="wide">
+        <mat-label>{{ t.capture.company }}</mat-label>
+        <input matInput formControlName="company" />
+        @if (form.controls.company.hasError('required')) {
+          <mat-error>{{ t.errors.required }}</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field class="wide">
+        <mat-label>{{ t.capture.postingTitle }}</mat-label>
+        <input matInput formControlName="title" />
+        @if (form.controls.title.hasError('required')) {
+          <mat-error>{{ t.errors.required }}</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ t.capture.location }}</mat-label>
+        <input matInput formControlName="location" />
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ t.capture.remote }}</mat-label>
+        <input matInput formControlName="remote" />
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ t.capture.salary }}</mat-label>
+        <input matInput formControlName="salary" />
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ t.capture.source }}</mat-label>
+        <input matInput formControlName="source" />
+        <mat-hint>{{ t.capture.sourceHint }}</mat-hint>
+      </mat-form-field>
+      <mat-form-field class="wide">
+        <mat-label>{{ t.capture.url }}</mat-label>
+        <input matInput type="url" formControlName="url" />
+        @if (form.controls.url.hasError('pattern')) {
+          <mat-error>{{ t.errors.invalid_url }}</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field class="wide">
+        <mat-label>{{ t.capture.description }}</mat-label>
+        <textarea matInput rows="12" formControlName="description"></textarea>
+      </mat-form-field>
+    </section>
+
+    <section>
+      <mat-checkbox
+        formControlName="withApplication"
+        (change)="onWithApplicationChange($event.checked)"
+      >
+        {{ t.capture.withApplication }}
+      </mat-checkbox>
+      @if (withApplication()) {
+        <div class="grid">
+          <mat-form-field>
+            <mat-label>{{ t.capture.status }}</mat-label>
+            <mat-select formControlName="status">
+              @for (s of statuses; track s) {
+                <mat-option [value]="s">{{ t.applicationStatus[s] }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>{{ t.capture.appliedOn }}</mat-label>
+            <input matInput type="date" formControlName="appliedOn" />
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>{{ t.capture.nextStep }}</mat-label>
+            <input matInput formControlName="nextStep" />
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>{{ t.capture.nextStepDue }}</mat-label>
+            <input matInput type="date" formControlName="nextStepDue" />
+          </mat-form-field>
+        </div>
+      }
+    </section>
+
+    @if (error(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+
+    <div class="actions">
+      <button mat-button type="button" (click)="startOver()">{{ t.capture.startOver }}</button>
+      <a mat-button routerLink="/">{{ t.common.cancel }}</a>
+      <button mat-flat-button type="submit" [disabled]="busy()">{{ t.capture.save }}</button>
+    </div>
+  </form>
+}

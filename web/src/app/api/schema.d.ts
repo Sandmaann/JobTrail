@@ -388,6 +388,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/import/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PreviewImport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Import"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -557,6 +589,13 @@ export interface components {
             application: components["schemas"]["ApplicationSummary"];
             overdue: boolean;
         };
+        /** @description Assigns a history row to an application row of the "Bewerbungen" file; no application row skips it. */
+        HistoryAssignment: {
+            /** Format: int32 */
+            historyRow: number;
+            /** Format: int32 */
+            applicationRow: null | number;
+        };
         /** @enum {unknown} */
         HistoryDirection: "Incoming" | "Outgoing" | "Internal";
         HistoryEntryInput: {
@@ -605,6 +644,89 @@ export interface components {
             errors?: {
                 [key: string]: string[];
             };
+        };
+        ImportApplicationRow: {
+            /** Format: int32 */
+            row: number;
+            company: string;
+            title: null | string;
+            status: null | string;
+            mappedStatus: null | components["schemas"]["ApplicationStatus"];
+            /** Format: date */
+            appliedOn: null | string;
+            action: components["schemas"]["ImportRowAction"];
+            newCompany: boolean;
+            problems: components["schemas"]["ImportProblem"][];
+        };
+        /**
+         * @description One row of the "Verlauf" file. `ApplicationRow` is the assigned row of the "Bewerbungen" file;
+         *     `CandidateRows` are the rows of the company's applications to choose from when there are several.
+         */
+        ImportHistoryRow: {
+            /** Format: int32 */
+            row: number;
+            /** Format: date */
+            date: null | string;
+            company: string;
+            type: null | string;
+            mappedType: null | components["schemas"]["HistoryEntryType"];
+            action: components["schemas"]["ImportRowAction"];
+            /** Format: int32 */
+            applicationRow: null | number;
+            candidateRows: number[];
+            problems: components["schemas"]["ImportProblem"][];
+        };
+        /**
+         * @description Result of the analysis. `UnknownStatuses` are the status values of the file that need a mapping (mapped
+         *     already or not); `CanImport` is true when there are no file problems and no open decisions.
+         */
+        ImportPreview: {
+            summary: components["schemas"]["ImportSummary"];
+            fileProblems: components["schemas"]["ImportProblem"][];
+            unknownStatuses: string[];
+            applications: components["schemas"]["ImportApplicationRow"][];
+            history: components["schemas"]["ImportHistoryRow"][];
+            canImport: boolean;
+        };
+        /** @description A problem or hint for a file or row. `Code` is stable for the UI; column and value give context. */
+        ImportProblem: {
+            code: string;
+            column?: null | string;
+            value?: null | string;
+        };
+        /**
+         * @description Both CSV exports of the spreadsheet tracker ("Bewerbungen" required, "Verlauf" optional) plus the user's decisions
+         *     from the preview: a status for each unknown status value and an application row for history rows whose company has
+         *     several applications. The same request is sent to preview and import, so the import writes what the preview showed.
+         */
+        ImportRequest: {
+            /** Format: byte */
+            applications: string;
+            /** Format: byte */
+            history?: null | string;
+            statusMappings?: null | {
+                [key: string]: components["schemas"]["ApplicationStatus"];
+            };
+            historyAssignments?: null | components["schemas"]["HistoryAssignment"][];
+        };
+        /** @enum {unknown} */
+        ImportRowAction: "Create" | "Skip" | "Error" | "NeedsDecision";
+        /** @description What the import creates (preview) or created (import). */
+        ImportSummary: {
+            /** Format: int32 */
+            companies: number;
+            /** Format: int32 */
+            contacts: number;
+            /** Format: int32 */
+            applications: number;
+            /** Format: int32 */
+            postings: number;
+            /** Format: int32 */
+            historyEntries: number;
+            /** Format: int32 */
+            skippedApplications: number;
+            /** Format: int32 */
+            skippedHistoryEntries: number;
         };
         JobPostingInput: {
             title: string;
@@ -1975,6 +2097,81 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    PreviewImport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportPreview"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    Import: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportSummary"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

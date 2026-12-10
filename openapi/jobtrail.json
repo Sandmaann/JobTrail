@@ -1625,6 +1625,96 @@
           }
         }
       }
+    },
+    "/api/import/preview": {
+      "post": {
+        "tags": [
+          "Import"
+        ],
+        "operationId": "PreviewImport",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportPreview"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/import": {
+      "post": {
+        "tags": [
+          "Import"
+        ],
+        "operationId": "Import",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportSummary"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2303,6 +2393,27 @@
           }
         }
       },
+      "HistoryAssignment": {
+        "required": [
+          "historyRow",
+          "applicationRow"
+        ],
+        "type": "object",
+        "properties": {
+          "historyRow": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "applicationRow": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        },
+        "description": "Assigns a history row to an application row of the \"Bewerbungen\" file; no application row skips it."
+      },
       "HistoryDirection": {
         "enum": [
           "Incoming",
@@ -2508,6 +2619,297 @@
             }
           }
         }
+      },
+      "ImportApplicationRow": {
+        "required": [
+          "row",
+          "company",
+          "title",
+          "status",
+          "mappedStatus",
+          "appliedOn",
+          "action",
+          "newCompany",
+          "problems"
+        ],
+        "type": "object",
+        "properties": {
+          "row": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "company": {
+            "type": "string"
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "mappedStatus": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ApplicationStatus"
+              }
+            ]
+          },
+          "appliedOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "action": {
+            "$ref": "#/components/schemas/ImportRowAction"
+          },
+          "newCompany": {
+            "type": "boolean"
+          },
+          "problems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportProblem"
+            }
+          }
+        }
+      },
+      "ImportHistoryRow": {
+        "required": [
+          "row",
+          "date",
+          "company",
+          "type",
+          "mappedType",
+          "action",
+          "applicationRow",
+          "candidateRows",
+          "problems"
+        ],
+        "type": "object",
+        "properties": {
+          "row": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "date": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "company": {
+            "type": "string"
+          },
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "mappedType": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/HistoryEntryType"
+              }
+            ]
+          },
+          "action": {
+            "$ref": "#/components/schemas/ImportRowAction"
+          },
+          "applicationRow": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "candidateRows": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          "problems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportProblem"
+            }
+          }
+        },
+        "description": "One row of the \"Verlauf\" file. `ApplicationRow` is the assigned row of the \"Bewerbungen\" file;\n`CandidateRows` are the rows of the company's applications to choose from when there are several."
+      },
+      "ImportPreview": {
+        "required": [
+          "summary",
+          "fileProblems",
+          "unknownStatuses",
+          "applications",
+          "history",
+          "canImport"
+        ],
+        "type": "object",
+        "properties": {
+          "summary": {
+            "$ref": "#/components/schemas/ImportSummary"
+          },
+          "fileProblems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportProblem"
+            }
+          },
+          "unknownStatuses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "applications": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportApplicationRow"
+            }
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportHistoryRow"
+            }
+          },
+          "canImport": {
+            "type": "boolean"
+          }
+        },
+        "description": "Result of the analysis. `UnknownStatuses` are the status values of the file that need a mapping (mapped\nalready or not); `CanImport` is true when there are no file problems and no open decisions."
+      },
+      "ImportProblem": {
+        "required": [
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "column": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "value": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "A problem or hint for a file or row. `Code` is stable for the UI; column and value give context."
+      },
+      "ImportRequest": {
+        "required": [
+          "applications"
+        ],
+        "type": "object",
+        "properties": {
+          "applications": {
+            "type": "string",
+            "format": "byte"
+          },
+          "history": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "byte"
+          },
+          "statusMappings": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ApplicationStatus"
+            }
+          },
+          "historyAssignments": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/HistoryAssignment"
+            }
+          }
+        },
+        "description": "Both CSV exports of the spreadsheet tracker (\"Bewerbungen\" required, \"Verlauf\" optional) plus the user's decisions\nfrom the preview: a status for each unknown status value and an application row for history rows whose company has\nseveral applications. The same request is sent to preview and import, so the import writes what the preview showed."
+      },
+      "ImportRowAction": {
+        "enum": [
+          "Create",
+          "Skip",
+          "Error",
+          "NeedsDecision"
+        ]
+      },
+      "ImportSummary": {
+        "required": [
+          "companies",
+          "contacts",
+          "applications",
+          "postings",
+          "historyEntries",
+          "skippedApplications",
+          "skippedHistoryEntries"
+        ],
+        "type": "object",
+        "properties": {
+          "companies": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "contacts": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "applications": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "postings": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "historyEntries": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "skippedApplications": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "skippedHistoryEntries": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "What the import creates (preview) or created (import)."
       },
       "JobPostingInput": {
         "required": [
@@ -2870,6 +3272,9 @@
     },
     {
       "name": "Postings"
+    },
+    {
+      "name": "Import"
     }
   ]
 }

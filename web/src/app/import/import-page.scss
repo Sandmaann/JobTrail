@@ -1,0 +1,73 @@
+.intro {
+  max-width: 760px;
+}
+
+.files {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 24px;
+  margin: 16px 0 24px;
+}
+
+.file {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.file-label {
+  font: var(--mat-sys-label-large);
+}
+
+.file-name {
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  list-style: none;
+  padding: 0;
+}
+
+.problems-box {
+  padding: 8px 16px;
+  border-radius: 8px;
+  background-color: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
+
+tr.action-Error td {
+  color: var(--mat-sys-error);
+}
+
+tr.action-Skip td {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+tr.action-NeedsDecision td {
+  background-color: var(--mat-sys-tertiary-container);
+}
+
+.problem {
+  font: var(--mat-sys-body-small);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.blocked {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.done .summary {
+  margin-bottom: 16px;
+}

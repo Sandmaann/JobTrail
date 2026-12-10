@@ -5,6 +5,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="JobTrail.Worker.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\JobTrail.Infrastructure\JobTrail.Infrastructure.csproj" />
   </ItemGroup>
 

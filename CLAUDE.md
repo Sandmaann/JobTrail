@@ -18,7 +18,20 @@ Self-hosted job search and application tracker (display name "Shukatsu"). Roadma
 
 ## Commands
 
-<!-- Fill in during step 1 once the solution exists: build, test, run, lint, format, migrations, docker. -->
+Run from the repository root unless noted.
+
+- Build: `dotnet build`
+- Test: `dotnet test` (xunit.v3 on Microsoft Testing Platform; one project: `dotnet test --project tests/JobTrail.Api.Tests`)
+- Format check / fix: `dotnet format --verify-no-changes` / `dotnet format`
+- Locked restore (as CI): `dotnet restore --locked-mode`
+- Run Api (http://localhost:5118, data in `./data`): `dotnet run --project src/JobTrail.Api`
+- Run Worker (health on http://localhost:8081/health): `dotnet run --project src/JobTrail.Worker`
+- Add migration: `dotnet tool restore`, then `dotnet ef migrations add <Name> -p src/JobTrail.Infrastructure -s src/JobTrail.Infrastructure -o Persistence/Migrations`
+- OpenAPI document: written to `openapi/jobtrail.json` by `dotnet build`; commit it
+- Web (in `web/`): `npm ci`, `npm start` (dev server, proxies `/api` and `/health` to the Api), `npm test`, `npm run lint`, `npm run format:check` / `npm run format`, `npm run build` (output to `src/JobTrail.Api/wwwroot`)
+- Generate API client (in `web/`, after the OpenAPI document changed): `npm run generate:api`
+- Secret scan hook (once per clone): `git config core.hooksPath .githooks`
+- Docker (in `deploy/`): local build and run `docker compose -f docker-compose.yml -f docker-compose.build.yml up --build`; NAS `docker compose up -d` with `.env` from `.env.example`
 
 ## Working mode: autonomous
 

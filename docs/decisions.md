@@ -66,3 +66,28 @@ Short log of decisions: date, question, decision, reason. One entry per decision
 - **Question:** Which Angular setup?
 - **Decision:** Latest stable Angular, the CLI's default test runner, angular-eslint and Prettier. All UI strings in `web/src/app/i18n/de.ts`.
 - **Reason:** Defaults keep maintenance low; one string file allows i18n later.
+
+## 2026-12-10 – Spreadsheet import format
+- **Question:** In which format is the existing tracker imported?
+- **Decision:** Two CSV files exported from the spreadsheet ("Bewerbungen" and "Verlauf"), columns matched by header.
+- **Reason:** No spreadsheet library needed; the owner can export both sheets as CSV.
+
+## 2026-12-10 – Archive and delete
+- **Question:** Are companies, applications and other records deleted or archived?
+- **Decision:** Archiving is the normal case: archived records leave the current views but stay for history and statistics. Deleting is only for wrong entries, is permanent and needs a confirmation.
+- **Reason:** Keeps the data for statistics while the daily views stay short.
+
+## 2026-12-10 – Job postings in step 2
+- **Question:** Does step 2 include job postings, or does an application only carry title and link?
+- **Decision:** A minimal posting (title, location, remote, salary, description) with one sighting (source, URL, date) is part of step 2. Score, inbox status and further sources follow with the worker.
+- **Reason:** The posting text is kept (postings disappear online) and later steps build on it without converting data.
+
+## 2026-12-10 – Fields from the existing tracker
+- **Question:** How are tracker fields that the plan did not cover modelled?
+- **Decision:** Interest (1–5) on the application; own feedback on the history entry; recruiters as contacts of a company of kind "agency" linked to the application; the application holds the current next step, a new history entry with a next step updates it and keeps its own as a record; documents sent as free text until document packages exist; last contact is derived from the history.
+- **Reason:** Covers everything the tracker records today with the smallest model.
+
+## 2026-12-10 – Import matching and status mapping
+- **Question:** How are history rows and status values of the tracker mapped during import?
+- **Decision:** History rows are matched to applications by normalized company name; when a company has several applications, the user chooses in the preview. Status: Interesse → preparing, Beworben → applied, Gespräch → interview, Angebot → offer, Absage → rejected; unknown values are mapped by the user in the preview. Rows already imported (same company, title and application date) are skipped.
+- **Reason:** The tracker links history only by company name; a preview avoids wrong assignments.

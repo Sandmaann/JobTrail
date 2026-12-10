@@ -122,6 +122,7 @@ public sealed class CompanyEndpointTests : IAsyncLifetime
         }
 
         Assert.Equal(1, (await ListAsync("")).Single().ActiveApplicationCount);
+        Assert.Equal(1, (await ListAsync("?includeArchived=true")).Single().ActiveApplicationCount);
     }
 
     [Fact]

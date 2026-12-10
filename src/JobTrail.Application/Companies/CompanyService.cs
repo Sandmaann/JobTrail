@@ -24,7 +24,8 @@ internal sealed class CompanyService(IJobTrailDbContext db, TimeProvider time) :
                 c.Kind,
                 c.Location,
                 c.Rating,
-                db.Applications.Count(a => a.CompanyId == c.Id),
+                // Explicit, because including archived companies switches the archive filter off for the whole query.
+                db.Applications.Count(a => a.CompanyId == c.Id && a.ArchivedAt == null),
                 c.ArchivedAt))
             .ToListAsync(cancellationToken);
     }

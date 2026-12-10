@@ -1,0 +1,148 @@
+<a mat-button routerLink="/companies" class="back">← {{ t.companyDetail.back }}</a>
+
+@if (company(); as c) {
+  <header class="detail-header">
+    <div>
+      <h1>{{ c.name }}</h1>
+      <p class="company">{{ t.companyKind[c.kind] }}</p>
+    </div>
+    <div class="header-actions">
+      @if (c.archivedAt) {
+        <button mat-stroked-button type="button" class="restore" (click)="restore()">
+          {{ t.common.restore }}
+        </button>
+      } @else {
+        <button mat-stroked-button type="button" class="archive" (click)="archive()">
+          {{ t.common.archive }}
+        </button>
+      }
+      @if (canDelete()) {
+        <button mat-button type="button" class="delete" (click)="remove()">
+          {{ t.common.delete }}
+        </button>
+      }
+    </div>
+  </header>
+
+  @if (c.archivedAt) {
+    <p class="archived-note">{{ archivedSince(c) }}</p>
+  }
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  <section class="card">
+    <h2>{{ t.companyDetail.data }}</h2>
+    <form [formGroup]="form" (ngSubmit)="save()" class="grid" novalidate>
+      <mat-form-field>
+        <mat-label>{{ t.companyDetail.name }}</mat-label>
+        <input matInput formControlName="name" />
+        @if (form.controls.name.hasError('required')) {
+          <mat-error>{{ t.errors.required }}</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ t.companyDetail.kind }}</mat-label>
+        <mat-select formControlName="kind">
+          @for (k of kinds; track k) {
+            <mat-option [value]="k">{{ t.companyKind[k] }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ t.companyDetail.location }}</mat-label>
+        <input matInput formControlName="location" />
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ t.companyDetail.website }}</mat-label>
+        <input matInput type="url" formControlName="website" />
+        @if (form.controls.website.hasError('pattern')) {
+          <mat-error>{{ t.errors.invalid_url }}</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ t.companyDetail.rating }}</mat-label>
+        <mat-select formControlName="rating">
+          <mat-option [value]="null">{{ t.common.none }}</mat-option>
+          @for (r of ratings; track r) {
+            <mat-option [value]="r">{{ r }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field class="wide">
+        <mat-label>{{ t.companyDetail.notes }}</mat-label>
+        <textarea matInput rows="3" formControlName="notes"></textarea>
+      </mat-form-field>
+      <div class="actions wide">
+        @if (saved()) {
+          <span class="muted saved">{{ t.common.saved }}</span>
+        }
+        <button mat-flat-button type="submit" class="save" [disabled]="busy()">
+          {{ t.common.save }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <app-contacts-card [companyId]="c.id" [contacts]="c.contacts" (changed)="reload()" />
+
+  <section class="card">
+    <h2>{{ t.companyDetail.applications }}</h2>
+    @if (applications().length === 0) {
+      <p class="muted">{{ t.companyDetail.noApplications }}</p>
+    } @else {
+      <ul class="links company-applications">
+        @for (a of applications(); track a.id) {
+          <li [class.muted]="!!a.archivedAt">
+            <a [routerLink]="['/applications', a.id]">{{
+              a.title ?? t.applications.unsolicited
+            }}</a>
+            · {{ t.applicationStatus[a.status] }}
+            @if (a.appliedOn) {
+              · {{ formatDate(a.appliedOn) }}
+            }
+            @if (a.archivedAt) {
+              · {{ t.common.archived }}
+            }
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section class="card">
+    <h2>{{ t.companyDetail.postings }}</h2>
+    @if (postings().length === 0) {
+      <p class="muted">{{ t.companyDetail.noPostings }}</p>
+    } @else {
+      <ul class="links company-postings">
+        @for (p of postings(); track p.id) {
+          <li [class.muted]="!!p.archivedAt">
+            {{ p.title }}
+            @if (p.location) {
+              ({{ p.location }})
+            }
+            @if (p.url) {
+              ·
+              <a [href]="p.url" target="_blank" rel="noopener noreferrer">{{
+                t.companyDetail.openAd
+              }}</a>
+            }
+            @for (applicationId of p.applicationIds; track applicationId) {
+              ·
+              <a [routerLink]="['/applications', applicationId]">{{
+                t.companyDetail.toApplication
+              }}</a>
+            } @empty {
+              · {{ t.companyDetail.noApplication }}
+            }
+          </li>
+        }
+      </ul>
+    }
+  </section>
+} @else if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+} @else {
+  <p>{{ t.common.loading }}</p>
+}

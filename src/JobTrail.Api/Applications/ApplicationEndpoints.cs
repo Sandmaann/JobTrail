@@ -32,6 +32,7 @@ public static class ApplicationEndpoints
         var postings = app.MapGroup("/api/postings").WithTags("Postings")
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status404NotFound);
+        postings.MapGet("/", ListPostingsAsync).WithName("ListPostings");
         postings.MapGet("/{id:guid}", GetPostingAsync).WithName("GetPosting");
         postings.MapPut("/{id:guid}", UpdatePostingAsync).WithName("UpdatePosting");
         postings.MapPost("/{id:guid}/sightings", AddSightingAsync).WithName("AddSighting");
@@ -40,8 +41,12 @@ public static class ApplicationEndpoints
     }
 
     internal static async Task<Ok<IReadOnlyList<ApplicationSummary>>> ListApplicationsAsync(
-        IJobApplicationService service, CancellationToken cancellationToken, ApplicationStatus? status = null, bool includeArchived = false) =>
-        TypedResults.Ok(await service.ListAsync(new ApplicationQuery(status, includeArchived), cancellationToken));
+        IJobApplicationService service,
+        CancellationToken cancellationToken,
+        ApplicationStatus? status = null,
+        bool includeArchived = false,
+        Guid? companyId = null) =>
+        TypedResults.Ok(await service.ListAsync(new ApplicationQuery(status, includeArchived, companyId), cancellationToken));
 
     internal static async Task<Ok<IReadOnlyList<DueApplication>>> ListDueApplicationsAsync(IJobApplicationService service, CancellationToken cancellationToken) =>
         TypedResults.Ok(await service.DueAsync(DueWithinDays, cancellationToken));
@@ -93,6 +98,10 @@ public static class ApplicationEndpoints
     internal static async Task<Ok<ApplicationResponse>> DeleteHistoryEntryAsync(
         Guid id, Guid entryId, IJobApplicationService service, CancellationToken cancellationToken) =>
         TypedResults.Ok(await service.DeleteHistoryEntryAsync(id, entryId, cancellationToken));
+
+    internal static async Task<Ok<IReadOnlyList<JobPostingSummary>>> ListPostingsAsync(
+        Guid companyId, IJobPostingService service, CancellationToken cancellationToken, bool includeArchived = false) =>
+        TypedResults.Ok(await service.ListAsync(companyId, includeArchived, cancellationToken));
 
     internal static async Task<Ok<JobPostingResponse>> GetPostingAsync(Guid id, IJobPostingService service, CancellationToken cancellationToken) =>
         TypedResults.Ok(await service.GetAsync(id, cancellationToken));

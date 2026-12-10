@@ -1,0 +1,82 @@
+<header class="page-header">
+  <h1>{{ t.companies.title }}</h1>
+  @if (!creating()) {
+    <button mat-flat-button type="button" class="new-company" (click)="creating.set(true)">
+      {{ t.companies.new }}
+    </button>
+  }
+</header>
+
+@if (creating()) {
+  <form [formGroup]="form" (ngSubmit)="create()" class="filters" novalidate>
+    <mat-form-field>
+      <mat-label>{{ t.companyDetail.name }}</mat-label>
+      <input matInput formControlName="name" />
+      @if (form.controls.name.hasError('required')) {
+        <mat-error>{{ t.errors.required }}</mat-error>
+      }
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>{{ t.companyDetail.kind }}</mat-label>
+      <mat-select formControlName="kind">
+        @for (k of kinds; track k) {
+          <mat-option [value]="k">{{ t.companyKind[k] }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <button mat-button type="button" (click)="creating.set(false)">{{ t.common.cancel }}</button>
+    <button mat-flat-button type="submit" [disabled]="busy()">{{ t.companyDetail.create }}</button>
+  </form>
+}
+
+<div class="filters">
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-label>{{ t.companies.search }}</mat-label>
+    <input matInput class="search" [value]="search()" (input)="onSearch($event)" />
+  </mat-form-field>
+  <mat-slide-toggle [checked]="showArchived()" (change)="setShowArchived($event.checked)">
+    {{ t.common.showArchived }}
+  </mat-slide-toggle>
+</div>
+
+@if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
+@if (companies(); as all) {
+  @if (visible().length === 0) {
+    <p class="empty">
+      {{ all.length === 0 && !showArchived() ? t.companies.empty : t.companies.emptyFiltered }}
+    </p>
+  } @else {
+    <table class="applications">
+      <thead>
+        <tr>
+          <th>{{ t.companies.columns.name }}</th>
+          <th>{{ t.companies.columns.kind }}</th>
+          <th>{{ t.companies.columns.location }}</th>
+          <th>{{ t.companies.columns.rating }}</th>
+          <th>{{ t.companies.columns.activeApplications }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (c of visible(); track c.id) {
+          <tr [class.archived]="!!c.archivedAt">
+            <td>
+              <a [routerLink]="['/companies', c.id]">{{ c.name }}</a>
+              @if (c.archivedAt) {
+                <span class="tag">{{ t.common.archived }}</span>
+              }
+            </td>
+            <td>{{ t.companyKind[c.kind] }}</td>
+            <td>{{ c.location ?? '' }}</td>
+            <td>{{ c.rating ?? '' }}</td>
+            <td>{{ c.activeApplicationCount }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+} @else if (!error()) {
+  <p>{{ t.common.loading }}</p>
+}

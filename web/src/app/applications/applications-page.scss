@@ -1,0 +1,55 @@
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.filters {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 16px;
+}
+
+.applications {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    text-align: left;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+  }
+
+  th {
+    font: var(--mat-sys-label-large);
+  }
+
+  tr.overdue td {
+    background-color: var(--mat-sys-error-container);
+    color: var(--mat-sys-on-error-container);
+  }
+
+  tr.archived td {
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+.tag {
+  font: var(--mat-sys-label-small);
+  margin-left: 6px;
+  padding: 2px 6px;
+  border-radius: 8px;
+  background-color: var(--mat-sys-surface-container-high);
+}
+
+.overdue-tag {
+  background-color: var(--mat-sys-error);
+  color: var(--mat-sys-on-error);
+}
+
+.error {
+  color: var(--mat-sys-error);
+}

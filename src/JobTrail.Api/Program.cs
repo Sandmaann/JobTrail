@@ -39,11 +39,20 @@ builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict;
 });
 builder.Services.AddApiHealthChecks();
-builder.Services.AddOpenApi("v1", options => options.AddDocumentTransformer((document, _, _) =>
+builder.Services.AddOpenApi("v1", options =>
 {
-    document.Info = new OpenApiInfo { Title = "JobTrail API", Version = "v1" };
-    return Task.CompletedTask;
-}));
+    options.AddDocumentTransformer((document, _, _) =>
+    {
+        document.Info = new OpenApiInfo { Title = "JobTrail API", Version = "v1" };
+        return Task.CompletedTask;
+    });
+    // XML comments carry the build platform's line endings; keep the committed document the same on Windows and Linux.
+    options.AddSchemaTransformer((schema, _, _) =>
+    {
+        schema.Description = schema.Description?.ReplaceLineEndings("\n");
+        return Task.CompletedTask;
+    });
+});
 
 var app = builder.Build();
 

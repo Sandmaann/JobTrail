@@ -2205,7 +2205,7 @@
             ]
           }
         },
-        "description": "A new application. Either `CompanyId` or `NewCompany` is given; optionally either an existing\r\n`JobPostingId` of that company or a `NewPosting`. Without a posting it is an unsolicited application."
+        "description": "A new application. Either `CompanyId` or `NewCompany` is given; optionally either an existing\n`JobPostingId` of that company or a `NewPosting`. Without a posting it is an unsolicited application."
       },
       "CurrentUserResponse": {
         "required": [

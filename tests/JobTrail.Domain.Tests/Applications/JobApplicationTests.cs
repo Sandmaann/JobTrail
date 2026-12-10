@@ -3,12 +3,12 @@ using JobTrail.Domain.Common;
 
 namespace JobTrail.Domain.Tests.Applications;
 
-public class ApplicationTests
+public class JobApplicationTests
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 10, 12, 0, 0, TimeSpan.Zero);
     private static readonly Guid CompanyId = Guid.NewGuid();
 
-    private static Application NewApplication(ApplicationStatus status = ApplicationStatus.Applied) =>
+    private static JobApplication NewApplication(ApplicationStatus status = ApplicationStatus.Applied) =>
         new(CompanyId, status, Now);
 
     [Theory]

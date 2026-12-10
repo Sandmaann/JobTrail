@@ -19,7 +19,7 @@ public sealed record HistoryEntryData(
     DateOnly? NextStepDue = null,
     Guid? InReplyToId = null);
 
-/// <summary>One event in the history of an application. Created and changed through <see cref="Application"/>.</summary>
+/// <summary>One event in the history of an application. Created and changed through <see cref="JobApplication"/>.</summary>
 public sealed class HistoryEntry : Entity
 {
     internal HistoryEntry(Guid applicationId, HistoryEntryData data)

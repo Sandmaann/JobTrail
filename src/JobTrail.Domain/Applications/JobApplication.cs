@@ -19,12 +19,12 @@ public sealed record ApplicationDetails(
     string? DocumentsSent = null,
     string? Notes = null);
 
-public sealed class Application : ArchivableEntity
+public sealed class JobApplication : ArchivableEntity
 {
     private readonly List<HistoryEntry> _history = [];
 
     /// <summary>Creates an application. Any initial status is allowed, so existing applications can be entered or imported.</summary>
-    public Application(Guid companyId, ApplicationStatus status, DateTimeOffset createdAt, ApplicationDetails? details = null)
+    public JobApplication(Guid companyId, ApplicationStatus status, DateTimeOffset createdAt, ApplicationDetails? details = null)
     {
         CompanyId = companyId;
         Status = status;
@@ -32,7 +32,7 @@ public sealed class Application : ArchivableEntity
         UpdateDetails(details ?? new ApplicationDetails());
     }
 
-    private Application()
+    private JobApplication()
     {
     }
 

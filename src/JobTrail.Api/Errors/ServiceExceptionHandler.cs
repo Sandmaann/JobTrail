@@ -16,7 +16,7 @@ internal sealed class ServiceExceptionHandler(IProblemDetailsService problemDeta
 
     /// <summary>Exceptions this handler turns into responses; they are expected outcomes and not logged as errors.</summary>
     public static bool IsExpected(Exception exception) =>
-        exception is DomainException or NotFoundException or ConflictException or BadHttpRequestException or AiException;
+        exception is DomainException or NotFoundException or ConflictException or UnprocessableException or BadHttpRequestException or AiException;
 
     /// <summary>
     /// HTTP status for an AI error code. Failures on the provider's side are 502/504; the AI client logs them
@@ -38,6 +38,7 @@ internal sealed class ServiceExceptionHandler(IProblemDetailsService problemDeta
             DomainException e => (StatusCodes.Status400BadRequest, e.Code, e.Message),
             NotFoundException e => (StatusCodes.Status404NotFound, NotFoundCode, e.Message),
             ConflictException e => (StatusCodes.Status409Conflict, e.Code, e.Message),
+            UnprocessableException e => (StatusCodes.Status422UnprocessableEntity, e.Code, e.Message),
             BadHttpRequestException e => (e.StatusCode, ValidationCode, "The request body is invalid."),
             AiException e => (AiStatusCode(e.Code), e.Code, e.Message),
             _ => null,

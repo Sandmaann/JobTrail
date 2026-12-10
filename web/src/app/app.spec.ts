@@ -1,26 +1,36 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { API_CLIENT } from './api/api-client';
 import { App } from './app';
+import { AuthService } from './auth/auth.service';
 import { de } from './i18n/de';
+import { configuredInstallation, FakeApiClient } from './testing/fake-api-client';
+
+async function render(api: FakeApiClient) {
+  TestBed.configureTestingModule({
+    imports: [App],
+    providers: [provideRouter([]), { provide: API_CLIENT, useValue: api.asClient() }],
+  });
+  await TestBed.inject(AuthService).ensureLoaded();
+  const fixture = TestBed.createComponent(App);
+  await fixture.whenStable();
+  return fixture.nativeElement as HTMLElement;
+}
 
 describe('App', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [App],
-      providers: [provideRouter([])],
-    }).compileComponents();
-  });
-
   it('shows the app name in the toolbar', async () => {
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const toolbar = (fixture.nativeElement as HTMLElement).querySelector('mat-toolbar');
-    expect(toolbar?.textContent).toContain(de.app.name);
+    const element = await render(configuredInstallation(false));
+    expect(element.querySelector('mat-toolbar')?.textContent).toContain(de.app.name);
   });
 
   it('contains a router outlet for the pages', async () => {
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    expect((fixture.nativeElement as HTMLElement).querySelector('router-outlet')).not.toBeNull();
+    const element = await render(configuredInstallation(false));
+    expect(element.querySelector('router-outlet')).not.toBeNull();
+  });
+
+  it('shows the logout button only with a session', async () => {
+    expect((await render(configuredInstallation(false))).textContent).not.toContain(de.auth.logout);
+    TestBed.resetTestingModule();
+    expect((await render(configuredInstallation(true))).textContent).toContain(de.auth.logout);
   });
 });

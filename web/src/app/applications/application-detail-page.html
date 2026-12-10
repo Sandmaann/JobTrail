@@ -129,6 +129,7 @@
 
   <app-history-timeline [application]="a" (changed)="historyChanged($event)" />
   <app-posting-card [posting]="a.posting" (changed)="postingChanged($event)" />
+  <app-activity-section [applicationId]="a.id" />
 } @else if (error(); as message) {
   <p class="error" role="alert">{{ message }}</p>
 } @else {

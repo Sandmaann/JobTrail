@@ -1,0 +1,79 @@
+<header class="page-header">
+  <h1>{{ t.activity.title }}</h1>
+</header>
+
+@if (page()) {
+  <p class="muted retention">{{ retentionText() }}</p>
+}
+
+<form class="filters" [formGroup]="filters" (ngSubmit)="applyFilters()" novalidate>
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-label>{{ t.activity.filters.search }}</mat-label>
+    <input matInput formControlName="search" />
+  </mat-form-field>
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-label>{{ t.activity.filters.area }}</mat-label>
+    <mat-select formControlName="area">
+      <mat-option [value]="null">{{ t.activity.filters.all }}</mat-option>
+      @for (a of areas; track a) {
+        <mat-option [value]="a">{{ t.activity.areas[a] }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-label>{{ t.activity.filters.action }}</mat-label>
+    <mat-select formControlName="action">
+      <mat-option [value]="null">{{ t.activity.filters.all }}</mat-option>
+      @for (a of actions; track a) {
+        <mat-option [value]="a">{{ t.activity.actions[a] }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-label>{{ t.activity.filters.from }}</mat-label>
+    <input matInput type="date" formControlName="from" />
+  </mat-form-field>
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-label>{{ t.activity.filters.to }}</mat-label>
+    <input matInput type="date" formControlName="to" />
+  </mat-form-field>
+  <button mat-flat-button type="submit">{{ t.activity.filters.apply }}</button>
+  <button mat-button type="button" (click)="resetFilters()">{{ t.activity.filters.reset }}</button>
+</form>
+
+@if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
+@if (page(); as p) {
+  @if (p.items.length === 0) {
+    <p class="empty">{{ t.activity.empty }}</p>
+  } @else {
+    <app-activity-table [items]="p.items" />
+    @if (pageCount() > 1) {
+      <nav class="pager">
+        <button
+          mat-button
+          type="button"
+          class="previous"
+          [disabled]="pageNumber() <= 1"
+          (click)="goTo(pageNumber() - 1)"
+        >
+          {{ t.activity.previous }}
+        </button>
+        <span>{{ pageNumber() }} / {{ pageCount() }}</span>
+        <button
+          mat-button
+          type="button"
+          class="next"
+          [disabled]="pageNumber() >= pageCount()"
+          (click)="goTo(pageNumber() + 1)"
+        >
+          {{ t.activity.next }}
+        </button>
+      </nav>
+    }
+  }
+} @else if (!error()) {
+  <p>{{ t.common.loading }}</p>
+}

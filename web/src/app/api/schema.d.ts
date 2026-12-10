@@ -550,10 +550,73 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Entries newest first; filter by area, action, application, company, period (`from` inclusive, `to`
+         *     exclusive) and text in the name or the changed values.
+         */
+        get: operations["ListActivity"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @enum {unknown} */
+        ActivityAction: "Created" | "Changed" | "StatusChanged" | "Archived" | "Restored" | "Deleted" | "Imported" | "Captured" | "LoggedIn" | "LoginFailed";
+        /** @enum {unknown} */
+        ActivityArea: "Application" | "HistoryEntry" | "Company" | "Contact" | "Posting" | "Import" | "Account";
+        /** @description One changed field: old and new value as text (null when empty). */
+        ActivityChange: {
+            field: string;
+            oldValue: null | string;
+            newValue: null | string;
+        };
+        /** @enum {unknown} */
+        ActivityLinkTarget: "Application" | "Company" | "Posting" | null;
+        ActivityPage: {
+            items: components["schemas"]["ActivitySummary"][];
+            /** Format: int32 */
+            totalCount: number;
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            retentionDays: number;
+        };
+        /**
+         * @description One entry of the activity history. `LinkTarget`/`LinkId` point to the related application, company or posting
+         *     if it still exists.
+         */
+        ActivitySummary: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            createdAt: string;
+            action: components["schemas"]["ActivityAction"];
+            area: components["schemas"]["ActivityArea"];
+            entityType: null | string;
+            /** Format: uuid */
+            entityId: null | string;
+            displayName: null | string;
+            changes: components["schemas"]["ActivityChange"][];
+            linkTarget: null | components["schemas"]["ActivityLinkTarget"];
+            /** Format: uuid */
+            linkId: null | string;
+        };
         /** @description One AI call in full: what was sent and what came back. */
         AiLogEntry: {
             /** Format: uuid */
@@ -2811,6 +2874,45 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CaptureResult"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListActivity: {
+        parameters: {
+            query?: {
+                area?: components["schemas"]["ActivityArea"];
+                action?: components["schemas"]["ActivityAction"];
+                applicationId?: string;
+                companyId?: string;
+                from?: string;
+                to?: string;
+                search?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivityPage"];
                 };
             };
             /** @description Bad Request */

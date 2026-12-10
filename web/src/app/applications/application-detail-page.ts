@@ -1,3 +1,4 @@
+import { ActivitySection } from '../activity/activity-section';
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -33,6 +34,7 @@ interface ContactChoice {
 @Component({
   selector: 'app-application-detail-page',
   imports: [
+    ActivitySection,
     ReactiveFormsModule,
     MatButtonModule,
     MatFormFieldModule,

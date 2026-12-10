@@ -1,0 +1,44 @@
+<table class="activity">
+  <thead>
+    <tr>
+      <th>{{ t.activity.columns.time }}</th>
+      <th>{{ t.activity.columns.action }}</th>
+      <th>{{ t.activity.columns.area }}</th>
+      <th>{{ t.activity.columns.entry }}</th>
+      <th>{{ t.activity.columns.changes }}</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (item of items(); track item.id) {
+      <tr>
+        <td class="time">{{ item.createdAt | date: 'dd.MM.yyyy HH:mm' }}</td>
+        <td [class.failed]="item.action === 'LoginFailed' || item.action === 'Deleted'">
+          {{ t.activity.actions[item.action] }}
+        </td>
+        <td>{{ t.activity.areas[item.area] }}</td>
+        <td>
+          @if (link(item); as route) {
+            <a [routerLink]="route">{{ item.displayName ?? t.activity.open }}</a>
+          } @else {
+            {{ item.displayName ?? '' }}
+          }
+        </td>
+        <td>
+          @if (item.changes.length > 0) {
+            <ul class="changes">
+              @for (c of item.changes; track c.field) {
+                <li>
+                  <span class="field">{{ fieldLabel(c.field) }}:</span>
+                  @if (c.oldValue !== null) {
+                    <span class="old">{{ value(c, 'old') }}</span> →
+                  }
+                  <span class="new">{{ value(c, 'new') }}</span>
+                </li>
+              }
+            </ul>
+          }
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>

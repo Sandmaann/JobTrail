@@ -141,6 +141,7 @@
       </ul>
     }
   </section>
+  <app-activity-section [companyId]="c.id" />
 } @else if (error(); as message) {
   <p class="error" role="alert">{{ message }}</p>
 } @else {

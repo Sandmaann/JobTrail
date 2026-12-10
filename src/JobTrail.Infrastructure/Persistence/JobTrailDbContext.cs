@@ -1,4 +1,6 @@
+using JobTrail.Application.Activity;
 using JobTrail.Application.Persistence;
+using JobTrail.Domain.Activity;
 using JobTrail.Domain.Ai;
 using JobTrail.Domain.Applications;
 using JobTrail.Domain.Companies;
@@ -11,8 +13,10 @@ namespace JobTrail.Infrastructure.Persistence;
 
 /// <summary>
 /// The application database. Includes the ASP.NET Core Identity user tables (single user, no roles).
+/// With an <see cref="IActivityRecorder"/>, every save also records the activity of the changed records.
 /// </summary>
-public sealed class JobTrailDbContext(DbContextOptions<JobTrailDbContext> options) : IdentityUserContext<IdentityUser>(options), IJobTrailDbContext
+public sealed class JobTrailDbContext(DbContextOptions<JobTrailDbContext> options, IActivityRecorder? activityRecorder = null)
+    : IdentityUserContext<IdentityUser>(options), IJobTrailDbContext
 {
     public DbSet<Company> Companies => Set<Company>();
 
@@ -23,6 +27,18 @@ public sealed class JobTrailDbContext(DbContextOptions<JobTrailDbContext> option
     public DbSet<JobApplication> Applications => Set<JobApplication>();
 
     public DbSet<AiCallLog> AiCallLogs => Set<AiCallLog>();
+
+    public DbSet<ActivityEntry> ActivityEntries => Set<ActivityEntry>();
+
+    public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        if (activityRecorder is not null)
+        {
+            await activityRecorder.RecordAsync(this, cancellationToken);
+        }
+
+        return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

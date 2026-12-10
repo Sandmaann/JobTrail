@@ -1,3 +1,4 @@
+using JobTrail.Application.Activity;
 using JobTrail.Application.Ai;
 using JobTrail.Application.Applications;
 using JobTrail.Application.Capture;
@@ -14,7 +15,7 @@ public static class DependencyInjection
     /// <summary>
     /// Registers the application services. <see cref="Persistence.IJobTrailDbContext"/>, <see cref="IAiProvider"/>,
     /// <see cref="IWebPageFetcher"/> and
-    /// <see cref="AiOptions"/> come from Infrastructure.
+    /// <see cref="AiOptions"/> and <see cref="ActivityOptions"/> come from Infrastructure.
     /// </summary>
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
@@ -28,6 +29,9 @@ public static class DependencyInjection
         services.AddScoped<IPostingExtractor, PostingExtractor>();
         services.AddScoped<IPostingPageLoader, PostingPageLoader>();
         services.AddScoped<ICaptureService, CaptureService>();
+        services.AddScoped<ActivityScope>();
+        services.AddScoped<IActivityRecorder, ActivityRecorder>();
+        services.AddScoped<IActivityService, ActivityService>();
         return services;
     }
 }

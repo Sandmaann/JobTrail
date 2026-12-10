@@ -1,6 +1,8 @@
+using JobTrail.Application.Activity;
 using JobTrail.Application.Ai;
 using JobTrail.Application.Persistence;
 using JobTrail.Application.Postings;
+using JobTrail.Domain.Activity;
 using JobTrail.Domain.Applications;
 using JobTrail.Domain.Common;
 using JobTrail.Domain.Companies;
@@ -83,7 +85,8 @@ internal sealed class CaptureService(
     IAiClient ai,
     IPostingExtractor extractor,
     IPostingPageLoader pageLoader,
-    TimeProvider time) : ICaptureService
+    TimeProvider time,
+    ActivityScope activity) : ICaptureService
 {
     public async Task<CapturePreview> PreviewAsync(CapturePreviewRequest request, CancellationToken cancellationToken)
     {
@@ -187,7 +190,11 @@ internal sealed class CaptureService(
             log.RelateTo(nameof(JobPosting), posting.Id);
         }
 
-        await db.SaveChangesAsync(cancellationToken);
+        using (activity.Begin(ActivityAction.Captured))
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
         return new CaptureResult(company.Id, companyCreated, posting.Id, postingCreated, applicationId);
     }
 

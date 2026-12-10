@@ -10,5 +10,6 @@
     <Project Path="tests/JobTrail.Api.Tests/JobTrail.Api.Tests.csproj" />
     <Project Path="tests/JobTrail.Application.Tests/JobTrail.Application.Tests.csproj" />
     <Project Path="tests/JobTrail.Domain.Tests/JobTrail.Domain.Tests.csproj" />
+    <Project Path="tests/JobTrail.Worker.Tests/JobTrail.Worker.Tests.csproj" />
   </Folder>
 </Solution>

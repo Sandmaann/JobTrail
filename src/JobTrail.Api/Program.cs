@@ -4,9 +4,20 @@ using JobTrail.Api.Health;
 using JobTrail.Api.Spa;
 using JobTrail.Infrastructure;
 using JobTrail.Infrastructure.Persistence;
+using JobTrail.Infrastructure.Storage;
 using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// The build generates openapi/jobtrail.json by starting this app through GetDocument.Insider.
+// That run must not touch the real data directory (it does not exist on CI runners): no migration,
+// and anything that starts with the host (such as the Data Protection key ring) uses a temporary folder.
+var isGeneratingOpenApiDocument = Assembly.GetEntryAssembly()?.GetName().Name == "GetDocument.Insider";
+if (isGeneratingOpenApiDocument)
+{
+    builder.Configuration[$"{StorageOptions.SectionName}:{nameof(StorageOptions.DataDirectory)}"] =
+        Path.Combine(Path.GetTempPath(), "jobtrail-openapi");
+}
 
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddAuth();
@@ -35,9 +46,7 @@ app.MapApiHealthChecks();
 app.MapAuthEndpoints();
 app.MapSpaFallback();
 
-// The build generates openapi/jobtrail.json by starting this app through GetDocument.Insider.
-// That run must not touch the data directory (it does not exist on CI runners).
-if (Assembly.GetEntryAssembly()?.GetName().Name != "GetDocument.Insider")
+if (!isGeneratingOpenApiDocument)
 {
     await app.Services.MigrateDatabaseAsync(app.Lifetime.ApplicationStopping);
 }

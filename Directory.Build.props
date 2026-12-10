@@ -12,6 +12,7 @@
     <InvariantGlobalization>false</InvariantGlobalization>
     <!-- SourceLink cannot handle SHA-256 repositories; not needed for an app that is not published as a package. -->
     <EnableSourceLink>false</EnableSourceLink>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
   </PropertyGroup>
 </Project>

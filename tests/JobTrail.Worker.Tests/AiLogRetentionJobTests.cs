@@ -20,6 +20,10 @@ public class AiLogRetentionJobTests
     {
         public int ExpiredDeletions { get; private set; }
 
+        public Task<AiLogPage> ListAsync(AiLogQuery query, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<AiLogEntry> GetAsync(Guid id, CancellationToken cancellationToken) => throw new NotSupportedException();
+
         public Task<int> DeleteAllAsync(CancellationToken cancellationToken) => Task.FromResult(0);
 
         public Task<int> DeleteExpiredAsync(CancellationToken cancellationToken)

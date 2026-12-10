@@ -1878,6 +1878,85 @@
       }
     },
     "/api/ai/log": {
+      "get": {
+        "tags": [
+          "AI"
+        ],
+        "summary": "AI calls, newest first; filter by purpose, result and period (`from` inclusive, `to` exclusive).",
+        "operationId": "ListAiLog",
+        "parameters": [
+          {
+            "name": "purpose",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "succeeded",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiLogPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
       "delete": {
         "tags": [
           "AI"
@@ -1887,6 +1966,47 @@
         "responses": {
           "204": {
             "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/ai/log/{id}": {
+      "get": {
+        "tags": [
+          "AI"
+        ],
+        "operationId": "GetAiLogEntry",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiLogEntry"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -2024,6 +2144,240 @@
   },
   "components": {
     "schemas": {
+      "AiLogEntry": {
+        "required": [
+          "id",
+          "createdAt",
+          "purpose",
+          "relatedEntityType",
+          "relatedEntityId",
+          "provider",
+          "model",
+          "instructions",
+          "input",
+          "response",
+          "durationMs",
+          "inputTokens",
+          "outputTokens",
+          "estimatedCostUsd",
+          "succeeded",
+          "errorCode",
+          "errorMessage"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "relatedEntityType": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "relatedEntityId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": "string"
+          },
+          "input": {
+            "type": "string"
+          },
+          "response": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "durationMs": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "inputTokens": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "outputTokens": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "estimatedCostUsd": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "succeeded": {
+            "type": "boolean"
+          },
+          "errorCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "errorMessage": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "One AI call in full: what was sent and what came back."
+      },
+      "AiLogPage": {
+        "required": [
+          "items",
+          "totalCount",
+          "page",
+          "pageSize",
+          "purposes",
+          "retentionDays"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiLogSummary"
+            }
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "purposes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "retentionDays": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "One page of the AI log, newest first. `Purposes` are all purposes in the log (for the filter);\n`RetentionDays` is how long entries are kept."
+      },
+      "AiLogSummary": {
+        "required": [
+          "id",
+          "createdAt",
+          "purpose",
+          "relatedEntityType",
+          "relatedEntityId",
+          "provider",
+          "model",
+          "durationMs",
+          "inputTokens",
+          "outputTokens",
+          "estimatedCostUsd",
+          "succeeded",
+          "errorCode"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "relatedEntityType": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "relatedEntityId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "durationMs": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "inputTokens": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "outputTokens": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "estimatedCostUsd": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "succeeded": {
+            "type": "boolean"
+          },
+          "errorCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "One AI call in the list, without the texts."
+      },
       "AiStatus": {
         "required": [
           "available",
@@ -2614,9 +2968,16 @@
                 "$ref": "#/components/schemas/CaptureApplicationInput"
               }
             ]
+          },
+          "aiLogId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         },
-        "description": "The reviewed posting to save. `CompanyId` picks an existing company, otherwise a company named\n`CompanyName` is used or created. `ExistingPostingId` adds the sighting to a known posting."
+        "description": "The reviewed posting to save. `CompanyId` picks an existing company, otherwise a company named\n`CompanyName` is used or created. `ExistingPostingId` adds the sighting to a known posting.\n`AiLogId` (from the preview) links the AI log entry to the saved posting."
       },
       "CaptureResult": {
         "required": [

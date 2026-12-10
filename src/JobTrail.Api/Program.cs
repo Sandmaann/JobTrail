@@ -1,3 +1,4 @@
+using JobTrail.Api.Spa;
 using JobTrail.Infrastructure;
 using JobTrail.Infrastructure.Persistence;
 using Microsoft.OpenApi;
@@ -17,6 +18,8 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
+
+app.MapSpa();
 
 await app.Services.MigrateDatabaseAsync(app.Lifetime.ApplicationStopping);
 

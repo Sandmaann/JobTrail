@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\JobTrail.Application\JobTrail.Application.csproj" />
+  </ItemGroup>
+
+</Project>

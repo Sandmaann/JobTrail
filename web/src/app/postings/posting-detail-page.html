@@ -1,0 +1,45 @@
+<a class="back" routerLink="/postings">{{ t.postingDetail.back }}</a>
+
+@if (posting(); as p) {
+  <header class="detail-header">
+    <div>
+      <h1>{{ p.title }}</h1>
+      @if (companyName(); as name) {
+        <a class="company" [routerLink]="['/companies', p.companyId]">{{ name }}</a>
+      }
+      @if (p.archivedAt) {
+        <span class="tag">{{ t.common.archived }}</span>
+      }
+    </div>
+    <div class="header-actions">
+      <button
+        mat-flat-button
+        type="button"
+        class="create-application"
+        [disabled]="busy()"
+        (click)="createApplication(p)"
+      >
+        {{ t.savedPostings.createApplication }}
+      </button>
+      <button
+        mat-button
+        type="button"
+        class="archive"
+        [disabled]="busy()"
+        (click)="toggleArchive(p)"
+      >
+        {{ p.archivedAt ? t.common.restore : t.common.archive }}
+      </button>
+    </div>
+  </header>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  <app-posting-card [posting]="p" (changed)="posting.set($event)" />
+} @else if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+} @else {
+  <p>{{ t.common.loading }}</p>
+}

@@ -25,6 +25,20 @@ public sealed record JobPostingSummary(
     DateTimeOffset? ArchivedAt,
     IReadOnlyList<Guid> ApplicationIds);
 
+/// <summary>
+/// A posting saved without any application (archived applications count too). <c>Url</c> is the link of the first
+/// sighting that has one.
+/// </summary>
+public sealed record SavedPostingSummary(
+    Guid Id,
+    string Title,
+    Guid CompanyId,
+    string CompanyName,
+    string? Location,
+    string? Url,
+    DateTimeOffset CreatedAt,
+    DateTimeOffset? ArchivedAt);
+
 public sealed record SightingResponse(Guid Id, string Source, string? Url, DateTimeOffset SeenAt);
 
 public sealed record JobPostingInput(

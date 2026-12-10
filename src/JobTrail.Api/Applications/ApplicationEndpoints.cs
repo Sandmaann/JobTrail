@@ -33,7 +33,10 @@ public static class ApplicationEndpoints
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status404NotFound);
         postings.MapGet("/", ListPostingsAsync).WithName("ListPostings");
+        postings.MapGet("/saved", ListSavedPostingsAsync).WithName("ListSavedPostings");
         postings.MapGet("/{id:guid}", GetPostingAsync).WithName("GetPosting");
+        postings.MapPost("/{id:guid}/archive", ArchivePostingAsync).WithName("ArchivePosting");
+        postings.MapPost("/{id:guid}/restore", RestorePostingAsync).WithName("RestorePosting");
         postings.MapPut("/{id:guid}", UpdatePostingAsync).WithName("UpdatePosting");
         postings.MapPost("/{id:guid}/sightings", AddSightingAsync).WithName("AddSighting");
 
@@ -68,6 +71,22 @@ public static class ApplicationEndpoints
     internal static async Task<Ok<ApplicationResponse>> ChangeStatusAsync(
         Guid id, ChangeStatusInput input, IJobApplicationService service, CancellationToken cancellationToken) =>
         TypedResults.Ok(await service.ChangeStatusAsync(id, input.Status, cancellationToken));
+
+    internal static async Task<Ok<IReadOnlyList<SavedPostingSummary>>> ListSavedPostingsAsync(
+        IJobPostingService service, CancellationToken cancellationToken, bool includeArchived = false) =>
+        TypedResults.Ok(await service.ListSavedAsync(includeArchived, cancellationToken));
+
+    internal static async Task<NoContent> ArchivePostingAsync(Guid id, IJobPostingService service, CancellationToken cancellationToken)
+    {
+        await service.ArchiveAsync(id, cancellationToken);
+        return TypedResults.NoContent();
+    }
+
+    internal static async Task<NoContent> RestorePostingAsync(Guid id, IJobPostingService service, CancellationToken cancellationToken)
+    {
+        await service.RestoreAsync(id, cancellationToken);
+        return TypedResults.NoContent();
+    }
 
     internal static async Task<NoContent> ArchiveApplicationAsync(Guid id, IJobApplicationService service, CancellationToken cancellationToken)
     {

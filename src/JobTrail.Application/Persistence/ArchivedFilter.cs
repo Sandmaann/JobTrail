@@ -9,7 +9,10 @@ public static class ArchivedFilter
     /// <summary>Name of the query filter configured for every <see cref="IArchivable"/> entity.</summary>
     public const string Name = "Archived";
 
-    /// <summary>Includes archived records in this query.</summary>
+    /// <summary>
+    /// Includes archived records. Like <c>IgnoreQueryFilters</c>, this applies to the <b>whole</b> query, including joined
+    /// and sub-queried entity sets: filter those explicitly with <c>ArchivedAt == null</c> where needed.
+    /// </summary>
     public static IQueryable<T> IncludeArchived<T>(this IQueryable<T> query)
         where T : class, IArchivable =>
         query.IgnoreQueryFilters([Name]);

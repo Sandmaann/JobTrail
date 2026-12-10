@@ -1,3 +1,4 @@
+using System.Reflection;
 using JobTrail.Api.Spa;
 using JobTrail.Infrastructure;
 using JobTrail.Infrastructure.Persistence;
@@ -21,7 +22,12 @@ if (app.Environment.IsDevelopment())
 
 app.MapSpa();
 
-await app.Services.MigrateDatabaseAsync(app.Lifetime.ApplicationStopping);
+// The build generates openapi/jobtrail.json by starting this app through GetDocument.Insider.
+// That run must not touch the data directory (it does not exist on CI runners).
+if (Assembly.GetEntryAssembly()?.GetName().Name != "GetDocument.Insider")
+{
+    await app.Services.MigrateDatabaseAsync(app.Lifetime.ApplicationStopping);
+}
 
 await app.RunAsync();
 

@@ -102,3 +102,15 @@ jobs:
 
       - name: Scan history
         run: gitleaks git --redact --no-banner --config .gitleaks.toml .
+
+  images:
+    name: Docker images (build only)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build app image
+        run: docker build -f deploy/Dockerfile.app -t jobtrail-app:ci .
+
+      - name: Build worker image
+        run: docker build -f deploy/Dockerfile.worker -t jobtrail-worker:ci .

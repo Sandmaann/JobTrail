@@ -1,0 +1,13 @@
+# Local builds for development and testing only (images for the NAS are built in CI):
+#   docker compose -f docker-compose.yml -f docker-compose.build.yml up --build
+services:
+  app:
+    image: jobtrail-app:local
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.app
+  worker:
+    image: jobtrail-worker:local
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.worker

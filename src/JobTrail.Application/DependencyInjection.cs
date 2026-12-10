@@ -27,6 +27,7 @@ public static class DependencyInjection
         services.AddScoped<IAiLogService, AiLogService>();
         services.AddScoped<IPostingExtractor, PostingExtractor>();
         services.AddScoped<IPostingPageLoader, PostingPageLoader>();
+        services.AddScoped<ICaptureService, CaptureService>();
         return services;
     }
 }

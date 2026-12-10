@@ -1,4 +1,6 @@
+using JobTrail.Infrastructure.Persistence;
 using JobTrail.Infrastructure.Storage;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -13,6 +15,11 @@ public static class DependencyInjection
             .Bind(configuration.GetSection(StorageOptions.SectionName))
             .ValidateDataAnnotations()
             .ValidateOnStart();
+        services.AddSingleton<DataDirectory>();
+
+        services.AddDbContext<JobTrailDbContext>((sp, options) =>
+            options.UseSqlite(SqliteConnectionStrings.ForDataDirectory(sp.GetRequiredService<DataDirectory>().Path)));
+        services.AddScoped<IDatabaseMigrator, DatabaseMigrator>();
 
         return services;
     }

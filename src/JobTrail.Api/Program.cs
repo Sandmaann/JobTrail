@@ -1,0 +1,12 @@
+using JobTrail.Infrastructure;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddInfrastructure(builder.Configuration);
+
+var app = builder.Build();
+
+await app.RunAsync();
+
+/// <summary>Entry point; public for integration tests.</summary>
+public partial class Program;

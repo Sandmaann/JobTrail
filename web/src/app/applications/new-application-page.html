@@ -1,0 +1,106 @@
+<h1>{{ t.newApplication.title }}</h1>
+
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <section>
+    <mat-form-field class="wide">
+      <mat-label>{{ t.newApplication.company }}</mat-label>
+      <input matInput formControlName="company" [matAutocomplete]="companyList" />
+      <mat-autocomplete #companyList="matAutocomplete">
+        @for (c of matchingCompanies(); track c.id) {
+          <mat-option [value]="c.name">{{ c.name }}</mat-option>
+        }
+      </mat-autocomplete>
+      <mat-hint>{{ newCompanyHint() ?? t.newApplication.companyHint }}</mat-hint>
+      @if (form.controls.company.hasError('required')) {
+        <mat-error>{{ t.errors.required }}</mat-error>
+      }
+    </mat-form-field>
+  </section>
+
+  <section>
+    <mat-checkbox formControlName="withPosting">{{ t.newApplication.withPosting }}</mat-checkbox>
+    @if (withPosting()) {
+      <div class="grid">
+        <mat-form-field class="wide">
+          <mat-label>{{ t.newApplication.postingTitle }}</mat-label>
+          <input matInput formControlName="postingTitle" />
+          @if (form.controls.postingTitle.hasError('required')) {
+            <mat-error>{{ t.errors.required }}</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field class="wide">
+          <mat-label>{{ t.newApplication.postingUrl }}</mat-label>
+          <input matInput type="url" formControlName="postingUrl" />
+          @if (form.controls.postingUrl.hasError('pattern')) {
+            <mat-error>{{ t.errors.invalid_url }}</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ t.newApplication.postingSource }}</mat-label>
+          <input matInput formControlName="postingSource" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ t.newApplication.postingLocation }}</mat-label>
+          <input matInput formControlName="postingLocation" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ t.newApplication.postingRemote }}</mat-label>
+          <input matInput formControlName="postingRemote" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ t.newApplication.postingSalary }}</mat-label>
+          <input matInput formControlName="postingSalary" />
+        </mat-form-field>
+        <mat-form-field class="wide">
+          <mat-label>{{ t.newApplication.postingDescription }}</mat-label>
+          <textarea matInput rows="6" formControlName="postingDescription"></textarea>
+        </mat-form-field>
+      </div>
+    }
+  </section>
+
+  <section class="grid">
+    <mat-form-field>
+      <mat-label>{{ t.newApplication.status }}</mat-label>
+      <mat-select formControlName="status">
+        @for (s of statuses; track s) {
+          <mat-option [value]="s">{{ t.applicationStatus[s] }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>{{ t.newApplication.appliedOn }}</mat-label>
+      <input matInput type="date" formControlName="appliedOn" />
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>{{ t.newApplication.interest }}</mat-label>
+      <mat-select formControlName="interest">
+        <mat-option [value]="null">{{ t.common.none }}</mat-option>
+        @for (i of interests; track i) {
+          <mat-option [value]="i">{{ i }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>{{ t.newApplication.nextStep }}</mat-label>
+      <input matInput formControlName="nextStep" />
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>{{ t.newApplication.nextStepDue }}</mat-label>
+      <input matInput type="date" formControlName="nextStepDue" />
+    </mat-form-field>
+    <mat-form-field class="wide">
+      <mat-label>{{ t.newApplication.notes }}</mat-label>
+      <textarea matInput rows="3" formControlName="notes"></textarea>
+    </mat-form-field>
+  </section>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  <div class="actions">
+    <a mat-button routerLink="/">{{ t.common.cancel }}</a>
+    <button mat-flat-button type="submit" [disabled]="busy()">{{ t.newApplication.submit }}</button>
+  </div>
+</form>

@@ -1,0 +1,70 @@
+<header class="page-header">
+  <h1>{{ t.applications.title }}</h1>
+  <a mat-flat-button routerLink="/applications/new">{{ t.applications.new }}</a>
+</header>
+
+<div class="filters">
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-label>{{ t.applications.columns.status }}</mat-label>
+    <mat-select [value]="status()" (valueChange)="setStatus($event)">
+      <mat-option [value]="null">{{ t.applications.allStatuses }}</mat-option>
+      @for (s of statuses; track s) {
+        <mat-option [value]="s">{{ t.applicationStatus[s] }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-slide-toggle [checked]="showArchived()" (change)="setShowArchived($event.checked)">
+    {{ t.common.showArchived }}
+  </mat-slide-toggle>
+</div>
+
+@if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
+@if (applications(); as list) {
+  @if (list.length === 0) {
+    <p class="empty">{{ filtered() ? t.applications.emptyFiltered : t.applications.empty }}</p>
+  } @else {
+    <table class="applications">
+      <thead>
+        <tr>
+          <th>{{ t.applications.columns.company }}</th>
+          <th>{{ t.applications.columns.title }}</th>
+          <th>{{ t.applications.columns.status }}</th>
+          <th>{{ t.applications.columns.appliedOn }}</th>
+          <th>{{ t.applications.columns.nextStep }}</th>
+          <th>{{ t.applications.columns.due }}</th>
+          <th>{{ t.applications.columns.interest }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (a of list; track a.id) {
+          <tr [class.overdue]="isOverdue(a)" [class.archived]="!!a.archivedAt">
+            <td>
+              <a [routerLink]="['/applications', a.id]">{{ a.companyName }}</a>
+            </td>
+            <td>{{ a.title ?? t.applications.unsolicited }}</td>
+            <td>
+              {{ t.applicationStatus[a.status] }}
+              @if (a.archivedAt) {
+                <span class="tag">{{ t.common.archived }}</span>
+              }
+            </td>
+            <td>{{ formatDate(a.appliedOn) }}</td>
+            <td>{{ a.nextStep ?? '' }}</td>
+            <td>
+              {{ formatDate(a.nextStepDue) }}
+              @if (isOverdue(a)) {
+                <span class="tag overdue-tag">{{ t.applications.overdue }}</span>
+              }
+            </td>
+            <td>{{ a.interest ?? '' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+} @else if (!error()) {
+  <p>{{ t.common.loading }}</p>
+}

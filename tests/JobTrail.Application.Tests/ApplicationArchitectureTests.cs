@@ -1,0 +1,23 @@
+using System.Reflection;
+
+namespace JobTrail.Application.Tests;
+
+public class ApplicationArchitectureTests
+{
+    [Theory]
+    [InlineData("JobTrail.Infrastructure")]
+    [InlineData("JobTrail.Api")]
+    [InlineData("JobTrail.Worker")]
+    [InlineData("Microsoft.EntityFrameworkCore")]
+    [InlineData("Microsoft.AspNetCore")]
+    public void Application_does_not_reference_outer_layers_or_frameworks(string forbiddenPrefix)
+    {
+        var application = Assembly.Load("JobTrail.Application");
+
+        var offending = application.GetReferencedAssemblies()
+            .Select(a => a.Name!)
+            .Where(name => name.StartsWith(forbiddenPrefix, StringComparison.Ordinal));
+
+        Assert.Empty(offending);
+    }
+}

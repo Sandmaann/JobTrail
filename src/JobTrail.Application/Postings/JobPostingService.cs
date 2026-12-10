@@ -7,6 +7,31 @@ namespace JobTrail.Application.Postings;
 
 internal sealed class JobPostingService(IJobTrailDbContext db, TimeProvider time) : IJobPostingService
 {
+    public async Task<IReadOnlyList<JobPostingSummary>> ListAsync(
+        Guid companyId, bool includeArchived, CancellationToken cancellationToken)
+    {
+        var postings = await db.JobPostings.IncludeArchived()
+            .Where(p => p.CompanyId == companyId && (includeArchived || p.ArchivedAt == null))
+            .ToListAsync(cancellationToken);
+        var postingIds = postings.Select(p => p.Id).ToList();
+        var applications = await db.Applications.IncludeArchived()
+            .Where(a => a.JobPostingId != null && postingIds.Contains(a.JobPostingId.Value))
+            .Select(a => new { a.Id, PostingId = a.JobPostingId!.Value })
+            .ToListAsync(cancellationToken);
+
+        return postings
+            .OrderByDescending(p => p.CreatedAt)
+            .Select(p => new JobPostingSummary(
+                p.Id,
+                p.Title,
+                p.Location,
+                p.Sightings.OrderBy(s => s.SeenAt).Select(s => s.Url).FirstOrDefault(u => u != null),
+                p.CreatedAt,
+                p.ArchivedAt,
+                applications.Where(a => a.PostingId == p.Id).Select(a => a.Id).ToList()))
+            .ToList();
+    }
+
     public async Task<JobPostingResponse> GetAsync(Guid id, CancellationToken cancellationToken) =>
         (await FindAsync(id, cancellationToken)).ToResponse();
 

@@ -4,7 +4,9 @@
   <header class="detail-header">
     <div>
       <h1>{{ a.posting?.title ?? t.applications.unsolicited }}</h1>
-      <p class="company">{{ a.company.name }}</p>
+      <p class="company">
+        <a [routerLink]="['/companies', a.company.id]">{{ a.company.name }}</a>
+      </p>
     </div>
     <div class="header-actions">
       <span class="status">{{ t.applicationStatus[a.status] }}</span>

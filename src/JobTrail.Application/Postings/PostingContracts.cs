@@ -12,6 +12,19 @@ public sealed record JobPostingResponse(
     DateTimeOffset? ArchivedAt,
     IReadOnlyList<SightingResponse> Sightings);
 
+/// <summary>
+/// One posting in a company's list. <c>Url</c> is the link of the first sighting that has one; <c>ApplicationIds</c> are
+/// the applications for this posting, archived ones included.
+/// </summary>
+public sealed record JobPostingSummary(
+    Guid Id,
+    string Title,
+    string? Location,
+    string? Url,
+    DateTimeOffset CreatedAt,
+    DateTimeOffset? ArchivedAt,
+    IReadOnlyList<Guid> ApplicationIds);
+
 public sealed record SightingResponse(Guid Id, string Source, string? Url, DateTimeOffset SeenAt);
 
 public sealed record JobPostingInput(

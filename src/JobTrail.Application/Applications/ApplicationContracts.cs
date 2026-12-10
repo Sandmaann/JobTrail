@@ -4,7 +4,7 @@ using JobTrail.Domain.Companies;
 
 namespace JobTrail.Application.Applications;
 
-public sealed record ApplicationQuery(ApplicationStatus? Status = null, bool IncludeArchived = false);
+public sealed record ApplicationQuery(ApplicationStatus? Status = null, bool IncludeArchived = false, Guid? CompanyId = null);
 
 /// <summary>One row of the applications list. <c>Title</c> is the posting title; empty for unsolicited applications.</summary>
 public sealed record ApplicationSummary(

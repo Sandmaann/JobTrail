@@ -54,6 +54,15 @@ export class ApplicationsService {
     );
   }
 
+  /** All applications of a company, archived ones included. */
+  listForCompany(companyId: string): Promise<ApiResult<ApplicationSummary[]>> {
+    return apiCall(() =>
+      this.api.GET('/api/applications', {
+        params: { query: { companyId, includeArchived: true } },
+      }),
+    );
+  }
+
   get(id: string): Promise<ApiResult<ApplicationResponse>> {
     return apiCall(() => this.api.GET('/api/applications/{id}', { params: { path: { id } } }));
   }

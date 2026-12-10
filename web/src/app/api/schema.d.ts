@@ -340,6 +340,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/postings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListPostings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/postings/{id}": {
         parameters: {
             query?: never;
@@ -612,6 +628,22 @@ export interface components {
             /** Format: date-time */
             archivedAt: null | string;
             sightings: components["schemas"]["SightingResponse"][];
+        };
+        /**
+         * @description One posting in a company's list. `Url` is the link of the first sighting that has one; `ApplicationIds` are
+         *     the applications for this posting, archived ones included.
+         */
+        JobPostingSummary: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            location: null | string;
+            url: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            archivedAt: null | string;
+            applicationIds: string[];
         };
         LoginRequest: {
             email: string;
@@ -1294,6 +1326,7 @@ export interface operations {
             query?: {
                 status?: components["schemas"]["ApplicationStatus"];
                 includeArchived?: boolean;
+                companyId?: string;
             };
             header?: never;
             path?: never;
@@ -1760,6 +1793,47 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApplicationResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListPostings: {
+        parameters: {
+            query: {
+                companyId: string;
+                includeArchived?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobPostingSummary"][];
                 };
             };
             /** @description Bad Request */

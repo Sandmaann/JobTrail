@@ -1,12 +1,12 @@
 using JobTrail.Domain.Common;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace JobTrail.Infrastructure.Persistence;
+namespace JobTrail.Application.Persistence;
 
 /// <summary>Archived records are hidden from queries unless asked for explicitly.</summary>
 public static class ArchivedFilter
 {
+    /// <summary>Name of the query filter configured for every <see cref="IArchivable"/> entity.</summary>
     public const string Name = "Archived";
 
     /// <summary>Includes archived records in this query.</summary>
@@ -14,7 +14,8 @@ public static class ArchivedFilter
         where T : class, IArchivable =>
         query.IgnoreQueryFilters([Name]);
 
-    internal static void HasArchivedFilter<T>(this EntityTypeBuilder<T> builder)
+    /// <summary>Includes archived records only when <paramref name="include"/> is true.</summary>
+    public static IQueryable<T> IncludeArchived<T>(this IQueryable<T> query, bool include)
         where T : class, IArchivable =>
-        builder.HasQueryFilter(Name, e => e.ArchivedAt == null);
+        include ? query.IncludeArchived() : query;
 }

@@ -126,6 +126,7 @@ describe('CapturePage', () => {
     expect(body.companyId).toBeNull();
     expect(body.existingPostingId).toBeNull();
     expect(body.source).toBe('Company website');
+    expect(body.aiLogId).toBe('log-1');
     expect(body.application).toBeNull();
     expect(navigate).toHaveBeenCalledWith(['/postings', 'posting-1']);
   });

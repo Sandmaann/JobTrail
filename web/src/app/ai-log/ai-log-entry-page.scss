@@ -1,0 +1,47 @@
+:host {
+  display: block;
+  max-width: 1080px;
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: 8px;
+}
+
+.meta {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 16px;
+
+  dt {
+    font-weight: 500;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 480px;
+  overflow: auto;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--mat-sys-surface-container);
+  font-size: 13px;
+}
+
+.ok {
+  color: var(--mat-sys-primary);
+}
+
+.failed,
+.error {
+  color: var(--mat-sys-error);
+}
+
+.muted {
+  color: var(--mat-sys-on-surface-variant);
+}

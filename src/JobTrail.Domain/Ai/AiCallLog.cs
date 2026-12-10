@@ -63,6 +63,13 @@ public sealed class AiCallLog : Entity
 
     public string? ErrorMessage { get; private set; }
 
+    /// <summary>Links the entry to the record it led to, e.g. the posting saved from a capture preview.</summary>
+    public void RelateTo(string entityType, Guid entityId)
+    {
+        RelatedEntityType = Guard.Required(entityType, "RelatedEntityType");
+        RelatedEntityId = entityId;
+    }
+
     /// <summary>Records the provider's answer. A response can be present on failure too, e.g. when it was not valid JSON.</summary>
     public void Complete(AiCallOutcome outcome)
     {

@@ -164,6 +164,20 @@ public sealed class CaptureEndpointTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task Saving_links_the_ai_log_entry_to_the_posting()
+    {
+        var client = await StartAsync();
+        var preview = await PreviewAsync(client, new { text = "Posting text" });
+
+        var saved = await SaveAsync(client, new CaptureRequest("Example Software GmbH", "Software Developer", AiLogId: preview.AiLogId));
+
+        var entry = await (await client.GetAsync($"/api/ai/log/{preview.AiLogId}", Ct)).ReadAsync<AiLogEntry>(Ct);
+        Assert.Equal(("JobPosting", saved.PostingId), (entry.RelatedEntityType, entry.RelatedEntityId));
+        Assert.Equal(HttpStatusCode.OK, (await client.PostAsJsonAsync(
+            "/api/capture", new CaptureRequest("Example Software GmbH", "Other", AiLogId: Guid.NewGuid()), SignedInApi.Json, Ct)).StatusCode);
+    }
+
+    [Fact]
     public async Task Saving_a_known_posting_adds_a_sighting_instead_of_a_duplicate()
     {
         var client = await StartAsync();

@@ -41,4 +41,16 @@ public class AiCallLogTests
         Assert.False(log.Succeeded);
         Assert.Equal(("ai_timeout", "Too slow."), (log.ErrorCode, log.ErrorMessage));
     }
+
+    [Fact]
+    public void Relate_to_links_the_entry_to_a_record()
+    {
+        var log = new AiCallLog(new AiCallData("capture", null, null, "Claude", "m", "i", "x"), Now);
+        var postingId = Guid.CreateVersion7();
+
+        log.RelateTo("JobPosting", postingId);
+
+        Assert.Equal(("JobPosting", (Guid?)postingId), (log.RelatedEntityType, log.RelatedEntityId));
+        Assert.Throws<DomainException>(() => log.RelateTo(" ", postingId));
+    }
 }

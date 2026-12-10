@@ -1,0 +1,60 @@
+<a class="back" routerLink="/ai-log">{{ t.aiLog.back }}</a>
+
+@if (entry(); as e) {
+  <h1>{{ purposeLabel(e.purpose) }} · {{ e.createdAt | date: 'dd.MM.yyyy HH:mm:ss' }}</h1>
+
+  <dl class="meta">
+    <dt>{{ t.aiLog.columns.result }}</dt>
+    <dd>
+      @if (e.succeeded) {
+        <span class="ok">{{ t.aiLog.ok }}</span>
+      } @else {
+        <span class="failed">{{ t.aiLog.failed }}: {{ e.errorCode }}</span>
+        @if (e.errorMessage) {
+          – {{ e.errorMessage }}
+        }
+      }
+    </dd>
+    <dt>{{ t.aiLog.provider }}</dt>
+    <dd>{{ e.provider }} · {{ e.model }}</dd>
+    <dt>{{ t.aiLog.columns.duration }}</dt>
+    <dd>{{ e.durationMs / 1000 | number: '1.1-1' }} s</dd>
+    <dt>{{ t.aiLog.columns.tokens }}</dt>
+    <dd>{{ e.inputTokens ?? '–' }} / {{ e.outputTokens ?? '–' }}</dd>
+    <dt>{{ t.aiLog.columns.cost }}</dt>
+    <dd>
+      @if (e.estimatedCostUsd !== null && e.estimatedCostUsd !== undefined) {
+        {{ e.estimatedCostUsd | number: '1.4-4' }} $ ({{ t.aiLog.estimated }})
+      } @else {
+        –
+      }
+    </dd>
+    @if (related(); as link) {
+      <dt>{{ t.aiLog.columns.related }}</dt>
+      <dd>
+        <a [routerLink]="link">{{ t.aiLog.openRelated }}</a>
+      </dd>
+    }
+  </dl>
+
+  <section>
+    <h2>{{ t.aiLog.instructions }}</h2>
+    <pre class="instructions">{{ e.instructions }}</pre>
+  </section>
+  <section>
+    <h2>{{ t.aiLog.input }}</h2>
+    <pre class="input">{{ e.input }}</pre>
+  </section>
+  <section>
+    <h2>{{ t.aiLog.response }}</h2>
+    @if (response()) {
+      <pre class="response">{{ response() }}</pre>
+    } @else {
+      <p class="muted">{{ t.aiLog.noResponse }}</p>
+    }
+  </section>
+} @else if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+} @else {
+  <p>{{ t.common.loading }}</p>
+}

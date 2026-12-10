@@ -243,6 +243,37 @@ public sealed class ApplicationEndpointTests : IAsyncLifetime
         Assert.Equal("invalid_url", await badUrl.ProblemCodeAsync(Ct));
     }
 
+    [Fact]
+    public async Task List_filters_by_company()
+    {
+        var first = await CreateCompanyAsync("First Example GmbH");
+        var second = await CreateCompanyAsync("Second Example AG");
+        var ofFirst = await CreateAsync(new CreateApplicationInput(new ApplicationInput(), CompanyId: first.Id));
+        await CreateAsync(new CreateApplicationInput(new ApplicationInput(), CompanyId: second.Id));
+
+        Assert.Equal([ofFirst.Id], (await ListAsync($"?companyId={first.Id}")).Select(a => a.Id));
+    }
+
+    [Fact]
+    public async Task Postings_of_a_company_are_listed_with_link_and_applications()
+    {
+        var application = await CreateAsync(new CreateApplicationInput(
+            new ApplicationInput(), NewCompany: new NewCompanyInput("Example Software GmbH"),
+            NewPosting: new NewJobPostingInput("Developer", "Example City", Url: "https://jobs.example.com/1")));
+        var companyId = application.Company.Id;
+        var unlinked = await CreateAsync(new CreateApplicationInput(new ApplicationInput(), CompanyId: companyId, NewPosting: new NewJobPostingInput("Tester")));
+        (await Client.DeleteAsync($"/api/applications/{unlinked.Id}", Ct)).EnsureSuccessStatusCode();
+        await CreateAsync(new CreateApplicationInput(new ApplicationInput(), NewCompany: new NewCompanyInput("Other Example AG"), NewPosting: new NewJobPostingInput("Elsewhere")));
+
+        var postings = await (await Client.GetAsync($"/api/postings?companyId={companyId}", Ct)).ReadAsync<List<JobPostingSummary>>(Ct);
+
+        Assert.Equal(["Tester", "Developer"], postings.Select(p => p.Title));
+        var developer = postings.Single(p => p.Title == "Developer");
+        Assert.Equal(("Example City", "https://jobs.example.com/1"), (developer.Location, developer.Url));
+        Assert.Equal([application.Id], developer.ApplicationIds);
+        Assert.Empty(postings.Single(p => p.Title == "Tester").ApplicationIds);
+    }
+
     private async Task<CompanyResponse> CreateCompanyAsync(string name) =>
         await (await Client.PostAsJsonAsync("/api/companies", new CompanyInput(name), SignedInApi.Json, Ct)).ReadAsync<CompanyResponse>(Ct);
 

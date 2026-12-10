@@ -19,6 +19,11 @@ internal sealed class JobApplicationService(IJobTrailDbContext db, TimeProvider 
             applications = applications.Where(a => a.Status == status);
         }
 
+        if (query.CompanyId is { } companyId)
+        {
+            applications = applications.Where(a => a.CompanyId == companyId);
+        }
+
         // Sorted by due date (no due date last), then newest first.
         var summaries = await Summaries(applications).ToListAsync(cancellationToken);
         return summaries

@@ -1,12 +1,17 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace JobTrail.Infrastructure.Persistence;
 
-public sealed class JobTrailDbContext(DbContextOptions<JobTrailDbContext> options) : DbContext(options)
+/// <summary>
+/// The application database. Includes the ASP.NET Core Identity user tables (single user, no roles).
+/// </summary>
+public sealed class JobTrailDbContext(DbContextOptions<JobTrailDbContext> options) : IdentityUserContext<IdentityUser>(options)
 {
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    protected override void OnModelCreating(ModelBuilder builder)
     {
-        base.OnModelCreating(modelBuilder);
-        modelBuilder.ApplyConfigurationsFromAssembly(typeof(JobTrailDbContext).Assembly);
+        base.OnModelCreating(builder);
+        builder.ApplyConfigurationsFromAssembly(typeof(JobTrailDbContext).Assembly);
     }
 }

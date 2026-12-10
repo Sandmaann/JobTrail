@@ -1,0 +1,78 @@
+<header class="page-header">
+  <h1>{{ t.savedPostings.title }}</h1>
+  <a mat-flat-button routerLink="/capture">{{ t.nav.capture }}</a>
+</header>
+
+<div class="filters">
+  <mat-slide-toggle [checked]="showArchived()" (change)="setShowArchived($event.checked)">
+    {{ t.common.showArchived }}
+  </mat-slide-toggle>
+</div>
+
+@if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
+@if (postings(); as all) {
+  @if (all.length === 0) {
+    <p class="empty">{{ t.savedPostings.empty }}</p>
+  } @else {
+    <table class="applications">
+      <thead>
+        <tr>
+          <th>{{ t.savedPostings.columns.title }}</th>
+          <th>{{ t.savedPostings.columns.company }}</th>
+          <th>{{ t.savedPostings.columns.location }}</th>
+          <th>{{ t.savedPostings.columns.created }}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of all; track p.id) {
+          <tr [class.archived]="!!p.archivedAt">
+            <td>
+              <a [routerLink]="['/postings', p.id]">{{ p.title }}</a>
+              @if (p.archivedAt) {
+                <span class="tag">{{ t.common.archived }}</span>
+              }
+            </td>
+            <td>
+              <a [routerLink]="['/companies', p.companyId]">{{ p.companyName }}</a>
+            </td>
+            <td>{{ p.location ?? '' }}</td>
+            <td>{{ p.createdAt | date: 'dd.MM.yyyy' }}</td>
+            <td class="row-actions">
+              @if (p.url) {
+                <a mat-button [href]="p.url" target="_blank" rel="noopener noreferrer">
+                  {{ t.savedPostings.openAd }}
+                </a>
+              }
+              @if (!p.archivedAt) {
+                <button
+                  mat-button
+                  type="button"
+                  class="create-application"
+                  [disabled]="busy()"
+                  (click)="createApplication(p)"
+                >
+                  {{ t.savedPostings.createApplication }}
+                </button>
+              }
+              <button
+                mat-button
+                type="button"
+                class="archive"
+                [disabled]="busy()"
+                (click)="archive(p)"
+              >
+                {{ p.archivedAt ? t.common.restore : t.common.archive }}
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+} @else if (!error()) {
+  <p>{{ t.common.loading }}</p>
+}

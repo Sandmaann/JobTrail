@@ -453,6 +453,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/capture/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PreviewCapture"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/capture": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SaveCapture"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -540,6 +572,76 @@ export interface components {
             /** Format: date-time */
             archivedAt: null | string;
         };
+        /** @description An application created together with the captured posting. */
+        CaptureApplicationInput: {
+            status?: components["schemas"]["ApplicationStatus"];
+            /** Format: date */
+            appliedOn?: null | string;
+            nextStep?: null | string;
+            /** Format: date */
+            nextStepDue?: null | string;
+            /** Format: int32 */
+            interest?: null | number;
+        };
+        /** @description The posting as it would be saved; the user can change every field before saving. */
+        CaptureDraft: {
+            company: string;
+            title: string;
+            location: null | string;
+            remote: null | string;
+            salary: null | string;
+            description: null | string;
+            contact: null | components["schemas"]["ContactSuggestion"];
+            source: null | string;
+            url: null | string;
+        };
+        /**
+         * @description Result of the preview. `AiUsed` is false when AI is off and the draft comes from the page's structured data.
+         *     `ExistingCompany` and `ExistingPosting` tell what is already known.
+         */
+        CapturePreview: {
+            draft: components["schemas"]["CaptureDraft"];
+            aiUsed: boolean;
+            /** Format: uuid */
+            aiLogId: null | string;
+            inputTruncated: boolean;
+            existingCompany: null | components["schemas"]["KnownCompany"];
+            existingPosting: null | components["schemas"]["KnownPosting"];
+        };
+        /** @description A link and/or pasted text to capture. With text, the link is only recorded, not loaded. */
+        CapturePreviewRequest: {
+            url?: null | string;
+            text?: null | string;
+        };
+        /**
+         * @description The reviewed posting to save. `CompanyId` picks an existing company, otherwise a company named
+         *     `CompanyName` is used or created. `ExistingPostingId` adds the sighting to a known posting.
+         */
+        CaptureRequest: {
+            companyName: string;
+            title: string;
+            location?: null | string;
+            remote?: null | string;
+            salary?: null | string;
+            description?: null | string;
+            source?: null | string;
+            url?: null | string;
+            /** Format: uuid */
+            companyId?: null | string;
+            /** Format: uuid */
+            existingPostingId?: null | string;
+            application?: null | components["schemas"]["CaptureApplicationInput"];
+        };
+        CaptureResult: {
+            /** Format: uuid */
+            companyId: string;
+            companyCreated: boolean;
+            /** Format: uuid */
+            postingId: string;
+            postingCreated: boolean;
+            /** Format: uuid */
+            applicationId: null | string;
+        };
         ChangeStatusInput: {
             status: components["schemas"]["ApplicationStatus"];
         };
@@ -606,6 +708,13 @@ export interface components {
             notes: null | string;
             /** Format: date-time */
             archivedAt: null | string;
+        };
+        /** @description A contact person named in the posting. */
+        ContactSuggestion: {
+            name: string;
+            role: null | string;
+            email: null | string;
+            phone: null | string;
         };
         /**
          * @description A new application. Either `CompanyId` or `NewCompany` is given; optionally either an existing
@@ -804,6 +913,17 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             archivedAt: null | string;
+            applicationIds: string[];
+        };
+        KnownCompany: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        KnownPosting: {
+            /** Format: uuid */
+            id: string;
+            title: string;
             applicationIds: string[];
         };
         LoginRequest: {
@@ -2255,6 +2375,117 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    PreviewCapture: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CapturePreviewRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CapturePreview"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Gateway Timeout */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SaveCapture: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaptureRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaptureResult"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
             };
         };
     };

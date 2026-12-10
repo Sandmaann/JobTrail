@@ -1,0 +1,22 @@
+# Keep the build context small and free of local state and secrets.
+.git
+.github
+.vs
+.vscode
+.idea
+**/bin
+**/obj
+**/TestResults
+**/node_modules
+web/.angular
+web/dist
+web/coverage
+src/JobTrail.Api/wwwroot
+data
+deploy/data
+**/.env
+*.db
+*.db-shm
+*.db-wal
+tests
+docs

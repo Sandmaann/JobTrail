@@ -1,0 +1,56 @@
+# JobTrail on a home server or NAS. Copy .env.example to .env and adjust it.
+# Start: docker compose up -d   (images come from GHCR; nothing is built on the NAS)
+name: jobtrail
+
+x-dotnet-env: &dotnet-env
+  DOTNET_gcServer: "0"
+  DOTNET_GCConserveMemory: "5"
+  TZ: ${TZ:-Europe/Berlin}
+
+services:
+  app:
+    image: ghcr.io/sandmaann/jobtrail-app:${JOBTRAIL_TAG:-latest}
+    restart: unless-stopped
+    user: "${JOBTRAIL_UID:-1654}:${JOBTRAIL_GID:-1654}"
+    ports:
+      - "${JOBTRAIL_PORT:-8080}:8080"
+    environment:
+      <<: *dotnet-env
+    volumes:
+      - ${JOBTRAIL_DATA_DIR:-./data}:/data
+    mem_limit: ${JOBTRAIL_APP_MEMORY:-384m}
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "wget",
+          "-q",
+          "-O",
+          "/dev/null",
+          "http://127.0.0.1:8080/health/ready",
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+
+  worker:
+    image: ghcr.io/sandmaann/jobtrail-worker:${JOBTRAIL_TAG:-latest}
+    restart: unless-stopped
+    user: "${JOBTRAIL_UID:-1654}:${JOBTRAIL_GID:-1654}"
+    environment:
+      <<: *dotnet-env
+    volumes:
+      - ${JOBTRAIL_DATA_DIR:-./data}:/data
+    mem_limit: ${JOBTRAIL_WORKER_MEMORY:-256m}
+    # The app applies database migrations; the worker starts once the app is healthy.
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test:
+        ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8081/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3

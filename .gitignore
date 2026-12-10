@@ -1,0 +1,35 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+*.trx
+coverage*.xml
+
+# IDEs
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Node / Angular
+node_modules/
+web/dist/
+web/.angular/
+web/coverage/
+
+# Angular build served by the Api
+src/JobTrail.Api/wwwroot/
+
+# Runtime data and secrets
+data/
+deploy/data/
+.env
+*.db
+*.db-shm
+*.db-wal
+
+# OS
+.DS_Store
+Thumbs.db

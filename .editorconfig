@@ -69,3 +69,7 @@ dotnet_diagnostic.CA1515.severity = none     # internal types not required for a
 [tests/**.cs]
 dotnet_diagnostic.CA1707.severity = none     # underscores in test names
 dotnet_naming_rule.async_methods_suffix.severity = none
+
+# EF Core migrations are generated code
+[src/JobTrail.Infrastructure/Persistence/Migrations/**.cs]
+generated_code = true

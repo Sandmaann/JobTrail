@@ -12,7 +12,8 @@ namespace JobTrail.Application;
 public static class DependencyInjection
 {
     /// <summary>
-    /// Registers the application services. <see cref="Persistence.IJobTrailDbContext"/>, <see cref="IAiProvider"/> and
+    /// Registers the application services. <see cref="Persistence.IJobTrailDbContext"/>, <see cref="IAiProvider"/>,
+    /// <see cref="IWebPageFetcher"/> and
     /// <see cref="AiOptions"/> come from Infrastructure.
     /// </summary>
     public static IServiceCollection AddApplication(this IServiceCollection services)
@@ -25,6 +26,7 @@ public static class DependencyInjection
         services.AddScoped<IAiClient, AiClient>();
         services.AddScoped<IAiLogService, AiLogService>();
         services.AddScoped<IPostingExtractor, PostingExtractor>();
+        services.AddScoped<IPostingPageLoader, PostingPageLoader>();
         return services;
     }
 }

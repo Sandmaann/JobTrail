@@ -2,6 +2,7 @@ using JobTrail.Application.Persistence;
 using JobTrail.Infrastructure.Ai;
 using JobTrail.Infrastructure.Persistence;
 using JobTrail.Infrastructure.Storage;
+using JobTrail.Infrastructure.Web;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -25,6 +26,7 @@ public static class DependencyInjection
         services.AddScoped<IDatabaseMigrator, DatabaseMigrator>();
 
         services.AddAi(configuration);
+        WebPageFetcher.Register(services);
 
         return services;
     }

@@ -1,0 +1,38 @@
+@use '../applications/applications-page';
+
+.muted {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.create {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.created {
+  padding: 16px;
+  margin: 16px 0;
+  border: 1px solid var(--mat-sys-primary);
+  border-radius: 8px;
+}
+
+.value {
+  display: block;
+  padding: 8px;
+  overflow-wrap: anywhere;
+  background: var(--mat-sys-surface-container);
+  border-radius: 4px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.inactive td {
+  color: var(--mat-sys-on-surface-variant);
+}

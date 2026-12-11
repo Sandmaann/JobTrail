@@ -14,6 +14,7 @@ export const de = {
     activity: 'Aktivitäten',
     companies: 'Firmen',
     import: 'Import',
+    settings: 'Einstellungen',
   },
   common: {
     save: 'Speichern',
@@ -353,6 +354,46 @@ export const de = {
       tokens: 'Tokens (ein/aus)',
       cost: 'Kosten',
       result: 'Ergebnis',
+    },
+  },
+  settings: {
+    title: 'Einstellungen',
+    tokens: {
+      title: 'API-Tokens',
+      intro:
+        'Mit einem API-Token greifen die Browser-Erweiterung oder andere Programme (z. B. ein MCP-Server) auf JobTrail zu. Tokens können keine Tokens verwalten und das Konto nicht ändern.',
+      name: 'Name',
+      scope: 'Bereich',
+      scopes: { Capture: 'Erfassung', Full: 'Voller Zugriff' },
+      scopeHints: {
+        Capture: 'Nur Stellen erfassen – für die Browser-Erweiterung.',
+        Full: 'Ganze API – z. B. für einen MCP-Server. Sorgfältig aufbewahren.',
+      },
+      expiry: 'Gültigkeit',
+      expiries: { oneYear: '1 Jahr', custom: 'Bis Datum', never: 'Unbegrenzt' },
+      expiresOn: 'Gültig bis',
+      create: 'Token erstellen',
+      createdTitle: 'Token „{name}“ wurde erstellt.',
+      createdNote:
+        'Jetzt kopieren: Das Token wird nur dieses eine Mal angezeigt und lässt sich später nicht mehr abrufen.',
+      copy: 'Kopieren',
+      copied: 'Kopiert',
+      done: 'Fertig',
+      empty: 'Noch keine Tokens.',
+      never: 'unbegrenzt',
+      columns: {
+        name: 'Name',
+        scope: 'Bereich',
+        created: 'Erstellt',
+        expires: 'Gültig bis',
+        lastUsed: 'Zuletzt benutzt',
+        status: 'Status',
+      },
+      status: { active: 'Aktiv', expired: 'Abgelaufen', revoked: 'Widerrufen' },
+      revoke: 'Widerrufen',
+      revokeTitle: 'Token widerrufen?',
+      revokeMessage:
+        'Das Token „{name}“ funktioniert danach sofort nicht mehr. Das lässt sich nicht rückgängig machen.',
     },
   },
   activity: {

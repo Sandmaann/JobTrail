@@ -1,0 +1,117 @@
+<header class="page-header">
+  <h1>{{ t.settings.title }}</h1>
+</header>
+
+<section>
+  <h2>{{ t.settings.tokens.title }}</h2>
+  <p class="muted">{{ t.settings.tokens.intro }}</p>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  @if (created(); as c) {
+    <div class="created" role="status">
+      <p>
+        <strong>{{ t.settings.tokens.createdTitle.replace('{name}', c.token.name) }}</strong>
+      </p>
+      <p>{{ t.settings.tokens.createdNote }}</p>
+      <code class="value">{{ c.value }}</code>
+      <div class="actions">
+        <button mat-flat-button type="button" class="copy" (click)="copy(c.value)">
+          {{ copied() ? t.settings.tokens.copied : t.settings.tokens.copy }}
+        </button>
+        <button mat-button type="button" class="done" (click)="dismissCreated()">
+          {{ t.settings.tokens.done }}
+        </button>
+      </div>
+    </div>
+  }
+
+  <form class="create" [formGroup]="form" (ngSubmit)="create()" novalidate>
+    <mat-form-field>
+      <mat-label>{{ t.settings.tokens.name }}</mat-label>
+      <input matInput formControlName="name" maxlength="100" />
+      @if (form.controls.name.hasError('required')) {
+        <mat-error>{{ t.errors.required }}</mat-error>
+      }
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>{{ t.settings.tokens.scope }}</mat-label>
+      <mat-select formControlName="scope">
+        <mat-option value="Capture">{{ t.settings.tokens.scopes.Capture }}</mat-option>
+        <mat-option value="Full">{{ t.settings.tokens.scopes.Full }}</mat-option>
+      </mat-select>
+      <mat-hint>{{ t.settings.tokens.scopeHints[form.controls.scope.value] }}</mat-hint>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>{{ t.settings.tokens.expiry }}</mat-label>
+      <mat-select formControlName="expiry">
+        <mat-option value="oneYear">{{ t.settings.tokens.expiries.oneYear }}</mat-option>
+        <mat-option value="custom">{{ t.settings.tokens.expiries.custom }}</mat-option>
+        <mat-option value="never">{{ t.settings.tokens.expiries.never }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+    @if (form.controls.expiry.value === 'custom') {
+      <mat-form-field>
+        <mat-label>{{ t.settings.tokens.expiresOn }}</mat-label>
+        <input matInput type="date" formControlName="customDate" />
+      </mat-form-field>
+    }
+    <button mat-flat-button type="submit" [disabled]="busy()">
+      {{ t.settings.tokens.create }}
+    </button>
+  </form>
+
+  @if (tokens(); as list) {
+    @if (list.length === 0) {
+      <p class="empty">{{ t.settings.tokens.empty }}</p>
+    } @else {
+      <table class="applications">
+        <thead>
+          <tr>
+            <th>{{ t.settings.tokens.columns.name }}</th>
+            <th>{{ t.settings.tokens.columns.scope }}</th>
+            <th>{{ t.settings.tokens.columns.created }}</th>
+            <th>{{ t.settings.tokens.columns.expires }}</th>
+            <th>{{ t.settings.tokens.columns.lastUsed }}</th>
+            <th>{{ t.settings.tokens.columns.status }}</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (token of list; track token.id) {
+            <tr [class.inactive]="!token.isActive">
+              <td>{{ token.name }}</td>
+              <td>{{ t.settings.tokens.scopes[token.scope] }}</td>
+              <td>{{ token.createdAt | date: 'dd.MM.yyyy' }}</td>
+              <td>
+                {{
+                  token.expiresAt ? (token.expiresAt | date: 'dd.MM.yyyy') : t.settings.tokens.never
+                }}
+              </td>
+              <td>
+                {{
+                  token.lastUsedAt ? (token.lastUsedAt | date: 'dd.MM.yyyy HH:mm') : t.common.none
+                }}
+              </td>
+              <td>
+                {{ status(token) }}
+                @if (token.revokedAt) {
+                  ({{ token.revokedAt | date: 'dd.MM.yyyy' }})
+                }
+              </td>
+              <td>
+                @if (!token.revokedAt) {
+                  <button mat-button type="button" class="revoke" (click)="revoke(token)">
+                    {{ t.settings.tokens.revoke }}
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  }
+</section>

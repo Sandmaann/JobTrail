@@ -5,6 +5,7 @@ using JobTrail.Application.Capture;
 using JobTrail.Application.Companies;
 using JobTrail.Application.Import;
 using JobTrail.Application.Postings;
+using JobTrail.Application.Tokens;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -32,6 +33,7 @@ public static class DependencyInjection
         services.AddScoped<ActivityScope>();
         services.AddScoped<IActivityRecorder, ActivityRecorder>();
         services.AddScoped<IActivityService, ActivityService>();
+        services.AddScoped<IApiTokenService, ApiTokenService>();
         return services;
     }
 }

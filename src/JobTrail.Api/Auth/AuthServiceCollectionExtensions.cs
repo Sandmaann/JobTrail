@@ -1,5 +1,7 @@
 using JobTrail.Infrastructure.Persistence;
 using JobTrail.Infrastructure.Storage;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.DataProtection.KeyManagement;
 using Microsoft.AspNetCore.DataProtection.Repositories;
@@ -33,8 +35,13 @@ public static class AuthServiceCollectionExtensions
             .AddEntityFrameworkStores<JobTrailDbContext>()
             .AddSignInManager();
 
-        services.AddAuthentication(IdentityConstants.ApplicationScheme)
+        // Requests with a bearer header are authenticated by API token, all others by the session cookie.
+        services.AddAuthentication(ApiTokenDefaults.SelectorScheme)
+            .AddPolicyScheme(ApiTokenDefaults.SelectorScheme, null, options => options.ForwardDefaultSelector = context =>
+                ApiTokenAuthenticationHandler.HasBearerToken(context.Request) ? ApiTokenDefaults.Scheme : IdentityConstants.ApplicationScheme)
+            .AddScheme<AuthenticationSchemeOptions, ApiTokenAuthenticationHandler>(ApiTokenDefaults.Scheme, null)
             .AddIdentityCookies();
+        services.AddSingleton<FailedTokenAttempts>();
 
         services.ConfigureApplicationCookie(options =>
         {
@@ -67,11 +74,19 @@ public static class AuthServiceCollectionExtensions
                 options.XmlRepository = new FileSystemXmlRepository(keys, sp.GetRequiredService<ILoggerFactory>());
             }));
 
-        // Secure by default: every endpoint needs a signed-in user unless it opts out with AllowAnonymous.
+        // Secure by default: every endpoint needs a signed-in user (or a token with full scope) unless it opts out with
+        // AllowAnonymous. Capture endpoints also accept capture tokens; token management needs the session cookie.
+        var sessionOrFullToken = new AuthorizationPolicyBuilder()
+            .RequireAuthenticatedUser()
+            .RequireAssertion(context => ApiTokenScopes.IsSessionOrFullToken(context.User))
+            .Build();
         services.AddAuthorizationBuilder()
-            .SetFallbackPolicy(new Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder()
-                .RequireAuthenticatedUser()
-                .Build());
+            .SetFallbackPolicy(sessionOrFullToken)
+            .SetDefaultPolicy(sessionOrFullToken)
+            .AddPolicy(ApiTokenDefaults.CapturePolicy, policy => policy.RequireAuthenticatedUser())
+            .AddPolicy(ApiTokenDefaults.SessionPolicy, policy => policy
+                .AddAuthenticationSchemes(IdentityConstants.ApplicationScheme)
+                .RequireAuthenticatedUser());
 
         services.AddSingleton<SetupLock>();
 

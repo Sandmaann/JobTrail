@@ -3,6 +3,7 @@ using JobTrail.Domain.Activity;
 using JobTrail.Domain.Applications;
 using JobTrail.Domain.Companies;
 using JobTrail.Domain.Postings;
+using JobTrail.Domain.Tokens;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 
@@ -76,6 +77,21 @@ internal sealed class ActivityRecorder(ActivityScope scope, TimeProvider time) :
                 var (applicationName, companyId) = await names.ApplicationByIdAsync(history.ApplicationId, cancellationToken);
                 return Describe(entry, ActivityArea.HistoryEntry, history.Id,
                     $"{applicationName}: {history.Type}", history.ApplicationId, companyId);
+            case ApiToken token:
+                // only creation and revocation; "last used" updates are not activity
+                return entry.State switch
+                {
+                    EntityState.Added => new Draft(ActivityArea.ApiToken, nameof(ApiToken), token.Id, token.Name, null, null)
+                    {
+                        Action = ActivityAction.Created,
+                    },
+                    EntityState.Modified when entry.Property(nameof(ApiToken.RevokedAt)) is { IsModified: true, OriginalValue: null }
+                        => new Draft(ActivityArea.ApiToken, nameof(ApiToken), token.Id, token.Name, null, null)
+                        {
+                            Action = ActivityAction.Revoked,
+                        },
+                    _ => null,
+                };
             default:
                 return null;
         }

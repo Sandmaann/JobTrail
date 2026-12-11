@@ -121,3 +121,18 @@ Short log of decisions: date, question, decision, reason. One entry per decision
 - **Question:** What is logged about AI calls and other actions, and for how long?
 - **Decision:** Every AI call is stored in full (instructions, input, response, model, duration, tokens, estimated cost, result, purpose and related record), never the API key. Entries are deleted after a configurable period (default 90 days); deleting all is possible. An activity log records data changes made in the app (what, which record, when) with its own page and filters, at the end of step 3. Technical server logs in the UI may follow later (#69).
 - **Reason:** Makes AI behaviour traceable and keeps sensitive texts only for a limited time.
+
+## 2026-12-11 – Browser extension popup flow
+- **Question:** How much does the user review in the extension popup before saving?
+- **Decision:** The popup shows the AI preview (`/api/capture/preview`) with editable main fields, then saves as posting alone or with application; afterwards a link opens the record in JobTrail.
+- **Reason:** Matches the plan and reuses the existing capture endpoints; AI mistakes are caught before saving.
+
+## 2026-12-11 – API token scopes and protection
+- **Question:** What may a personal API token do, given that the MCP server (step 7) needs more than capture?
+- **Decision:** Each token gets a scope on creation: `capture` (capture endpoints only, for the extension) or `full` (whole API, for MCP and scripts). No token may manage tokens or account settings; that needs the session cookie. Token values have the prefix `jt_` and 256 random bits, only the SHA-256 hash is stored, the value is shown once. Expiry defaults to one year in the UI, "never" is allowed; tokens can be revoked at any time and stay listed. Failed token attempts are rate-limited; creating and revoking are recorded in the activity log.
+- **Reason:** A full token is available for MCP while a token stolen from the browser can only capture; more scopes (e.g. read-only) can be added without schema changes.
+
+## 2026-12-11 – Browser support and extension tooling
+- **Question:** Which browsers does the extension support first, and how is it built?
+- **Decision:** Firefox is the main target; Chrome is built from the same code with its own manifest. Build with esbuild, tests with Vitest (both MIT).
+- **Reason:** The owner uses Firefox; the MV3 differences are small enough for one code base.

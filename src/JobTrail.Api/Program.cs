@@ -10,6 +10,7 @@ using JobTrail.Api.Errors;
 using JobTrail.Api.Health;
 using JobTrail.Api.Import;
 using JobTrail.Api.Spa;
+using JobTrail.Api.Tokens;
 using JobTrail.Application;
 using JobTrail.Infrastructure;
 using JobTrail.Infrastructure.Persistence;
@@ -85,6 +86,7 @@ app.MapImportEndpoints();
 app.MapAiEndpoints();
 app.MapCaptureEndpoints();
 app.MapActivityEndpoints();
+app.MapApiTokenEndpoints();
 app.MapSpaFallback();
 
 if (!isGeneratingOpenApiDocument)

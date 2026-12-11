@@ -69,6 +69,9 @@ public sealed record CaptureRequest(
     CaptureApplicationInput? Application = null,
     Guid? AiLogId = null);
 
+/// <summary>What is already known about a link: the posting with its company, or nothing.</summary>
+public sealed record CaptureKnownResult(KnownCompany? Company, KnownPosting? Posting);
+
 public sealed record CaptureResult(Guid CompanyId, bool CompanyCreated, Guid PostingId, bool PostingCreated, Guid? ApplicationId);
 
 /// <summary>Capture of a posting: preview (load, extract, check what is known), then save.</summary>
@@ -78,6 +81,9 @@ public interface ICaptureService
 
     /// <summary>Saves without AI. A known posting gets a new sighting instead of a duplicate.</summary>
     Task<CaptureResult> SaveAsync(CaptureRequest request, CancellationToken cancellationToken);
+
+    /// <summary>The known posting for a link, without AI; used before the (slower) preview.</summary>
+    Task<CaptureKnownResult> FindKnownAsync(string url, CancellationToken cancellationToken);
 }
 
 internal sealed class CaptureService(
@@ -133,9 +139,7 @@ internal sealed class CaptureService(
         KnownPosting? knownPosting = null;
         if (existingPosting is not null)
         {
-            var applicationIds = await db.Applications.IncludeArchived()
-                .Where(a => a.JobPostingId == existingPosting.Id).Select(a => a.Id).ToListAsync(cancellationToken);
-            knownPosting = new KnownPosting(existingPosting.Id, existingPosting.Title, applicationIds);
+            knownPosting = await KnownAsync(existingPosting, cancellationToken);
             existingCompany ??= await db.Companies.IncludeArchived().FirstOrDefaultAsync(c => c.Id == existingPosting.CompanyId, cancellationToken);
         }
 
@@ -146,6 +150,23 @@ internal sealed class CaptureService(
             truncated,
             existingCompany is null ? null : new KnownCompany(existingCompany.Id, existingCompany.Name),
             knownPosting);
+    }
+
+    public async Task<CaptureKnownResult> FindKnownAsync(string url, CancellationToken cancellationToken)
+    {
+        if (PostingUrl.Normalize(url) is null)
+        {
+            throw new DomainException(DomainErrorCodes.InvalidUrl, "URL must be an http or https URL.");
+        }
+
+        if (await FindPostingByUrlAsync(url, null, cancellationToken) is not { } posting)
+        {
+            return new CaptureKnownResult(null, null);
+        }
+
+        var company = await db.Companies.IncludeArchived().Where(c => c.Id == posting.CompanyId)
+            .Select(c => new KnownCompany(c.Id, c.Name)).FirstAsync(cancellationToken);
+        return new CaptureKnownResult(company, await KnownAsync(posting, cancellationToken));
     }
 
     public async Task<CaptureResult> SaveAsync(CaptureRequest request, CancellationToken cancellationToken)
@@ -234,17 +255,9 @@ internal sealed class CaptureService(
     /// <summary>A posting is known when a sighting has the same link, or the company has a posting with the same title.</summary>
     private async Task<JobPosting?> FindPostingAsync(Guid? companyId, string? title, string? url, CancellationToken cancellationToken)
     {
-        if (url is not null)
+        if (await FindPostingByUrlAsync(url, companyId, cancellationToken) is { } byUrl)
         {
-            var alternate = url.EndsWith('/') ? url.TrimEnd('/') : url + "/";
-            var byUrl = await db.JobPostings.IncludeArchived()
-                .Where(p => p.Sightings.Any(s => s.Url == url || s.Url == alternate))
-                .Where(p => companyId == null || p.CompanyId == companyId)
-                .FirstOrDefaultAsync(cancellationToken);
-            if (byUrl is not null)
-            {
-                return byUrl;
-            }
+            return byUrl;
         }
 
         if (companyId is null || string.IsNullOrWhiteSpace(title))
@@ -254,6 +267,30 @@ internal sealed class CaptureService(
 
         var postings = await db.JobPostings.IncludeArchived().Where(p => p.CompanyId == companyId).ToListAsync(cancellationToken);
         return postings.FirstOrDefault(p => string.Equals(p.Title.Trim(), title.Trim(), StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>A posting with a sighting of the same link (see <see cref="PostingUrl"/>), archived ones included.</summary>
+    private async Task<JobPosting?> FindPostingByUrlAsync(string? url, Guid? companyId, CancellationToken cancellationToken)
+    {
+        // Narrow down in the database by scheme, host and path (LIKE ignores case); compare the normalized links in memory.
+        if (PostingUrl.SearchPrefix(url) is not { } prefix)
+        {
+            return null;
+        }
+
+        var candidates = await db.JobPostings.IncludeArchived()
+            // LIKE wildcards in the prefix (_ and %) only widen the candidates; the exact check follows.
+            .Where(p => p.Sightings.Any(s => s.Url != null && EF.Functions.Like(s.Url, prefix + "%")))
+            .Where(p => companyId == null || p.CompanyId == companyId)
+            .ToListAsync(cancellationToken);
+        return candidates.FirstOrDefault(p => p.Sightings.Any(s => PostingUrl.SameAs(s.Url, url)));
+    }
+
+    private async Task<KnownPosting> KnownAsync(JobPosting posting, CancellationToken cancellationToken)
+    {
+        var applicationIds = await db.Applications.IncludeArchived()
+            .Where(a => a.JobPostingId == posting.Id).Select(a => a.Id).ToListAsync(cancellationToken);
+        return new KnownPosting(posting.Id, posting.Title, applicationIds);
     }
 
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();

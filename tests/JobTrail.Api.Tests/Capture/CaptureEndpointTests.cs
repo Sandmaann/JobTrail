@@ -73,6 +73,31 @@ public sealed class CaptureEndpointTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task Known_check_finds_the_posting_by_link_without_ai()
+    {
+        var client = await StartAsync();
+        var saved = await SaveAsync(client, new CaptureRequest("Example Software AG", "Software Developer", Url: "https://Jobs.example.com/1?id=7&utm_source=mail"));
+
+        var known = await KnownAsync(client, "https://jobs.example.com/1/?utm_campaign=x&id=7#apply");
+        var other = await KnownAsync(client, "https://jobs.example.com/1?id=8");
+
+        Assert.Equal(new KnownCompany(saved.CompanyId, "Example Software AG"), known.Company);
+        Assert.Equal((saved.PostingId, "Software Developer"), (known.Posting?.Id, known.Posting?.Title));
+        Assert.Equal(new CaptureKnownResult(null, null), other);
+        Assert.Empty(Ai.Requests);
+    }
+
+    [Fact]
+    public async Task Known_check_rejects_invalid_links()
+    {
+        var client = await StartAsync();
+
+        var response = await client.GetAsync("/api/capture/known?url=" + Uri.EscapeDataString("ftp://example.com/x"), Ct);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Preview_of_a_link_without_ai_uses_the_structured_data()
     {
         Ai = new FakeAiProvider { IsConfigured = false };
@@ -243,6 +268,9 @@ public sealed class CaptureEndpointTests : IAsyncDisposable
 
     private static async Task<CapturePreview> PreviewAsync(HttpClient client, object request) =>
         await (await client.PostAsJsonAsync("/api/capture/preview", request, Ct)).ReadAsync<CapturePreview>(Ct);
+
+    private static async Task<CaptureKnownResult> KnownAsync(HttpClient client, string url) =>
+        await (await client.GetAsync("/api/capture/known?url=" + Uri.EscapeDataString(url), Ct)).ReadAsync<CaptureKnownResult>(Ct);
 
     private static async Task<CaptureResult> SaveAsync(HttpClient client, CaptureRequest request) =>
         await (await client.PostAsJsonAsync("/api/capture", request, SignedInApi.Json, Ct)).ReadAsync<CaptureResult>(Ct);

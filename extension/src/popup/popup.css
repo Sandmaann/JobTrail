@@ -22,3 +22,8 @@ h1 {
 .muted {
   opacity: 0.7;
 }
+
+button {
+  padding: 6px 12px;
+  font: inherit;
+}

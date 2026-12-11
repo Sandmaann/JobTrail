@@ -20,3 +20,6 @@ deploy/data
 *.db-wal
 tests
 docs
+
+# Browser extension: built in its own CI job, not part of the images
+extension

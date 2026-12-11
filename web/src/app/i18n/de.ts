@@ -377,6 +377,7 @@ export const de = {
       Captured: 'Erfasst',
       LoggedIn: 'Angemeldet',
       LoginFailed: 'Anmeldung fehlgeschlagen',
+      Revoked: 'Widerrufen',
     },
     areas: {
       Application: 'Bewerbung',
@@ -386,6 +387,7 @@ export const de = {
       Posting: 'Stelle',
       Import: 'Import',
       Account: 'Konto',
+      ApiToken: 'API-Token',
     },
     fields: {
       Name: 'Name',

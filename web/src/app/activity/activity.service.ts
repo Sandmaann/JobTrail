@@ -18,6 +18,7 @@ export const activityAreas: readonly ActivityArea[] = [
   'Posting',
   'Import',
   'Account',
+  'ApiToken',
 ];
 
 export const activityActions: readonly ActivityAction[] = [
@@ -31,6 +32,7 @@ export const activityActions: readonly ActivityAction[] = [
   'Captured',
   'LoggedIn',
   'LoginFailed',
+  'Revoked',
 ];
 
 export interface ActivityFilter {

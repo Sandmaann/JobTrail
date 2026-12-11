@@ -8,7 +8,7 @@ describe('buildManifest', () => {
       expect(manifest.version).toBe('1.2.3');
       expect(manifest.action?.default_popup).toBe('popup.html');
       expect(manifest.options_ui).toEqual({ page: 'options.html', open_in_tab: true });
-      expect(manifest.permissions).toEqual(['activeTab', 'storage']);
+      expect(manifest.permissions).toEqual(['activeTab', 'scripting', 'storage']);
       expect(manifest.host_permissions).toBeUndefined();
       expect(manifest.optional_host_permissions).toEqual(['https://*/*', 'http://*/*']);
     }

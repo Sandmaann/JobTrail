@@ -3,6 +3,7 @@ using JobTrail.Domain.Ai;
 using JobTrail.Domain.Applications;
 using JobTrail.Domain.Companies;
 using JobTrail.Domain.Postings;
+using JobTrail.Domain.Tokens;
 using Microsoft.EntityFrameworkCore;
 
 namespace JobTrail.Application.Persistence;
@@ -24,6 +25,8 @@ public interface IJobTrailDbContext
     DbSet<AiCallLog> AiCallLogs { get; }
 
     DbSet<ActivityEntry> ActivityEntries { get; }
+
+    DbSet<ApiToken> ApiTokens { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

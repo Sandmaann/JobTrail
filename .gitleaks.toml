@@ -10,3 +10,9 @@ paths = [
   '''(^|/)package-lock\.json$''',
   '''(^|/)packages\.lock\.json$''',
 ]
+
+[[rules]]
+id = "jobtrail-api-token"
+description = "JobTrail personal API token"
+regex = '''\bjt_[A-Za-z0-9_-]{43}\b'''
+keywords = ["jt_"]

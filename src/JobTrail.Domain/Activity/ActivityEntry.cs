@@ -14,6 +14,7 @@ public enum ActivityAction
     Captured,
     LoggedIn,
     LoginFailed,
+    Revoked,
 }
 
 public enum ActivityArea
@@ -25,6 +26,7 @@ public enum ActivityArea
     Posting,
     Import,
     Account,
+    ApiToken,
 }
 
 /// <summary>One changed field: old and new value as text (null when empty).</summary>

@@ -1,3 +1,4 @@
+using JobTrail.Api.Auth;
 using JobTrail.Application.Capture;
 using Microsoft.AspNetCore.Http.HttpResults;
 
@@ -9,6 +10,7 @@ public static class CaptureEndpoints
     public static IEndpointRouteBuilder MapCaptureEndpoints(this IEndpointRouteBuilder app)
     {
         var capture = app.MapGroup("/api/capture").WithTags("Capture")
+            .RequireAuthorization(ApiTokenDefaults.CapturePolicy)
             .ProducesProblem(StatusCodes.Status400BadRequest);
         capture.MapPost("/preview", PreviewAsync).WithName("PreviewCapture")
             .ProducesProblem(StatusCodes.Status422UnprocessableEntity)

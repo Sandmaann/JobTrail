@@ -2245,6 +2245,141 @@
           }
         }
       }
+    },
+    "/api/tokens": {
+      "get": {
+        "tags": [
+          "ApiTokens"
+        ],
+        "operationId": "ListApiTokens",
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ApiTokenSummary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "ApiTokens"
+        ],
+        "operationId": "CreateApiToken",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateApiTokenInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedApiToken"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tokens/{id}/revoke": {
+      "post": {
+        "tags": [
+          "ApiTokens"
+        ],
+        "operationId": "RevokeApiToken",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2260,7 +2395,8 @@
           "Imported",
           "Captured",
           "LoggedIn",
-          "LoginFailed"
+          "LoginFailed",
+          "Revoked"
         ]
       },
       "ActivityArea": {
@@ -2271,7 +2407,8 @@
           "Contact",
           "Posting",
           "Import",
-          "Account"
+          "Account",
+          "ApiToken"
         ]
       },
       "ActivityChange": {
@@ -2675,6 +2812,67 @@
           }
         },
         "description": "Whether AI features can be used, and with which provider and model."
+      },
+      "ApiTokenScope": {
+        "enum": [
+          "Capture",
+          "Full"
+        ],
+        "description": "What a personal API token may do."
+      },
+      "ApiTokenSummary": {
+        "required": [
+          "id",
+          "name",
+          "scope",
+          "createdAt",
+          "expiresAt",
+          "lastUsedAt",
+          "revokedAt",
+          "isActive"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/ApiTokenScope"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "lastUsedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "revokedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "description": "A token as listed; never contains the token value."
       },
       "ApplicationInput": {
         "type": "object",
@@ -3597,6 +3795,30 @@
         },
         "description": "A contact person named in the posting."
       },
+      "CreateApiTokenInput": {
+        "required": [
+          "name",
+          "scope",
+          "expiresAt"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/ApiTokenScope"
+          },
+          "expiresAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        },
+        "description": "A new token. `ExpiresAt` null means the token does not expire."
+      },
       "CreateApplicationInput": {
         "required": [
           "details"
@@ -3645,6 +3867,22 @@
           }
         },
         "description": "A new application. Either `CompanyId` or `NewCompany` is given; optionally either an existing\n`JobPostingId` of that company or a `NewPosting`. Without a posting it is an unsolicited application."
+      },
+      "CreatedApiToken": {
+        "required": [
+          "token",
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "token": {
+            "$ref": "#/components/schemas/ApiTokenSummary"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "description": "The created token with its value; the value is shown exactly once."
       },
       "CurrentUserResponse": {
         "required": [
@@ -4656,6 +4894,9 @@
     },
     {
       "name": "Activity"
+    },
+    {
+      "name": "ApiTokens"
     }
   ]
 }

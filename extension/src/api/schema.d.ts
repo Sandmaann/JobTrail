@@ -635,6 +635,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/search-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetSearchProfile"];
+        put: operations["UpdateSearchProfile"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -642,7 +658,7 @@ export interface components {
         /** @enum {unknown} */
         ActivityAction: "Created" | "Changed" | "StatusChanged" | "Archived" | "Restored" | "Deleted" | "Imported" | "Captured" | "LoggedIn" | "LoginFailed" | "Revoked";
         /** @enum {unknown} */
-        ActivityArea: "Application" | "HistoryEntry" | "Company" | "Contact" | "Posting" | "Import" | "Account" | "ApiToken";
+        ActivityArea: "Application" | "HistoryEntry" | "Company" | "Contact" | "Posting" | "Import" | "Account" | "ApiToken" | "SearchProfile";
         /** @description One changed field: old and new value as text (null when empty). */
         ActivityChange: {
             field: string;
@@ -1291,6 +1307,15 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             archivedAt: null | string;
+        };
+        SearchProfileDto: {
+            searchTerms: string[];
+            location: null | string;
+            /** Format: int32 */
+            radiusKm: null | number;
+            requiredWords: string[];
+            excludedWords: string[];
+            profile: null | string;
         };
         SetupRequest: {
             email: string;
@@ -3234,6 +3259,68 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetSearchProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchProfileDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    UpdateSearchProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SearchProfileDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchProfileDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };

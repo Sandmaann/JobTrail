@@ -5,6 +5,7 @@ using JobTrail.Domain.Ai;
 using JobTrail.Domain.Applications;
 using JobTrail.Domain.Companies;
 using JobTrail.Domain.Postings;
+using JobTrail.Domain.Search;
 using JobTrail.Domain.Tokens;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -32,6 +33,8 @@ public sealed class JobTrailDbContext(DbContextOptions<JobTrailDbContext> option
     public DbSet<ActivityEntry> ActivityEntries => Set<ActivityEntry>();
 
     public DbSet<ApiToken> ApiTokens => Set<ApiToken>();
+
+    public DbSet<SearchProfile> SearchProfiles => Set<SearchProfile>();
 
     public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {

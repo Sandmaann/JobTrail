@@ -9,6 +9,7 @@ using JobTrail.Api.Companies;
 using JobTrail.Api.Errors;
 using JobTrail.Api.Health;
 using JobTrail.Api.Import;
+using JobTrail.Api.Search;
 using JobTrail.Api.Spa;
 using JobTrail.Api.Tokens;
 using JobTrail.Application;
@@ -87,6 +88,7 @@ app.MapAiEndpoints();
 app.MapCaptureEndpoints();
 app.MapActivityEndpoints();
 app.MapApiTokenEndpoints();
+app.MapSearchProfileEndpoints();
 app.MapSpaFallback();
 
 if (!isGeneratingOpenApiDocument)

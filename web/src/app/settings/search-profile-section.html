@@ -1,0 +1,60 @@
+<section class="search-profile">
+  <h2>{{ t.settings.searchProfile.title }}</h2>
+  <p class="muted">{{ t.settings.searchProfile.intro }}</p>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  @if (loaded()) {
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <div class="columns">
+        <mat-form-field>
+          <mat-label>{{ t.settings.searchProfile.searchTerms }}</mat-label>
+          <textarea matInput formControlName="searchTerms" rows="4"></textarea>
+          <mat-hint>{{ t.settings.searchProfile.searchTermsHint }}</mat-hint>
+        </mat-form-field>
+        <div class="place">
+          <mat-form-field>
+            <mat-label>{{ t.settings.searchProfile.location }}</mat-label>
+            <input matInput formControlName="location" maxlength="200" />
+            <mat-hint>{{ t.settings.searchProfile.locationHint }}</mat-hint>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>{{ t.settings.searchProfile.radiusKm }}</mat-label>
+            <input matInput type="number" formControlName="radiusKm" min="0" max="200" />
+            @if (form.controls.radiusKm.invalid) {
+              <mat-error>{{ t.settings.searchProfile.radiusError }}</mat-error>
+            }
+          </mat-form-field>
+        </div>
+        <mat-form-field>
+          <mat-label>{{ t.settings.searchProfile.requiredWords }}</mat-label>
+          <textarea matInput formControlName="requiredWords" rows="4"></textarea>
+          <mat-hint>{{ t.settings.searchProfile.requiredWordsHint }}</mat-hint>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ t.settings.searchProfile.excludedWords }}</mat-label>
+          <textarea matInput formControlName="excludedWords" rows="4"></textarea>
+          <mat-hint>{{ t.settings.searchProfile.excludedWordsHint }}</mat-hint>
+        </mat-form-field>
+      </div>
+      <mat-form-field class="profile">
+        <mat-label>{{ t.settings.searchProfile.profile }}</mat-label>
+        <textarea matInput formControlName="profile" rows="8"></textarea>
+        <mat-hint>{{ t.settings.searchProfile.profileHint }}</mat-hint>
+        @if (form.controls.profile.hasError('maxlength')) {
+          <mat-error>{{ t.settings.searchProfile.profileTooLong }}</mat-error>
+        }
+      </mat-form-field>
+      <div class="actions">
+        <button mat-flat-button type="submit" [disabled]="busy()">
+          {{ t.settings.searchProfile.save }}
+        </button>
+        @if (saved()) {
+          <span class="saved" role="status">{{ t.settings.searchProfile.saved }}</span>
+        }
+      </div>
+    </form>
+  }
+</section>

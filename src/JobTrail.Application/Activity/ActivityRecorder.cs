@@ -3,6 +3,7 @@ using JobTrail.Domain.Activity;
 using JobTrail.Domain.Applications;
 using JobTrail.Domain.Companies;
 using JobTrail.Domain.Postings;
+using JobTrail.Domain.Search;
 using JobTrail.Domain.Tokens;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
@@ -86,6 +87,8 @@ internal sealed class ActivityRecorder(ActivityScope scope, TimeProvider time) :
                 var (applicationName, companyId) = await names.ApplicationByIdAsync(history.ApplicationId, cancellationToken);
                 return Describe(entry, ActivityArea.HistoryEntry, history.Id,
                     $"{applicationName}: {history.Type}", history.ApplicationId, companyId);
+            case SearchProfile profile:
+                return Describe(entry, ActivityArea.SearchProfile, profile.Id, null, null, null);
             case ApiToken token:
                 // only creation and revocation; "last used" updates are not activity
                 return entry.State switch
@@ -169,6 +172,7 @@ internal sealed class ActivityRecorder(ActivityScope scope, TimeProvider time) :
         null => null,
         string s => string.IsNullOrEmpty(s) ? null : s,
         DateTimeOffset d => d.ToString("O", CultureInfo.InvariantCulture),
+        IEnumerable<string> list => list.Any() ? string.Join(", ", list) : null,
         DateOnly d => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
         bool b => b ? "true" : "false",
         IFormattable f => f.ToString(null, CultureInfo.InvariantCulture),

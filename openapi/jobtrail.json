@@ -2796,19 +2796,19 @@
         }
       }
     },
-    "/api/scoring": {
+    "/api/ai-budgets": {
       "get": {
         "tags": [
-          "Scoring"
+          "AI budgets"
         ],
-        "operationId": "GetScoringStatus",
+        "operationId": "GetAiBudgets",
         "responses": {
           "200": {
             "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ScoringStatus"
+                  "$ref": "#/components/schemas/AiBudgetsResponse"
                 }
               }
             }
@@ -2816,17 +2816,27 @@
         }
       }
     },
-    "/api/scoring/more": {
+    "/api/ai-budgets/{kind}/more": {
       "post": {
         "tags": [
-          "Scoring"
+          "AI budgets"
         ],
-        "operationId": "ScoreMorePostings",
+        "operationId": "AllowMoreAiCalls",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/AiBudgetKind"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ScoreMoreInput"
+                "$ref": "#/components/schemas/AllowMoreInput"
               }
             }
           },
@@ -2838,7 +2848,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ScoringStatus"
+                  "$ref": "#/components/schemas/AiBudgetsResponse"
                 }
               }
             }
@@ -2846,12 +2856,22 @@
         }
       }
     },
-    "/api/scoring/today-limit": {
+    "/api/ai-budgets/{kind}/today-limit": {
       "put": {
         "tags": [
-          "Scoring"
+          "AI budgets"
         ],
-        "operationId": "SetTodayScoringLimit",
+        "operationId": "SetTodayAiLimit",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/AiBudgetKind"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -2868,10 +2888,81 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ScoringStatus"
+                  "$ref": "#/components/schemas/AiBudgetsResponse"
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/mail/senders": {
+      "get": {
+        "tags": [
+          "Mail"
+        ],
+        "operationId": "GetMailSenders",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailSendersDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Mail"
+        ],
+        "operationId": "UpdateMailSenders",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MailSendersDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailSendersDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mail/runs/latest": {
+      "get": {
+        "tags": [
+          "Mail"
+        ],
+        "operationId": "GetLatestMailRun",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailRunSummary"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
           }
         }
       }
@@ -3051,6 +3142,76 @@
           }
         },
         "description": "One entry of the activity history. `LinkTarget`/`LinkId` point to the related application, company or posting\nif it still exists."
+      },
+      "AiBudgetKind": {
+        "enum": [
+          "Scoring",
+          "MailExtraction",
+          "Research"
+        ],
+        "description": "Kinds of background AI work, each with its own daily limit."
+      },
+      "AiBudgetsResponse": {
+        "required": [
+          "aiAvailable",
+          "budgets"
+        ],
+        "type": "object",
+        "properties": {
+          "aiAvailable": {
+            "type": "boolean"
+          },
+          "budgets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiBudgetStatus"
+            }
+          }
+        },
+        "description": "Today's daily limits of background AI work, and whether AI is configured at all."
+      },
+      "AiBudgetStatus": {
+        "required": [
+          "kind",
+          "day",
+          "limit",
+          "dailyLimit",
+          "used",
+          "waiting"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "description": "Which work the budget is for.",
+            "$ref": "#/components/schemas/AiBudgetKind"
+          },
+          "day": {
+            "type": "string",
+            "description": "The local day.",
+            "format": "date"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Today's limit: the daily limit or the one set by hand.",
+            "format": "int32"
+          },
+          "dailyLimit": {
+            "type": "integer",
+            "description": "The configured daily limit.",
+            "format": "int32"
+          },
+          "used": {
+            "type": "integer",
+            "description": "Calls made today.",
+            "format": "int32"
+          },
+          "waiting": {
+            "type": "integer",
+            "description": "Work waiting for this kind: unscored postings, unread alert mails, postings to research.",
+            "format": "int32"
+          }
+        },
+        "description": "One kind's budget for today."
       },
       "AiLogEntry": {
         "required": [
@@ -3311,6 +3472,19 @@
           }
         },
         "description": "Whether AI features can be used, and with which provider and model."
+      },
+      "AllowMoreInput": {
+        "required": [
+          "count"
+        ],
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "\"N more now\": allows this many calls today on top of what is left."
       },
       "ApiTokenScope": {
         "enum": [
@@ -5359,6 +5533,79 @@
           }
         }
       },
+      "MailRunSummary": {
+        "required": [
+          "startedAt",
+          "finishedAt",
+          "read",
+          "extracted",
+          "unrecognized",
+          "postings",
+          "new",
+          "waiting",
+          "error"
+        ],
+        "type": "object",
+        "properties": {
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "finishedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "read": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "extracted": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "unrecognized": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "postings": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "new": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "waiting": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "error": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "The latest alert mail run; see MailRun for the counts."
+      },
+      "MailSendersDto": {
+        "required": [
+          "allowedSenders"
+        ],
+        "type": "object",
+        "properties": {
+          "allowedSenders": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "description": "Senders whose mails go to the AI; addresses or domains."
+      },
       "MergeCompaniesInput": {
         "required": [
           "sourceId",
@@ -5619,62 +5866,6 @@
         },
         "description": "An interesting posting without any application (archived applications count too). `Url` is the link of the first\nsighting that has one."
       },
-      "ScoreMoreInput": {
-        "required": [
-          "count"
-        ],
-        "type": "object",
-        "properties": {
-          "count": {
-            "type": "integer",
-            "format": "int32"
-          }
-        },
-        "description": "\"Score N more now\": allows this many calls today on top of what is left."
-      },
-      "ScoringStatus": {
-        "required": [
-          "day",
-          "limit",
-          "dailyLimit",
-          "used",
-          "waiting",
-          "aiAvailable"
-        ],
-        "type": "object",
-        "properties": {
-          "day": {
-            "type": "string",
-            "description": "The local day.",
-            "format": "date"
-          },
-          "limit": {
-            "type": "integer",
-            "description": "Today's limit: the daily limit or the one raised by hand.",
-            "format": "int32"
-          },
-          "dailyLimit": {
-            "type": "integer",
-            "description": "The configured daily limit.",
-            "format": "int32"
-          },
-          "used": {
-            "type": "integer",
-            "description": "Scoring calls made today.",
-            "format": "int32"
-          },
-          "waiting": {
-            "type": "integer",
-            "description": "New postings without a score.",
-            "format": "int32"
-          },
-          "aiAvailable": {
-            "type": "boolean",
-            "description": "False when no AI is configured; postings then stay unscored."
-          }
-        },
-        "description": "Today's scoring budget and how many new postings wait for a score."
-      },
       "SearchProfileDto": {
         "required": [
           "searchTerms",
@@ -5807,7 +5998,7 @@
             "format": "int32"
           }
         },
-        "description": "\"Raise today's limit to …\": the limit for today only."
+        "description": "\"Set today's limit to …\": the limit for today only."
       }
     }
   },
@@ -5849,7 +6040,10 @@
       "name": "Sources"
     },
     {
-      "name": "Scoring"
+      "name": "AI budgets"
+    },
+    {
+      "name": "Mail"
     }
   ]
 }

@@ -731,14 +731,14 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/scoring": {
+    "/api/ai-budgets": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["GetScoringStatus"];
+        get: operations["GetAiBudgets"];
         put?: never;
         post?: never;
         delete?: never;
@@ -747,7 +747,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/scoring/more": {
+    "/api/ai-budgets/{kind}/more": {
         parameters: {
             query?: never;
             header?: never;
@@ -756,14 +756,14 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["ScoreMorePostings"];
+        post: operations["AllowMoreAiCalls"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/scoring/today-limit": {
+    "/api/ai-budgets/{kind}/today-limit": {
         parameters: {
             query?: never;
             header?: never;
@@ -771,7 +771,39 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["SetTodayScoringLimit"];
+        put: operations["SetTodayAiLimit"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mail/senders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetMailSenders"];
+        put: operations["UpdateMailSenders"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mail/runs/latest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetLatestMailRun"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -825,6 +857,46 @@ export interface components {
             linkTarget: null | components["schemas"]["ActivityLinkTarget"];
             /** Format: uuid */
             linkId: null | string;
+        };
+        /**
+         * @description Kinds of background AI work, each with its own daily limit.
+         * @enum {unknown}
+         */
+        AiBudgetKind: "Scoring" | "MailExtraction" | "Research";
+        /** @description Today's daily limits of background AI work, and whether AI is configured at all. */
+        AiBudgetsResponse: {
+            aiAvailable: boolean;
+            budgets: components["schemas"]["AiBudgetStatus"][];
+        };
+        /** @description One kind's budget for today. */
+        AiBudgetStatus: {
+            /** @description Which work the budget is for. */
+            kind: components["schemas"]["AiBudgetKind"];
+            /**
+             * Format: date
+             * @description The local day.
+             */
+            day: string;
+            /**
+             * Format: int32
+             * @description Today's limit: the daily limit or the one set by hand.
+             */
+            limit: number;
+            /**
+             * Format: int32
+             * @description The configured daily limit.
+             */
+            dailyLimit: number;
+            /**
+             * Format: int32
+             * @description Calls made today.
+             */
+            used: number;
+            /**
+             * Format: int32
+             * @description Work waiting for this kind: unscored postings, unread alert mails, postings to research.
+             */
+            waiting: number;
         };
         /** @description One AI call in full: what was sent and what came back. */
         AiLogEntry: {
@@ -897,6 +969,11 @@ export interface components {
             available: boolean;
             provider: null | string;
             model: null | string;
+        };
+        /** @description "N more now": allows this many calls today on top of what is left. */
+        AllowMoreInput: {
+            /** Format: int32 */
+            count: number;
         };
         /**
          * @description What a personal API token may do.
@@ -1427,6 +1504,30 @@ export interface components {
             password: string;
             rememberMe: boolean;
         };
+        /** @description The latest alert mail run; see MailRun for the counts. */
+        MailRunSummary: {
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            finishedAt: null | string;
+            /** Format: int32 */
+            read: number;
+            /** Format: int32 */
+            extracted: number;
+            /** Format: int32 */
+            unrecognized: number;
+            /** Format: int32 */
+            postings: number;
+            /** Format: int32 */
+            new: number;
+            /** Format: int32 */
+            waiting: number;
+            error: null | string;
+        };
+        /** @description Senders whose mails go to the AI; addresses or domains. */
+        MailSendersDto: {
+            allowedSenders: string[];
+        };
         /**
          * @description Merges the company `SourceId` into the company of the route. `Result` holds the field values chosen in the
          *     comparison; contacts, postings and applications move over and the source company is deleted.
@@ -1511,41 +1612,6 @@ export interface components {
             /** Format: date-time */
             archivedAt: null | string;
         };
-        /** @description "Score N more now": allows this many calls today on top of what is left. */
-        ScoreMoreInput: {
-            /** Format: int32 */
-            count: number;
-        };
-        /** @description Today's scoring budget and how many new postings wait for a score. */
-        ScoringStatus: {
-            /**
-             * Format: date
-             * @description The local day.
-             */
-            day: string;
-            /**
-             * Format: int32
-             * @description Today's limit: the daily limit or the one raised by hand.
-             */
-            limit: number;
-            /**
-             * Format: int32
-             * @description The configured daily limit.
-             */
-            dailyLimit: number;
-            /**
-             * Format: int32
-             * @description Scoring calls made today.
-             */
-            used: number;
-            /**
-             * Format: int32
-             * @description New postings without a score.
-             */
-            waiting: number;
-            /** @description False when no AI is configured; postings then stay unscored. */
-            aiAvailable: boolean;
-        };
         SearchProfileDto: {
             searchTerms: string[];
             location: null | string;
@@ -1574,7 +1640,7 @@ export interface components {
             /** Format: date-time */
             seenAt: string;
         };
-        /** @description "Raise today's limit to …": the limit for today only. */
+        /** @description "Set today's limit to …": the limit for today only. */
         TodayLimitInput: {
             /** Format: int32 */
             limit: number;
@@ -3760,7 +3826,7 @@ export interface operations {
             };
         };
     };
-    GetScoringStatus: {
+    GetAiBudgets: {
         parameters: {
             query?: never;
             header?: never;
@@ -3775,21 +3841,23 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ScoringStatus"];
+                    "application/json": components["schemas"]["AiBudgetsResponse"];
                 };
             };
         };
     };
-    ScoreMorePostings: {
+    AllowMoreAiCalls: {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                kind: components["schemas"]["AiBudgetKind"];
+            };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ScoreMoreInput"];
+                "application/json": components["schemas"]["AllowMoreInput"];
             };
         };
         responses: {
@@ -3799,16 +3867,18 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ScoringStatus"];
+                    "application/json": components["schemas"]["AiBudgetsResponse"];
                 };
             };
         };
     };
-    SetTodayScoringLimit: {
+    SetTodayAiLimit: {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                kind: components["schemas"]["AiBudgetKind"];
+            };
             cookie?: never;
         };
         requestBody: {
@@ -3823,8 +3893,79 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ScoringStatus"];
+                    "application/json": components["schemas"]["AiBudgetsResponse"];
                 };
+            };
+        };
+    };
+    GetMailSenders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MailSendersDto"];
+                };
+            };
+        };
+    };
+    UpdateMailSenders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MailSendersDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MailSendersDto"];
+                };
+            };
+        };
+    };
+    GetLatestMailRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MailRunSummary"];
+                };
+            };
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

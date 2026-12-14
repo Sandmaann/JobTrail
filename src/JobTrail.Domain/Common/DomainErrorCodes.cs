@@ -9,4 +9,5 @@ public static class DomainErrorCodes
     public const string InvalidStatusTransition = "invalid_status_transition";
     public const string UnknownHistoryEntry = "unknown_history_entry";
     public const string InvalidReference = "invalid_reference";
+    public const string InvalidValue = "invalid_value";
 }

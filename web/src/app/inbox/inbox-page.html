@@ -2,8 +2,8 @@
   <h1>{{ t.inbox.title }}</h1>
 </header>
 
-@if (scoring(); as status) {
-  <app-scoring-panel [status]="status" (changed)="scoringChanged($event)" />
+@if (budgets(); as all) {
+  <app-scoring-panel [budgets]="all" (changed)="budgetsChanged($event)" />
 }
 
 <div class="filters">

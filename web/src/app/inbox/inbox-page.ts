@@ -12,9 +12,9 @@ import { SourceRunsService } from '../settings/source-runs.service';
 import { problemMessage } from '../shared/problems';
 import {
   InboxService,
+  type AiBudgets,
   type InboxPosting,
   type PostingStatus,
-  type ScoringStatus,
 } from './inbox.service';
 import { ScoringPanel } from './scoring-panel';
 
@@ -43,7 +43,7 @@ export class InboxPage implements OnInit {
 
   protected readonly t = de;
   protected readonly items = signal<InboxPosting[] | null>(null);
-  protected readonly scoring = signal<ScoringStatus | null>(null);
+  protected readonly budgets = signal<AiBudgets | null>(null);
   protected readonly sources = signal<string[]>([]);
   protected readonly showDismissed = signal(false);
   protected readonly source = signal<string | null>(null);
@@ -64,8 +64,8 @@ export class InboxPage implements OnInit {
     await this.load();
   }
 
-  protected scoringChanged(status: ScoringStatus): void {
-    this.scoring.set(status);
+  protected budgetsChanged(budgets: AiBudgets): void {
+    this.budgets.set(budgets);
   }
 
   protected filterReason(posting: InboxPosting): string | null {
@@ -121,9 +121,9 @@ export class InboxPage implements OnInit {
   }
 
   private async loadScoring(): Promise<void> {
-    const result = await this.service.scoring();
+    const result = await this.service.budgets();
     if (result.ok) {
-      this.scoring.set(result.data);
+      this.budgets.set(result.data);
     }
   }
 

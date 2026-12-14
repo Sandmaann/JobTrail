@@ -4,12 +4,13 @@ using JobTrail.Api.Activity;
 using JobTrail.Api.Ai;
 using JobTrail.Api.Applications;
 using JobTrail.Api.Auth;
+using JobTrail.Api.Budgets;
 using JobTrail.Api.Capture;
 using JobTrail.Api.Companies;
 using JobTrail.Api.Errors;
 using JobTrail.Api.Health;
 using JobTrail.Api.Import;
-using JobTrail.Api.Scoring;
+using JobTrail.Api.Mail;
 using JobTrail.Api.Search;
 using JobTrail.Api.Sources;
 using JobTrail.Api.Spa;
@@ -92,7 +93,8 @@ app.MapActivityEndpoints();
 app.MapApiTokenEndpoints();
 app.MapSearchProfileEndpoints();
 app.MapSourceEndpoints();
-app.MapScoringEndpoints();
+app.MapBudgetEndpoints();
+app.MapMailEndpoints();
 app.MapSpaFallback();
 
 if (!isGeneratingOpenApiDocument)

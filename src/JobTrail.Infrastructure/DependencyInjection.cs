@@ -1,6 +1,6 @@
 using JobTrail.Application.Activity;
+using JobTrail.Application.Budgets;
 using JobTrail.Application.Persistence;
-using JobTrail.Application.Scoring;
 using JobTrail.Infrastructure.Ai;
 using JobTrail.Infrastructure.Mail;
 using JobTrail.Infrastructure.Persistence;
@@ -28,8 +28,8 @@ public static class DependencyInjection
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
-        services.AddOptions<ScoringOptions>()
-            .Bind(configuration.GetSection(ScoringOptions.SectionName))
+        services.AddOptions<AiBudgetOptions>()
+            .Bind(configuration.GetSection(AiBudgetOptions.SectionName))
             .ValidateDataAnnotations()
             .ValidateOnStart();
 

@@ -1,0 +1,29 @@
+namespace JobTrail.Application.Mail;
+
+/// <summary>Senders whose mails go to the AI; addresses or domains.</summary>
+public sealed record MailSendersDto(IReadOnlyList<string> AllowedSenders);
+
+/// <summary>The latest alert mail run; see <see cref="Domain.Mail.MailRun"/> for the counts.</summary>
+public sealed record MailRunSummary(
+    DateTimeOffset StartedAt,
+    DateTimeOffset? FinishedAt,
+    int Read,
+    int Extracted,
+    int Unrecognized,
+    int Postings,
+    int New,
+    int Waiting,
+    string? Error);
+
+/// <summary>What the processing of one alert mail found.</summary>
+/// <param name="IsAlert">False when the mail holds no job postings; it then goes to the "not recognized" folder.</param>
+/// <param name="Postings">Postings found in the mail.</param>
+/// <param name="New">Of those, new postings in the inbox.</param>
+public sealed record AlertMailResult(bool IsAlert, int Postings, int New);
+
+/// <summary>Turns one alert mail into postings in the inbox (AI extraction, then the job source intake).</summary>
+public interface IAlertMailProcessor
+{
+    /// <exception cref="Ai.AiException">The AI call failed; the mail stays for the next run.</exception>
+    Task<AlertMailResult> ProcessAsync(MailContent mail, CancellationToken cancellationToken);
+}

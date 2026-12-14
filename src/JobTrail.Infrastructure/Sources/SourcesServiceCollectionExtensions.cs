@@ -1,4 +1,5 @@
 using JobTrail.Application.Sources;
+using JobTrail.Infrastructure.Sources.Adzuna;
 using JobTrail.Infrastructure.Sources.Bundesagentur;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -21,6 +22,18 @@ internal static class SourcesServiceCollectionExtensions
             client.DefaultRequestHeaders.UserAgent.ParseAdd("JobTrail");
             client.DefaultRequestHeaders.Accept.ParseAdd("application/json");
         });
+        services.AddOptions<AdzunaOptions>()
+            .Bind(configuration.GetSection(AdzunaOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+        services.AddHttpClient<IJobSourceProvider, AdzunaProvider>(AdzunaProvider.HttpClientName, client =>
+            {
+                client.Timeout = Timeout;
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("JobTrail");
+                client.DefaultRequestHeaders.Accept.ParseAdd("application/json");
+            })
+            // Request URLs carry the app key; keep them out of the logs.
+            .RemoveAllLoggers();
         return services;
     }
 }

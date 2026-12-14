@@ -31,6 +31,12 @@ public interface IJobSourceProvider
     bool IsEnabled { get; }
 
     Task<IReadOnlyList<SourcePosting>> FetchAsync(SearchProfile profile, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Completes a posting that is not known yet, e.g. loads the full description; called only for new postings to keep
+    /// requests to the source low. Should not throw: on failure, return the posting as it is.
+    /// </summary>
+    Task<SourcePosting> LoadDetailsAsync(SourcePosting posting, CancellationToken cancellationToken) => Task.FromResult(posting);
 }
 
 /// <summary>The last fetch of a source, for the settings page.</summary>

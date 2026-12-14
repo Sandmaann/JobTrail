@@ -103,6 +103,19 @@ public sealed class PostingFetcherTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Details_are_loaded_for_new_postings_only()
+    {
+        await FetchAsync(new FakeProvider("Adzuna", Posting("1", "Muster GmbH", null)));
+        var provider = new FakeProvider("Adzuna", Posting("1", "Muster GmbH", null), Posting("2", "Muster GmbH", null));
+
+        await FetchAsync(provider);
+
+        Assert.Equal(1, provider.DetailCalls);
+        await using var db = _database.CreateContext();
+        Assert.Equal("Details for 2", (await db.JobPostings.Include(p => p.Sightings).SingleAsync(p => p.Sightings.Any(s => s.ExternalId == "2"), Ct)).Description);
+    }
+
+    [Fact]
     public async Task Disabled_sources_are_not_asked()
     {
         var disabled = new FakeProvider("Adzuna", Posting("1", "Muster GmbH", null)) { IsEnabled = false };
@@ -176,6 +189,14 @@ public sealed class PostingFetcherTests : IAsyncLifetime
         public Exception? Error { get; init; }
 
         public int Calls { get; private set; }
+
+        public int DetailCalls { get; private set; }
+
+        public Task<SourcePosting> LoadDetailsAsync(SourcePosting posting, CancellationToken cancellationToken)
+        {
+            DetailCalls++;
+            return Task.FromResult(posting with { Description = $"Details for {posting.ExternalId}" });
+        }
 
         public Task<IReadOnlyList<SourcePosting>> FetchAsync(SearchProfile profile, CancellationToken cancellationToken)
         {

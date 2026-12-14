@@ -43,7 +43,7 @@ public sealed class PostingFetcherTests : IAsyncLifetime
         Assert.Equal(("Bundesagentur", 1, 1, (string?)null), (runs[0].Source, runs[0].Fetched, runs[0].New, runs[0].Error));
         await using var db = _database.CreateContext();
         var posting = await db.JobPostings.SingleAsync(Ct);
-        Assert.Equal((PostingStatus.New, "Backend Developer"), (posting.Status, posting.Title));
+        Assert.Equal((PostingStatus.New, "Developer 1"), (posting.Status, posting.Title));
         var sighting = Assert.Single(posting.Sightings);
         Assert.Equal(("Bundesagentur", "1", "https://jobs.example.com/1", "{\"id\":1}"), (sighting.Source, sighting.ExternalId, sighting.Url, sighting.RawData));
         Assert.Equal("Muster GmbH", (await db.Companies.SingleAsync(Ct)).Name);
@@ -67,6 +67,47 @@ public sealed class PostingFetcherTests : IAsyncLifetime
         await using var db = _database.CreateContext();
         Assert.Equal(2, await db.JobPostings.CountAsync(Ct));
         Assert.Equal(1, await db.Companies.CountAsync(Ct));
+    }
+
+    [Fact]
+    public async Task The_same_job_from_another_source_becomes_a_sighting_and_keeps_its_status()
+    {
+        await FetchAsync(new FakeProvider("Bundesagentur", Posting("1", "Muster GmbH", null) with { Title = "Backend Developer (m/w/d)", Location = "10115 Example City" }));
+        await using (var db = _database.CreateContext())
+        {
+            (await db.JobPostings.SingleAsync(Ct)).ChangeStatus(PostingStatus.Interesting);
+            await db.SaveChangesAsync(Ct);
+        }
+
+        var runs = await FetchAsync(new FakeProvider("Adzuna", Posting("a-1", "Muster GmbH", null) with { Title = "Backend-Developer (w/m/d)", Location = "Example City" }));
+
+        Assert.Equal((1, 0), (runs[0].Fetched, runs[0].New));
+        await using var check = _database.CreateContext();
+        var posting = await check.JobPostings.SingleAsync(Ct);
+        Assert.Equal(PostingStatus.Interesting, posting.Status);
+        Assert.Equal(["Bundesagentur", "Adzuna"], posting.Sightings.OrderBy(s => s.SeenAt).ThenBy(s => s.Source == "Adzuna").Select(s => s.Source));
+    }
+
+    [Fact]
+    public async Task The_same_title_in_another_place_or_at_another_company_is_a_new_posting()
+    {
+        await FetchAsync(new FakeProvider("Bundesagentur",
+            Posting("1", "Muster GmbH", null),
+            Posting("2", "Muster GmbH", null) with { Title = "Developer 1", Location = "Sample Town" },
+            Posting("3", "Beispiel AG", null) with { Title = "Developer 1" }));
+
+        await using var db = _database.CreateContext();
+        Assert.Equal(3, await db.JobPostings.CountAsync(Ct));
+    }
+
+    [Fact]
+    public async Task The_same_job_twice_in_one_run_is_one_posting()
+    {
+        var runs = await FetchAsync(new FakeProvider("Adzuna", Posting("1", "Muster GmbH", null), Posting("2", "Muster GmbH", null) with { Title = "Developer 1" }));
+
+        Assert.Equal(1, runs[0].New);
+        await using var db = _database.CreateContext();
+        Assert.Equal(2, (await db.JobPostings.SingleAsync(Ct)).Sightings.Count);
     }
 
     [Fact]
@@ -168,7 +209,7 @@ public sealed class PostingFetcherTests : IAsyncLifetime
     }
 
     private static SourcePosting Posting(string id, string company, string? url, string? raw = null) =>
-        new(id, "Backend Developer", company, url, "Example City", RawData: raw);
+        new(id, $"Developer {id}", company, url, "Example City", RawData: raw);
 
     private async Task<IReadOnlyList<FetchRunSummary>> FetchAsync(params FakeProvider[] providers)
     {

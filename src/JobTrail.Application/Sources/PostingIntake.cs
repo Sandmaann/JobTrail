@@ -12,24 +12,34 @@ public interface IPostingIntake
     /// <summary>True when a posting with the same source and external ID, or the same link, is stored or pending.</summary>
     Task<bool> IsKnownAsync(string source, SourcePosting posting, CancellationToken cancellationToken);
 
-    /// <summary>Adds a posting that is not known yet to the inbox.</summary>
-    Task AddAsync(string source, SourcePosting posting, CancellationToken cancellationToken);
+    /// <summary>
+    /// Adds a posting that is not known yet: as a new sighting of the same job of the same company (similar title, same
+    /// place), or as a new posting in the inbox. True when a new posting was created.
+    /// </summary>
+    Task<bool> AddAsync(string source, SourcePosting posting, CancellationToken cancellationToken);
 }
 
 /// <summary>
 /// Known postings (same source and external ID, or same link) are skipped. Otherwise the company is found by name or
-/// alias, or created, and the posting is added as new to the inbox.
+/// alias, or created. A posting of that company for the same job (<see cref="PostingMatch"/>) gets a new sighting and
+/// keeps its status; otherwise the posting is added as new to the inbox.
 /// </summary>
 internal sealed class PostingIntake(IJobTrailDbContext db, TimeProvider time) : IPostingIntake
 {
     public Task<bool> IsKnownAsync(string source, SourcePosting posting, CancellationToken cancellationToken) =>
         IsKnownAsync(source, posting.ExternalId, Url(posting), cancellationToken);
 
-    public async Task AddAsync(string source, SourcePosting posting, CancellationToken cancellationToken)
+    public async Task<bool> AddAsync(string source, SourcePosting posting, CancellationToken cancellationToken)
     {
         var url = Url(posting);
         var company = await CompanyAsync(posting.CompanyName, cancellationToken);
         var now = time.GetUtcNow();
+        if (await SameJobAsync(company.Id, posting, cancellationToken) is { } existing)
+        {
+            existing.AddSighting(source, url, now, posting.RawData, posting.ExternalId);
+            return false;
+        }
+
         var added = new JobPosting(
             company.Id,
             new JobPostingDetails(posting.Title, posting.Location, posting.Remote, posting.Salary, posting.Description),
@@ -37,6 +47,16 @@ internal sealed class PostingIntake(IJobTrailDbContext db, TimeProvider time) : 
             PostingStatus.New);
         added.AddSighting(source, url, now, posting.RawData, posting.ExternalId);
         db.JobPostings.Add(added);
+        return true;
+    }
+
+    private async Task<JobPosting?> SameJobAsync(Guid companyId, SourcePosting posting, CancellationToken cancellationToken)
+    {
+        var stored = await db.JobPostings.IncludeArchived().Where(p => p.CompanyId == companyId).ToListAsync(cancellationToken);
+        return stored.Concat(db.JobPostings.Local.Where(p => p.CompanyId == companyId))
+            .Distinct()
+            .OrderBy(p => p.CreatedAt)
+            .FirstOrDefault(p => PostingMatch.IsSameJob(p.Title, p.Location, posting.Title, posting.Location));
     }
 
     private static string? Url(SourcePosting posting) => PostingUrl.Normalize(posting.Url) is null ? null : posting.Url!.Trim();

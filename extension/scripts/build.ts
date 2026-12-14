@@ -8,10 +8,15 @@ const watch = process.argv.includes('--watch');
 const { version } = JSON.parse(await readFile('package.json', 'utf8')) as { version: string };
 
 /** Entry points, bundled to `<name>.js`. */
-const entryPoints = { popup: 'src/popup/popup.ts' };
+const entryPoints = { popup: 'src/popup/popup.ts', options: 'src/options/options.ts' };
 
 /** Static files copied as they are. */
-const staticFiles = ['src/popup/popup.html', 'src/popup/popup.css'];
+const staticFiles = [
+  'src/popup/popup.html',
+  'src/popup/popup.css',
+  'src/options/options.html',
+  'src/options/options.css',
+];
 
 async function build(browser: Browser): Promise<void> {
   const outdir = `dist/${browser}`;

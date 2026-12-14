@@ -1,14 +1,16 @@
 import { buildManifest } from './manifest.ts';
 
 describe('buildManifest', () => {
-  it('builds a Manifest V3 with the popup and only activeTab', () => {
+  it('builds a Manifest V3 with popup, options and no fixed host permissions', () => {
     for (const browser of ['firefox', 'chrome'] as const) {
       const manifest = buildManifest(browser, '1.2.3');
       expect(manifest.manifest_version).toBe(3);
       expect(manifest.version).toBe('1.2.3');
       expect(manifest.action?.default_popup).toBe('popup.html');
-      expect(manifest.permissions).toEqual(['activeTab']);
+      expect(manifest.options_ui).toEqual({ page: 'options.html', open_in_tab: true });
+      expect(manifest.permissions).toEqual(['activeTab', 'storage']);
       expect(manifest.host_permissions).toBeUndefined();
+      expect(manifest.optional_host_permissions).toEqual(['https://*/*', 'http://*/*']);
     }
   });
 

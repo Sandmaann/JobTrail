@@ -10,6 +10,8 @@ public static class PostingUrl
     private static readonly HashSet<string> TrackingParameters = new(StringComparer.OrdinalIgnoreCase)
     {
         "fbclid", "gclid", "msclkid", "mc_cid", "mc_eid", "trk", "trackingId", "refId",
+        // parameters job alert mails add to their links
+        "alid", "emc", "lipi", "midSig", "midToken", "tk", "trkEmail",
     };
 
     /// <summary>The normalized link, or null when the value is not an absolute http(s) link.</summary>

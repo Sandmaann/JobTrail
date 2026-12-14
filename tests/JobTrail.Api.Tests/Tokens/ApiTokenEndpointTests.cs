@@ -54,9 +54,11 @@ public sealed class ApiTokenEndpointTests : IAsyncLifetime
         using var client = BearerClient((await CreateAsync("Firefox", ApiTokenScope.Capture)).Value);
 
         var capture = await client.PostAsJsonAsync("/api/capture/", new { }, Ct);
+        var known = await client.GetAsync("/api/capture/known?url=https%3A%2F%2Fjobs.example.com%2F1", Ct);
         var companies = await client.GetAsync("/api/companies", Ct);
 
         Assert.Equal(HttpStatusCode.BadRequest, capture.StatusCode); // authorized; the empty body is rejected
+        Assert.Equal(HttpStatusCode.OK, known.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, companies.StatusCode);
     }
 

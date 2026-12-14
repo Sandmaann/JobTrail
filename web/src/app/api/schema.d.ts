@@ -550,6 +550,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/capture/known": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The posting already saved for a link (same link without fragment and tracking parameters), without AI. */
+        get: operations["FindKnownCapture"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/activity": {
         parameters: {
             query?: never;
@@ -841,6 +858,11 @@ export interface components {
             contact: null | components["schemas"]["ContactSuggestion"];
             source: null | string;
             url: null | string;
+        };
+        /** @description What is already known about a link: the posting with its company, or nothing. */
+        CaptureKnownResult: {
+            company: null | components["schemas"]["KnownCompany"];
+            posting: null | components["schemas"]["KnownPosting"];
         };
         /**
          * @description Result of the preview. `AiUsed` is false when AI is off and the draft comes from the page's structured data.
@@ -2939,6 +2961,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CaptureResult"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    FindKnownCapture: {
+        parameters: {
+            query: {
+                url: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaptureKnownResult"];
                 };
             };
             /** @description Bad Request */

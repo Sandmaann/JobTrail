@@ -2141,6 +2141,47 @@
         }
       }
     },
+    "/api/capture/known": {
+      "get": {
+        "tags": [
+          "Capture"
+        ],
+        "summary": "The posting already saved for a link (same link without fragment and tracking parameters), without AI.",
+        "operationId": "FindKnownCapture",
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaptureKnownResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/activity": {
       "get": {
         "tags": [
@@ -3297,6 +3338,36 @@
           }
         },
         "description": "The posting as it would be saved; the user can change every field before saving."
+      },
+      "CaptureKnownResult": {
+        "required": [
+          "company",
+          "posting"
+        ],
+        "type": "object",
+        "properties": {
+          "company": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/KnownCompany"
+              }
+            ]
+          },
+          "posting": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/KnownPosting"
+              }
+            ]
+          }
+        },
+        "description": "What is already known about a link: the posting with its company, or nothing."
       },
       "CapturePreview": {
         "required": [

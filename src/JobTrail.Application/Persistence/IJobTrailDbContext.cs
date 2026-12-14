@@ -6,6 +6,7 @@ using JobTrail.Domain.Companies;
 using JobTrail.Domain.Mail;
 using JobTrail.Domain.Postings;
 using JobTrail.Domain.Search;
+using JobTrail.Domain.ServerLogs;
 using JobTrail.Domain.Sources;
 using JobTrail.Domain.Tokens;
 using Microsoft.EntityFrameworkCore;
@@ -43,6 +44,8 @@ public interface IJobTrailDbContext
     DbSet<ProcessedMail> ProcessedMails { get; }
 
     DbSet<MailSettings> MailSettings { get; }
+
+    DbSet<ServerLogEntry> ServerLogEntries { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

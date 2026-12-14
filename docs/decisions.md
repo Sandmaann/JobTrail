@@ -186,3 +186,13 @@ Short log of decisions: date, question, decision, reason. One entry per decision
 - **Question:** How are the AI costs of mail extraction and web research kept in check?
 - **Decision:** Each has its own daily limit (like scoring), manually overridable for the current day. Postings above the research limit are scored with the information they have and stay marked "research pending"; research can be started per posting.
 - **Reason:** One mail call yields many postings and a research call costs more than a scoring call, so separate limits are clearer than one shared budget.
+
+## 2026-12-14 – HTTPS behind a reverse proxy
+- **Question:** Should JobTrail support running behind a reverse proxy that terminates HTTPS (forwarded headers, `Secure` cookie, HSTS)?
+- **Decision:** Not now. The supported setup stays: home network or VPN (e.g. Tailscale). Support for a trusted proxy follows in step 10 (#141).
+- **Reason:** With a VPN the traffic is already encrypted; the setting matters once others run JobTrail under their own domain.
+
+## 2026-12-14 – Server log in the UI
+- **Question:** How can warnings and errors of app and worker be seen without `docker logs`?
+- **Decision:** Both processes write their warnings and errors (with message template and values) into a table in the SQLite database, through their own logger provider on `ILogger`. A page "Server-Protokoll" shows them with filters. Entries are kept 14 days, at most 5,000. No Serilog, no extra container.
+- **Reason:** The code already logs structured messages through `ILogger`. A table survives restarts, collects both processes in one place and fits the AI log and activity history; it needs no new package and little memory.

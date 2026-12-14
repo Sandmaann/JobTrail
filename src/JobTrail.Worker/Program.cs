@@ -1,5 +1,7 @@
 using JobTrail.Application;
+using JobTrail.Domain.ServerLogs;
 using JobTrail.Infrastructure;
+using JobTrail.Infrastructure.Logging;
 using JobTrail.Worker.Database;
 using JobTrail.Worker.Health;
 using JobTrail.Worker.Scheduling;
@@ -9,6 +11,7 @@ var builder = WebApplication.CreateSlimBuilder(args);
 
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddApplication();
+builder.Services.AddServerLog(builder.Configuration, ServerLogSource.Worker);
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<DatabaseReadiness>();
 builder.Services.AddHostedService<DatabaseReadinessService>();

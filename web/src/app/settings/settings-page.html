@@ -6,6 +6,12 @@
 <app-source-runs-section />
 <app-mail-section />
 
+<section class="server-log">
+  <h2>{{ t.settings.serverLog.title }}</h2>
+  <p class="muted">{{ t.settings.serverLog.intro }}</p>
+  <a mat-stroked-button routerLink="/server-log">{{ t.settings.serverLog.open }}</a>
+</section>
+
 <section>
   <h2>{{ t.settings.tokens.title }}</h2>
   <p class="muted">{{ t.settings.tokens.intro }}</p>

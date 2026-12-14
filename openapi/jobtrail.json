@@ -3075,6 +3075,90 @@
           }
         }
       }
+    },
+    "/api/server-log": {
+      "get": {
+        "tags": [
+          "ServerLog"
+        ],
+        "summary": "Entries, newest first; filter by minimum level, source and category.",
+        "operationId": "ListServerLog",
+        "parameters": [
+          {
+            "name": "minLevel",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ServerLogLevel"
+            }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ServerLogSource"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServerLogPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "ServerLog"
+        ],
+        "summary": "Deletes all server log entries.",
+        "operationId": "DeleteServerLog",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -6094,6 +6178,126 @@
           }
         }
       },
+      "ServerLogItem": {
+        "required": [
+          "id",
+          "createdAt",
+          "level",
+          "source",
+          "category",
+          "message",
+          "template",
+          "properties",
+          "exception"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "level": {
+            "$ref": "#/components/schemas/ServerLogLevel"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ServerLogSource"
+          },
+          "category": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "template": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "properties": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "exception": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "One warning or error of the app or the worker."
+      },
+      "ServerLogLevel": {
+        "enum": [
+          "Warning",
+          "Error",
+          "Critical"
+        ],
+        "description": "How serious a server log entry is. Only warnings and worse are kept."
+      },
+      "ServerLogPage": {
+        "required": [
+          "items",
+          "totalCount",
+          "page",
+          "pageSize",
+          "categories",
+          "retentionDays",
+          "maxEntries"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ServerLogItem"
+            }
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "retentionDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "maxEntries": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "One page of the server log, newest first. `Categories` are all categories in the log (for the filter);\n`RetentionDays` and `MaxEntries` say how much is kept."
+      },
+      "ServerLogSource": {
+        "enum": [
+          "App",
+          "Worker"
+        ],
+        "description": "Which process wrote a server log entry."
+      },
       "SetupRequest": {
         "required": [
           "email",
@@ -6222,6 +6426,9 @@
     },
     {
       "name": "Mail"
+    },
+    {
+      "name": "ServerLog"
     }
   ]
 }

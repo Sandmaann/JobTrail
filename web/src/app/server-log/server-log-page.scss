@@ -1,0 +1,67 @@
+@use '../applications/applications-page';
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.category-field {
+  min-width: 320px;
+}
+
+.muted {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.time {
+  white-space: nowrap;
+}
+
+.level-Error .level,
+.level-Critical .level {
+  color: var(--mat-sys-error);
+  font-weight: 500;
+}
+
+.message {
+  word-break: break-word;
+}
+
+.details td {
+  background: var(--mat-sys-surface-container-low);
+}
+
+.details h3 {
+  margin: 12px 0 4px;
+  font-size: 0.9rem;
+}
+
+.details dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 2px 12px;
+  margin: 0;
+}
+
+.details dd {
+  margin: 0;
+  word-break: break-word;
+}
+
+.exception {
+  max-height: 320px;
+  overflow: auto;
+  white-space: pre-wrap;
+  font-size: 0.8rem;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
+}

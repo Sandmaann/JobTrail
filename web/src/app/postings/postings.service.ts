@@ -6,6 +6,8 @@ import type { ApplicationResponse, JobPostingResponse } from '../applications/ap
 
 export type SavedPostingSummary = components['schemas']['SavedPostingSummary'];
 export type MovePostingResult = components['schemas']['MovePostingResult'];
+export type PostingData = components['schemas']['PostingData'];
+export type PostingDataState = PostingData['state'];
 
 /** Postings saved without an application: list, detail, archive, and creating an application for one. */
 @Injectable({ providedIn: 'root' })
@@ -21,6 +23,13 @@ export class PostingsService {
   move(id: string, companyId: string): Promise<ApiResult<MovePostingResult>> {
     return apiCall(() =>
       this.api.POST('/api/postings/{id}/move', { params: { path: { id } }, body: { companyId } }),
+    );
+  }
+
+  /** Looks for the original posting on the web now; counts against today's research limit. */
+  research(id: string): Promise<ApiResult<JobPostingResponse>> {
+    return apiCall(() =>
+      this.api.POST('/api/postings/{id}/research', { params: { path: { id } } }),
     );
   }
 

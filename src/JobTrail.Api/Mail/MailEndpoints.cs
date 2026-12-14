@@ -11,7 +11,7 @@ public static class MailEndpoints
         var mail = app.MapGroup("/api/mail").WithTags("Mail");
         mail.MapGet("/senders", GetSendersAsync).WithName("GetMailSenders");
         mail.MapPut("/senders", UpdateSendersAsync).WithName("UpdateMailSenders");
-        mail.MapGet("/runs/latest", LatestRunAsync).WithName("GetLatestMailRun");
+        mail.MapGet("/status", StatusAsync).WithName("GetMailStatus");
         return app;
     }
 
@@ -22,7 +22,6 @@ public static class MailEndpoints
         MailSendersDto input, IMailSettingsService service, CancellationToken cancellationToken) =>
         TypedResults.Ok(await service.UpdateSendersAsync(input, cancellationToken));
 
-    internal static async Task<Results<Ok<MailRunSummary>, NoContent>> LatestRunAsync(
-        IMailSettingsService service, CancellationToken cancellationToken) =>
-        await service.LatestRunAsync(cancellationToken) is { } run ? TypedResults.Ok(run) : TypedResults.NoContent();
+    internal static async Task<Ok<MailStatus>> StatusAsync(IMailSettingsService service, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.StatusAsync(cancellationToken));
 }

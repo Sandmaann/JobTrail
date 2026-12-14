@@ -7,3 +7,24 @@
 .failed td {
   color: var(--mat-sys-error);
 }
+
+p.failed {
+  color: var(--mat-sys-error);
+}
+
+.senders {
+  width: 100%;
+  max-width: 480px;
+  margin-top: 8px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.error {
+  color: var(--mat-sys-error);
+}

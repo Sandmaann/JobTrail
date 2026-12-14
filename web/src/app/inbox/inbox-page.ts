@@ -6,6 +6,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { Router, RouterLink } from '@angular/router';
 import { de } from '../i18n/de';
+import { PostingDataBadge } from '../postings/posting-data-badge';
 import { PostingsService } from '../postings/postings.service';
 import { SourceRunsSection } from '../settings/source-runs-section';
 import { SourceRunsService } from '../settings/source-runs.service';
@@ -16,19 +17,20 @@ import {
   type InboxPosting,
   type PostingStatus,
 } from './inbox.service';
-import { ScoringPanel } from './scoring-panel';
+import { AiBudgetsPanel } from './ai-budgets-panel';
 
-/** New postings from the job sources, best score first, with the scoring budget and the last fetch runs. */
+/** New postings from the job sources, best score first, with their data state, the AI limits and the last fetch runs. */
 @Component({
   selector: 'app-inbox-page',
   imports: [
+    AiBudgetsPanel,
     DatePipe,
     MatButtonModule,
     MatFormFieldModule,
     MatSelectModule,
     MatSlideToggleModule,
+    PostingDataBadge,
     RouterLink,
-    ScoringPanel,
     SourceRunsSection,
   ],
   templateUrl: './inbox-page.html',
@@ -74,6 +76,15 @@ export class InboxPage implements OnInit {
       return null;
     }
     return this.t.inbox.filter[filter.reason].replace('{detail}', filter.detail ?? '');
+  }
+
+  /** Research is offered until the original was found; postings with their full text need none. */
+  protected canResearch(posting: InboxPosting): boolean {
+    return posting.data.state !== 'NotRequired' && posting.data.state !== 'Found';
+  }
+
+  protected async research(posting: InboxPosting): Promise<void> {
+    await this.change(() => this.postings.research(posting.id));
   }
 
   protected async setStatus(posting: InboxPosting, status: PostingStatus): Promise<void> {

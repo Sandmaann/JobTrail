@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace JobTrail.Application.Mail;
 
-/// <summary>The sender allowlist and the latest alert mail run, for the settings.</summary>
+/// <summary>The sender allowlist and the state of the alert mail source, for the settings.</summary>
 public interface IMailSettingsService
 {
     /// <summary>The stored list, or the defaults while nothing is stored.</summary>
@@ -12,7 +12,7 @@ public interface IMailSettingsService
 
     Task<MailSendersDto> UpdateSendersAsync(MailSendersDto input, CancellationToken cancellationToken);
 
-    Task<MailRunSummary?> LatestRunAsync(CancellationToken cancellationToken);
+    Task<MailStatus> StatusAsync(CancellationToken cancellationToken);
 }
 
 internal sealed class MailSettingsService(IJobTrailDbContext db) : IMailSettingsService
@@ -37,9 +37,13 @@ internal sealed class MailSettingsService(IJobTrailDbContext db) : IMailSettings
         return new MailSendersDto(settings.AllowedSenders);
     }
 
-    public async Task<MailRunSummary?> LatestRunAsync(CancellationToken cancellationToken) =>
-        await db.MailRuns.AsNoTracking()
+    public async Task<MailStatus> StatusAsync(CancellationToken cancellationToken)
+    {
+        var latest = await db.MailRuns.AsNoTracking()
             .OrderByDescending(r => r.StartedAt)
             .Select(r => new MailRunSummary(r.StartedAt, r.FinishedAt, r.Read, r.Extracted, r.Unrecognized, r.Postings, r.New, r.Waiting, r.Error))
             .FirstOrDefaultAsync(cancellationToken);
+        var unrecognized = await db.MailRuns.SumAsync(r => r.Unrecognized, cancellationToken);
+        return new MailStatus(latest, unrecognized);
+    }
 }

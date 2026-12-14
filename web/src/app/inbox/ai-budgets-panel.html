@@ -1,0 +1,64 @@
+<section class="budgets">
+  <h2>{{ t.inbox.budgets.title }}</h2>
+  @if (!budgets().aiAvailable) {
+    <p class="muted">{{ t.inbox.budgets.noAi }}</p>
+  } @else {
+    @for (b of rows(); track b.kind) {
+      <div class="budget" [class]="'budget budget-' + b.kind">
+        <h3>{{ t.inbox.budgets.kinds[b.kind].title }}</h3>
+        <p class="usage">{{ usage(b) }}</p>
+        @if (b.limit !== b.dailyLimit) {
+          <p class="muted">
+            {{ t.inbox.budgets.raised.replace('{daily}', b.dailyLimit.toString()) }}
+          </p>
+        }
+        <div class="override">
+          <mat-form-field appearance="outline" class="number">
+            <mat-label>{{ t.inbox.budgets.moreLabel }}</mat-label>
+            <input
+              matInput
+              type="number"
+              min="1"
+              class="more-input"
+              [formControl]="forms[b.kind].more"
+            />
+          </mat-form-field>
+          <button
+            mat-stroked-button
+            type="button"
+            class="allow-more"
+            [disabled]="busy() || forms[b.kind].more.invalid"
+            (click)="allowMore(b.kind)"
+          >
+            {{ t.inbox.budgets.kinds[b.kind].more }}
+          </button>
+          <mat-form-field appearance="outline" class="number">
+            <mat-label>{{ t.inbox.budgets.limitLabel }}</mat-label>
+            <input
+              matInput
+              type="number"
+              min="0"
+              class="limit-input"
+              [formControl]="forms[b.kind].limit"
+            />
+          </mat-form-field>
+          <button
+            mat-stroked-button
+            type="button"
+            class="set-limit"
+            [disabled]="busy() || forms[b.kind].limit.invalid"
+            (click)="setLimit(b.kind)"
+          >
+            {{ t.inbox.budgets.setLimit }}
+          </button>
+        </div>
+        @if (saved() === b.kind) {
+          <p class="muted" role="status">{{ t.inbox.budgets.saved }}</p>
+        }
+      </div>
+    }
+  }
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+</section>

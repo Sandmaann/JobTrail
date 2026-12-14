@@ -3,7 +3,7 @@
 </header>
 
 @if (budgets(); as all) {
-  <app-scoring-panel [budgets]="all" (changed)="budgetsChanged($event)" />
+  <app-ai-budgets-panel [budgets]="all" (changed)="budgetsChanged($event)" />
 }
 
 <div class="filters">
@@ -48,6 +48,11 @@
               }
               · {{ p.sources.join(', ') }} · {{ p.createdAt | date: 'dd.MM.yyyy' }}
             </p>
+            @if (p.data.state !== 'NotRequired') {
+              <p class="data">
+                <app-posting-data-badge [data]="p.data" />
+              </p>
+            }
             @if (p.score?.reasoning; as reasoning) {
               <p class="reasoning">{{ reasoning }}</p>
             }
@@ -62,6 +67,17 @@
                 <a mat-button [href]="p.url" target="_blank" rel="noopener noreferrer">
                   {{ t.savedPostings.openAd }}
                 </a>
+              }
+              @if (canResearch(p)) {
+                <button
+                  mat-button
+                  type="button"
+                  class="research"
+                  [disabled]="busy()"
+                  (click)="research(p)"
+                >
+                  {{ t.postingData.researchNow }}
+                </button>
               }
               <button
                 mat-button

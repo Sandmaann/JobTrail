@@ -19,6 +19,9 @@ public interface ICompanyService
     /// <summary>Deletes a wrongly created company. Fails with <see cref="Common.ConflictCodes.CompanyInUse"/> if anything refers to it.</summary>
     Task DeleteAsync(Guid id, CancellationToken cancellationToken);
 
+    /// <summary>Merges another company into this one; see <see cref="MergeCompaniesInput"/>.</summary>
+    Task<CompanyResponse> MergeAsync(Guid targetId, MergeCompaniesInput input, CancellationToken cancellationToken);
+
     Task<ContactResponse> AddContactAsync(Guid companyId, ContactInput input, CancellationToken cancellationToken);
 
     Task<ContactResponse> UpdateContactAsync(Guid contactId, ContactInput input, CancellationToken cancellationToken);

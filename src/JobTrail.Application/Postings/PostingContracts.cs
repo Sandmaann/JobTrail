@@ -21,6 +21,15 @@ public sealed record PostingScore(int Value, string? Reasoning, string? Gaps, Da
 
 public sealed record ChangePostingStatusInput(PostingStatus Status);
 
+/// <summary>Assigns a posting, with its sightings and applications, to another existing company.</summary>
+public sealed record MovePostingInput(Guid CompanyId);
+
+/// <summary>
+/// The moved posting. <c>PreviousCompanyIsEmpty</c> is true when the old company has no contacts, postings or applications
+/// left, so the UI can offer to delete it.
+/// </summary>
+public sealed record MovePostingResult(JobPostingResponse Posting, Guid PreviousCompanyId, bool PreviousCompanyIsEmpty);
+
 /// <summary>
 /// One posting in a company's list. <c>Url</c> is the link of the first sighting that has one; <c>ApplicationIds</c> are
 /// the applications for this posting, archived ones included.

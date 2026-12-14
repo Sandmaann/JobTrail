@@ -1,11 +1,15 @@
+using System.Globalization;
+using JobTrail.Application.Activity;
 using JobTrail.Application.Common;
 using JobTrail.Application.Persistence;
+using JobTrail.Domain.Activity;
+using JobTrail.Domain.Common;
 using JobTrail.Domain.Companies;
 using Microsoft.EntityFrameworkCore;
 
 namespace JobTrail.Application.Companies;
 
-internal sealed class CompanyService(IJobTrailDbContext db, TimeProvider time) : ICompanyService
+internal sealed class CompanyService(IJobTrailDbContext db, TimeProvider time, ActivityScope activity) : ICompanyService
 {
     public async Task<IReadOnlyList<CompanySummary>> ListAsync(CompanyQuery query, CancellationToken cancellationToken)
     {
@@ -87,6 +91,48 @@ internal sealed class CompanyService(IJobTrailDbContext db, TimeProvider time) :
 
         db.Companies.Remove(company);
         await db.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<CompanyResponse> MergeAsync(Guid targetId, MergeCompaniesInput input, CancellationToken cancellationToken)
+    {
+        if (input.SourceId == targetId)
+        {
+            throw new DomainException(DomainErrorCodes.InvalidReference, "A company cannot be merged into itself.");
+        }
+
+        var target = await FindCompanyAsync(targetId, cancellationToken);
+        var source = await FindCompanyAsync(input.SourceId, cancellationToken);
+        var contacts = await db.Contacts.IncludeArchived().Where(c => c.CompanyId == source.Id).ToListAsync(cancellationToken);
+        var postings = await db.JobPostings.IncludeArchived().Where(p => p.CompanyId == source.Id).ToListAsync(cancellationToken);
+        var applications = await db.Applications.IncludeArchived().Where(a => a.CompanyId == source.Id).ToListAsync(cancellationToken);
+
+        contacts.ForEach(c => c.MoveTo(target.Id));
+        postings.ForEach(p => p.MoveTo(target.Id));
+        applications.ForEach(a => a.MoveTo(target.Id));
+
+        // Both old names stay findable, whatever name the merged company gets.
+        string[] names = [target.NormalizedName, source.NormalizedName, .. target.Aliases, .. source.Aliases];
+        target.Rename(input.Result.Name);
+        target.ChangeKind(input.Result.Kind);
+        target.UpdateDetails(ToDetails(input.Result));
+        target.AddAliases(names);
+        db.Companies.Remove(source);
+
+        db.ActivityEntries.Add(new ActivityEntry(
+            time.GetUtcNow(), ActivityAction.Merged, ActivityArea.Company, nameof(Company), target.Id, target.Name, companyId: target.Id,
+            changes:
+            [
+                new ActivityChange("MergedCompany", null, source.Name),
+                new ActivityChange("Contacts", null, contacts.Count.ToString(CultureInfo.InvariantCulture)),
+                new ActivityChange("Postings", null, postings.Count.ToString(CultureInfo.InvariantCulture)),
+                new ActivityChange("Applications", null, applications.Count.ToString(CultureInfo.InvariantCulture)),
+            ]));
+        using (activity.Suppress())
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
+        return await GetAsync(target.Id, cancellationToken);
     }
 
     public async Task<ContactResponse> AddContactAsync(Guid companyId, ContactInput input, CancellationToken cancellationToken)

@@ -5,6 +5,7 @@ import { apiCall, type ApiResult } from '../shared/api-result';
 import type { ApplicationResponse, JobPostingResponse } from '../applications/applications.service';
 
 export type SavedPostingSummary = components['schemas']['SavedPostingSummary'];
+export type MovePostingResult = components['schemas']['MovePostingResult'];
 
 /** Postings saved without an application: list, detail, archive, and creating an application for one. */
 @Injectable({ providedIn: 'root' })
@@ -14,6 +15,12 @@ export class PostingsService {
   listSaved(includeArchived: boolean): Promise<ApiResult<SavedPostingSummary[]>> {
     return apiCall(() =>
       this.api.GET('/api/postings/saved', { params: { query: { includeArchived } } }),
+    );
+  }
+
+  move(id: string, companyId: string): Promise<ApiResult<MovePostingResult>> {
+    return apiCall(() =>
+      this.api.POST('/api/postings/{id}/move', { params: { path: { id } }, body: { companyId } }),
     );
   }
 

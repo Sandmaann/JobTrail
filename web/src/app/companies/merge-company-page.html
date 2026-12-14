@@ -1,0 +1,77 @@
+<a mat-button [routerLink]="['/companies', id]" class="back">← {{ t.mergeCompany.back }}</a>
+
+@if (target(); as target) {
+  <header class="page-header">
+    <h1>{{ t.mergeCompany.title.replace('{name}', target.name) }}</h1>
+  </header>
+  <p class="muted">{{ t.mergeCompany.intro }}</p>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  <mat-form-field class="other">
+    <mat-label>{{ t.mergeCompany.other }}</mat-label>
+    <mat-select [formControl]="otherId">
+      @for (c of candidates(); track c.id) {
+        <mat-option [value]="c.id"
+          >{{ c.name }}{{ c.location ? ' (' + c.location + ')' : '' }}</mat-option
+        >
+      }
+    </mat-select>
+  </mat-form-field>
+
+  @if (other(); as other) {
+    @if (choices(); as choices) {
+      <table class="compare">
+        <thead>
+          <tr>
+            <th></th>
+            <th>{{ target.name }}</th>
+            <th>{{ other.company.name }}</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (field of fields; track field) {
+            <tr [attr.data-field]="field">
+              <th>{{ t.mergeCompany.fields[field] }}</th>
+              <td [class.chosen]="choices[field] !== 'other'">{{ value(target, field) }}</td>
+              <td [class.chosen]="choices[field] !== 'this'">{{ value(other.company, field) }}</td>
+              <td>
+                <mat-radio-group
+                  [value]="choices[field]"
+                  (change)="choose(field, $event.value)"
+                  [attr.aria-label]="t.mergeCompany.fields[field]"
+                >
+                  <mat-radio-button value="this">{{ t.mergeCompany.keepThis }}</mat-radio-button>
+                  <mat-radio-button value="other">{{ t.mergeCompany.keepOther }}</mat-radio-button>
+                  @if (joinable(field)) {
+                    <mat-radio-button value="both">{{ t.mergeCompany.keepBoth }}</mat-radio-button>
+                  }
+                </mat-radio-group>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      <p class="summary">
+        {{
+          t.mergeCompany.summary
+            .replace('{contacts}', other.company.contacts.length.toString())
+            .replace('{postings}', other.postings.toString())
+            .replace('{applications}', other.applications.toString())
+            .replace('{other}', other.company.name)
+        }}
+      </p>
+      <button mat-flat-button type="button" class="merge" [disabled]="busy()" (click)="merge()">
+        {{ t.mergeCompany.merge }}
+      </button>
+    }
+  }
+} @else if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+} @else {
+  <p>{{ t.common.loading }}</p>
+}

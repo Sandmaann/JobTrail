@@ -18,6 +18,7 @@ public static class CompanyEndpoints
         companies.MapPost("/{id:guid}/archive", ArchiveCompanyAsync).WithName("ArchiveCompany");
         companies.MapPost("/{id:guid}/restore", RestoreCompanyAsync).WithName("RestoreCompany");
         companies.MapDelete("/{id:guid}", DeleteCompanyAsync).WithName("DeleteCompany").ProducesProblem(StatusCodes.Status409Conflict);
+        companies.MapPost("/{id:guid}/merge", MergeCompanyAsync).WithName("MergeCompany");
         companies.MapPost("/{id:guid}/contacts", AddContactAsync).WithName("AddContact");
 
         var contacts = app.MapGroup("/api/contacts").WithTags("Companies")
@@ -30,6 +31,10 @@ public static class CompanyEndpoints
 
         return app;
     }
+
+    internal static async Task<Ok<CompanyResponse>> MergeCompanyAsync(
+        Guid id, MergeCompaniesInput input, ICompanyService service, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.MergeAsync(id, input, cancellationToken));
 
     internal static async Task<Ok<IReadOnlyList<CompanySummary>>> ListCompaniesAsync(
         ICompanyService service, CancellationToken cancellationToken, bool includeArchived = false, string? search = null) =>

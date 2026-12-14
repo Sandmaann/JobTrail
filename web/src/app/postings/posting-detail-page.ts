@@ -1,19 +1,34 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { de } from '../i18n/de';
 import { problemMessage } from '../shared/problems';
 import { PostingCard } from '../applications/posting-card';
 import type { JobPostingResponse } from '../applications/applications.service';
-import { CompaniesService } from '../companies/companies.service';
+import { CompaniesService, type CompanySummary } from '../companies/companies.service';
+import { confirm } from '../shared/confirm-dialog';
 import { PostingsService } from './postings.service';
 
-/** One saved posting: company, details, description and links (editable), create application, archive. */
+/**
+ * One posting: company, details, description and links (editable), create application, archive, assign to another
+ * company.
+ */
 @Component({
   selector: 'app-posting-detail-page',
-  imports: [MatButtonModule, PostingCard, RouterLink],
+  imports: [
+    MatButtonModule,
+    MatFormFieldModule,
+    MatSelectModule,
+    PostingCard,
+    ReactiveFormsModule,
+    RouterLink,
+  ],
   templateUrl: './posting-detail-page.html',
-  styleUrl: '../applications/application-detail-page.scss',
+  styleUrls: ['../applications/application-detail-page.scss', './posting-detail-page.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PostingDetailPage implements OnInit {
@@ -21,12 +36,16 @@ export class PostingDetailPage implements OnInit {
   private readonly companies = inject(CompaniesService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly dialog = inject(MatDialog);
 
   protected readonly t = de;
   protected readonly posting = signal<JobPostingResponse | null>(null);
   protected readonly companyName = signal<string | null>(null);
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
+  /** Companies to choose from while assigning the posting to another company; null while not assigning. */
+  protected readonly moveTargets = signal<CompanySummary[] | null>(null);
+  protected readonly moveTo = new FormControl<string | null>(null);
 
   async ngOnInit(): Promise<void> {
     const id = this.route.snapshot.paramMap.get('id') ?? '';
@@ -65,6 +84,54 @@ export class PostingDetailPage implements OnInit {
       }
       return result;
     });
+  }
+
+  protected async startMove(posting: JobPostingResponse): Promise<void> {
+    const list = await this.companies.list(false);
+    if (!list.ok) {
+      this.error.set(problemMessage(list.error));
+      return;
+    }
+    this.moveTo.reset();
+    this.moveTargets.set(list.data.filter((c) => c.id !== posting.companyId));
+  }
+
+  protected cancelMove(): void {
+    this.moveTargets.set(null);
+  }
+
+  protected async move(posting: JobPostingResponse): Promise<void> {
+    const companyId = this.moveTo.value;
+    if (!companyId) {
+      return;
+    }
+    const previousName = this.companyName();
+    await this.run(async () => {
+      const result = await this.service.move(posting.id, companyId);
+      if (result.ok) {
+        this.posting.set(result.data.posting);
+        this.companyName.set(this.moveTargets()?.find((c) => c.id === companyId)?.name ?? null);
+        this.moveTargets.set(null);
+        if (result.data.previousCompanyIsEmpty) {
+          await this.offerDelete(result.data.previousCompanyId, previousName);
+        }
+      }
+      return result;
+    });
+  }
+
+  private async offerDelete(companyId: string, name: string | null): Promise<void> {
+    const confirmed = await confirm(this.dialog, {
+      title: this.t.postingDetail.deleteEmptyTitle,
+      message: this.t.postingDetail.deleteEmptyMessage.replace('{name}', name ?? ''),
+      confirm: this.t.common.delete,
+    });
+    if (confirmed) {
+      const deleted = await this.companies.delete(companyId);
+      if (!deleted.ok) {
+        this.error.set(problemMessage(deleted.error));
+      }
+    }
   }
 
   private async run(action: () => Promise<{ ok: boolean; error?: unknown }>): Promise<void> {

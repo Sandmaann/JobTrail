@@ -31,6 +31,9 @@ public sealed class JobPosting : ArchivableEntity
 
     public Guid CompanyId { get; private set; }
 
+    /// <summary>Assigns the posting to another company; its applications have to move along.</summary>
+    public void MoveTo(Guid companyId) => CompanyId = companyId;
+
     public string Title { get; private set; } = string.Empty;
 
     public string? Location { get; private set; }

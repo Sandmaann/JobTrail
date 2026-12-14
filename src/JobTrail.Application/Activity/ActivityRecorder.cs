@@ -27,6 +27,7 @@ internal sealed class ActivityRecorder(ActivityScope scope, TimeProvider time) :
     [
         "Id",
         nameof(Company.NormalizedName),
+        nameof(Company.Aliases),
         nameof(JobPosting.Score),
         nameof(JobPosting.ScoreReasoning),
         nameof(JobPosting.ScoreGaps),
@@ -35,6 +36,11 @@ internal sealed class ActivityRecorder(ActivityScope scope, TimeProvider time) :
 
     public async Task RecordAsync(DbContext context, CancellationToken cancellationToken)
     {
+        if (scope.Suppressed)
+        {
+            return;
+        }
+
         var changed = context.ChangeTracker.Entries()
             .Where(e => e.State is EntityState.Added or EntityState.Modified or EntityState.Deleted)
             .ToList();

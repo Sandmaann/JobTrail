@@ -1,11 +1,14 @@
+using JobTrail.Application.Activity;
 using JobTrail.Application.Common;
 using JobTrail.Application.Persistence;
+using JobTrail.Domain.Activity;
+using JobTrail.Domain.Common;
 using JobTrail.Domain.Postings;
 using Microsoft.EntityFrameworkCore;
 
 namespace JobTrail.Application.Postings;
 
-internal sealed class JobPostingService(IJobTrailDbContext db, TimeProvider time) : IJobPostingService
+internal sealed class JobPostingService(IJobTrailDbContext db, TimeProvider time, ActivityScope activity) : IJobPostingService
 {
     public async Task<IReadOnlyList<JobPostingSummary>> ListAsync(
         Guid companyId, bool includeArchived, CancellationToken cancellationToken)
@@ -88,6 +91,41 @@ internal sealed class JobPostingService(IJobTrailDbContext db, TimeProvider time
         posting.ChangeStatus(status);
         await db.SaveChangesAsync(cancellationToken);
         return posting.ToResponse();
+    }
+
+    public async Task<MovePostingResult> MoveAsync(Guid id, MovePostingInput input, CancellationToken cancellationToken)
+    {
+        var posting = await FindAsync(id, cancellationToken);
+        var previousId = posting.CompanyId;
+        if (input.CompanyId == previousId)
+        {
+            return new MovePostingResult(posting.ToResponse(), previousId, false);
+        }
+
+        var companies = await db.Companies.IncludeArchived()
+            .Where(c => c.Id == input.CompanyId || c.Id == previousId)
+            .ToDictionaryAsync(c => c.Id, c => c.Name, cancellationToken);
+        if (!companies.TryGetValue(input.CompanyId, out var newName))
+        {
+            throw new DomainException(DomainErrorCodes.InvalidReference, "Company not found.");
+        }
+
+        var applications = await db.Applications.IncludeArchived().Where(a => a.JobPostingId == id).ToListAsync(cancellationToken);
+        posting.MoveTo(input.CompanyId);
+        applications.ForEach(a => a.MoveTo(input.CompanyId));
+        db.ActivityEntries.Add(new ActivityEntry(
+            time.GetUtcNow(), ActivityAction.Moved, ActivityArea.Posting, nameof(JobPosting), posting.Id, posting.Title,
+            companyId: input.CompanyId, changes: [new ActivityChange("Company", companies.GetValueOrDefault(previousId), newName)]));
+        using (activity.Suppress())
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
+        var previousIsEmpty =
+            !await db.Contacts.IncludeArchived().AnyAsync(c => c.CompanyId == previousId, cancellationToken)
+            && !await db.JobPostings.IncludeArchived().AnyAsync(p => p.CompanyId == previousId, cancellationToken)
+            && !await db.Applications.IncludeArchived().AnyAsync(a => a.CompanyId == previousId, cancellationToken);
+        return new MovePostingResult(posting.ToResponse(), previousId, previousIsEmpty);
     }
 
     public async Task<JobPostingResponse> AddSightingAsync(Guid id, SightingInput input, CancellationToken cancellationToken)

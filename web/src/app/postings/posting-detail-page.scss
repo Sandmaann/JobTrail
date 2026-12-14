@@ -1,0 +1,11 @@
+.move-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  mat-form-field {
+    min-width: 280px;
+  }
+}

@@ -1,0 +1,40 @@
+.muted {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.other {
+  min-width: 320px;
+}
+
+.compare {
+  width: 100%;
+  margin: 8px 0 16px;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 8px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+  }
+
+  td {
+    white-space: pre-line;
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  td.chosen {
+    color: var(--mat-sys-on-surface);
+    font-weight: 500;
+  }
+
+  mat-radio-group {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}
+
+.summary {
+  margin-bottom: 12px;
+}

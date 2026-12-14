@@ -192,6 +192,31 @@ export const de = {
       'Die Firma wird endgültig gelöscht. Das kann nicht rückgängig gemacht werden. Für Firmen, mit denen du fertig bist, bitte „Archivieren“ verwenden.',
     deleteBlocked: 'Löschen ist nur ohne Kontakte, Stellenanzeigen und Bewerbungen möglich.',
     archivedSince: 'Archiviert seit {date}',
+    merge: 'Zusammenführen',
+  },
+  mergeCompany: {
+    back: 'Zurück zur Firma',
+    title: 'Firma in „{name}“ zusammenführen',
+    intro:
+      'Für doppelt angelegte Firmen: Kontakte, Stellen und Bewerbungen der anderen Firma kommen hierher, die andere Firma wird danach gelöscht. Ihr Name bleibt bekannt, damit neue Stellen dieser Firma hier landen.',
+    other: 'Andere Firma',
+    fields: {
+      name: 'Name',
+      kind: 'Art',
+      location: 'Ort',
+      website: 'Website',
+      rating: 'Bewertung',
+      notes: 'Notizen',
+    },
+    keepThis: 'diese',
+    keepOther: 'andere',
+    keepBoth: 'beide',
+    summary:
+      'Übernommen werden {contacts} Kontakte, {postings} Stellen und {applications} Bewerbungen. „{other}“ wird danach gelöscht.',
+    merge: 'Zusammenführen',
+    confirmTitle: 'Firmen zusammenführen?',
+    confirmMessage:
+      '„{other}“ wird mit allen Einträgen übernommen und dann gelöscht. Das lässt sich nicht rückgängig machen.',
   },
   import: {
     title: 'Import aus dem Tracker',
@@ -440,6 +465,8 @@ export const de = {
       LoggedIn: 'Angemeldet',
       LoginFailed: 'Anmeldung fehlgeschlagen',
       Revoked: 'Widerrufen',
+      Merged: 'Zusammengeführt',
+      Moved: 'Verschoben',
     },
     areas: {
       Application: 'Bewerbung',
@@ -498,6 +525,8 @@ export const de = {
       RequiredWords: 'Pflichtwörter',
       ExcludedWords: 'Ausschlusswörter',
       Profile: 'Profil',
+      MergedCompany: 'Übernommene Firma',
+      Company: 'Firma',
     },
     filters: {
       search: 'Suche',
@@ -519,6 +548,13 @@ export const de = {
   },
   postingDetail: {
     back: 'Zurück zu den gemerkten Stellen',
+    move: 'Andere Firma zuordnen',
+    moveTo: 'Neue Firma',
+    moveHint: 'Die Stelle und ihre Bewerbungen kommen zu dieser Firma.',
+    moveConfirm: 'Zuordnen',
+    deleteEmptyTitle: 'Alte Firma löschen?',
+    deleteEmptyMessage:
+      '„{name}“ hat jetzt keine Kontakte, Stellen und Bewerbungen mehr. Soll die Firma gelöscht werden?',
   },
   newApplication: {
     title: 'Neue Bewerbung',

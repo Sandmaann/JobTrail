@@ -10,6 +10,7 @@ export type CompanyInput = components['schemas']['CompanyInput'];
 export type ContactResponse = components['schemas']['ContactResponse'];
 export type ContactInput = components['schemas']['ContactInput'];
 export type JobPostingSummary = components['schemas']['JobPostingSummary'];
+export type MergeCompaniesInput = components['schemas']['MergeCompaniesInput'];
 
 export const companyKinds: readonly CompanyKind[] = ['Employer', 'Agency'];
 
@@ -54,6 +55,12 @@ export class CompaniesService {
 
   delete(id: string): Promise<ApiResult<unknown>> {
     return apiCall(() => this.api.DELETE('/api/companies/{id}', { params: { path: { id } } }));
+  }
+
+  merge(id: string, input: MergeCompaniesInput): Promise<ApiResult<CompanyResponse>> {
+    return apiCall(() =>
+      this.api.POST('/api/companies/{id}/merge', { params: { path: { id } }, body: input }),
+    );
   }
 
   addContact(companyId: string, input: ContactInput): Promise<ApiResult<ContactResponse>> {

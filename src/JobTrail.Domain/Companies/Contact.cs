@@ -19,6 +19,9 @@ public sealed class Contact : ArchivableEntity
 
     public Guid CompanyId { get; private set; }
 
+    /// <summary>Moves the contact to another company, e.g. when two companies are merged.</summary>
+    public void MoveTo(Guid companyId) => CompanyId = companyId;
+
     public string Name { get; private set; } = string.Empty;
 
     /// <summary>Function, e.g. "Team lead" or "Recruiter".</summary>

@@ -359,6 +359,12 @@ namespace JobTrail.Infrastructure.Persistence.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("FilterDetail")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FilterReason")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Location")
                         .HasColumnType("TEXT");
 
@@ -472,6 +478,9 @@ namespace JobTrail.Infrastructure.Persistence.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<int>("Fetched")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Filtered")
                         .HasColumnType("INTEGER");
 
                     b.Property<long?>("FinishedAt")

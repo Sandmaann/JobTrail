@@ -1115,8 +1115,15 @@ export interface components {
             fetched: number;
             /** Format: int32 */
             new: number;
+            /** Format: int32 */
+            filtered: number;
             error: null | string;
         };
+        /**
+         * @description Why a fetched posting was dismissed without scoring.
+         * @enum {unknown}
+         */
+        FilterReason: "ExcludedWord" | "MissingRequiredWord" | "OutsideRadius";
         /** @description Assigns a history row to an application row of the "Bewerbungen" file; no application row skips it. */
         HistoryAssignment: {
             /** Format: int32 */
@@ -1279,6 +1286,7 @@ export interface components {
             archivedAt: null | string;
             status: components["schemas"]["PostingStatus"];
             score: null | components["schemas"]["PostingScore"];
+            filter: null | components["schemas"]["PostingFilter"];
             sightings: components["schemas"]["SightingResponse"][];
         };
         /**
@@ -1351,6 +1359,11 @@ export interface components {
             description?: null | string;
             url?: null | string;
             source?: null | string;
+        };
+        /** @description A filter decision: the reason and, depending on it, the word or distance. */
+        PostingFilter: {
+            reason: components["schemas"]["FilterReason"];
+            detail?: null | string;
         };
         /** @description How well a posting fits the search profile (0–100), with the reasons. */
         PostingScore: {

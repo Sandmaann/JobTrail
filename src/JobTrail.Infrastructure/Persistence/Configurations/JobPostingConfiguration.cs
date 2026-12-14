@@ -16,6 +16,8 @@ internal sealed class JobPostingConfiguration : IEntityTypeConfiguration<JobPost
         builder.Property(p => p.CreatedAt).AsSortableTimestamp();
         builder.Property(p => p.ScoredAt).AsSortableTimestamp();
         builder.Property(p => p.Status).HasConversion<string>();
+        builder.Property(p => p.FilterReason).HasConversion<string>();
+        builder.Ignore(p => p.Filter);
         builder.HasIndex(p => p.Status);
         builder.Property(p => p.ArchivedAt).AsSortableTimestamp();
         builder.HasOne<Company>().WithMany().HasForeignKey(p => p.CompanyId).OnDelete(DeleteBehavior.Restrict);

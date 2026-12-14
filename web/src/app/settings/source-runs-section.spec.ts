@@ -28,6 +28,7 @@ describe('SourceRunsSection', () => {
             finishedAt: '2026-12-14T07:01:00Z',
             fetched: 40,
             new: 3,
+            filtered: 5,
             error: null,
           },
           {
@@ -36,6 +37,7 @@ describe('SourceRunsSection', () => {
             finishedAt: '2026-12-14T07:01:05Z',
             fetched: 0,
             new: 0,
+            filtered: 0,
             error: 'Unauthorized',
           },
         ],
@@ -43,7 +45,7 @@ describe('SourceRunsSection', () => {
     );
 
     const rows = element.querySelectorAll('tbody tr');
-    expect(rows[0].textContent).toContain('40 gefunden, 3 neu');
+    expect(rows[0].textContent).toContain('40 gefunden, 3 neu, 5 aussortiert');
     expect(rows[1].textContent).toContain('Fehler: Unauthorized');
     expect(rows[1].classList).toContain('failed');
   });

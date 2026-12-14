@@ -4277,6 +4277,7 @@
           "finishedAt",
           "fetched",
           "new",
+          "filtered",
           "error"
         ],
         "type": "object",
@@ -4303,6 +4304,10 @@
             "type": "integer",
             "format": "int32"
           },
+          "filtered": {
+            "type": "integer",
+            "format": "int32"
+          },
           "error": {
             "type": [
               "null",
@@ -4311,6 +4316,14 @@
           }
         },
         "description": "The last fetch of a source, for the settings page."
+      },
+      "FilterReason": {
+        "enum": [
+          "ExcludedWord",
+          "MissingRequiredWord",
+          "OutsideRadius"
+        ],
+        "description": "Why a fetched posting was dismissed without scoring."
       },
       "HistoryAssignment": {
         "required": [
@@ -4878,6 +4891,7 @@
           "archivedAt",
           "status",
           "score",
+          "filter",
           "sightings"
         ],
         "type": "object",
@@ -4938,6 +4952,16 @@
               },
               {
                 "$ref": "#/components/schemas/PostingScore"
+              }
+            ]
+          },
+          "filter": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PostingFilter"
               }
             ]
           },
@@ -5176,6 +5200,24 @@
           }
         },
         "description": "A new posting entered together with an application, with the link where it was found."
+      },
+      "PostingFilter": {
+        "required": [
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "reason": {
+            "$ref": "#/components/schemas/FilterReason"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "A filter decision: the reason and, depending on it, the word or distance."
       },
       "PostingScore": {
         "required": [

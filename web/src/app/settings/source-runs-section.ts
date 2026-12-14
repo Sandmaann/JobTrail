@@ -69,6 +69,7 @@ export class SourceRunsSection implements OnInit {
     }
     return this.t.settings.sources.counts
       .replace('{fetched}', run.fetched.toString())
-      .replace('{new}', run.new.toString());
+      .replace('{new}', run.new.toString())
+      .replace('{filtered}', run.filtered.toString());
   }
 }

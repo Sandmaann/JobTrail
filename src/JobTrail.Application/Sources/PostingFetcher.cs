@@ -67,26 +67,37 @@ internal sealed partial class PostingFetcher(
 
         var fetched = 0;
         var added = 0;
+        var filtered = 0;
         try
         {
             var postings = await provider.FetchAsync(profile, cancellationToken);
             fetched = postings.Count;
             foreach (var posting in postings)
             {
-                if (!await intake.IsKnownAsync(provider.Name, posting, cancellationToken)
-                    && await intake.AddAsync(provider.Name, await provider.LoadDetailsAsync(posting, cancellationToken), cancellationToken))
+                if (await intake.IsKnownAsync(provider.Name, posting, cancellationToken))
                 {
-                    added++;
+                    continue;
+                }
+
+                var complete = await provider.LoadDetailsAsync(posting, cancellationToken);
+                switch (await intake.AddAsync(provider.Name, complete, PostingFilters.Check(complete, profile), cancellationToken))
+                {
+                    case IntakeResult.NewPosting:
+                        added++;
+                        break;
+                    case IntakeResult.Filtered:
+                        filtered++;
+                        break;
                 }
             }
 
-            run.Finish(fetched, added, time.GetUtcNow());
+            run.Finish(fetched, added, time.GetUtcNow(), filtered: filtered);
             using (activity.Begin(ActivityAction.Fetched))
             {
                 await db.SaveChangesAsync(cancellationToken);
             }
 
-            LogFetched(provider.Name, fetched, added);
+            LogFetched(provider.Name, fetched, added, filtered);
         }
         catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
@@ -113,13 +124,13 @@ internal sealed partial class PostingFetcher(
         }
     }
 
-    private static FetchRunSummary ToSummary(FetchRun r) => new(r.Source, r.StartedAt, r.FinishedAt, r.Fetched, r.New, r.Error);
+    private static FetchRunSummary ToSummary(FetchRun r) => new(r.Source, r.StartedAt, r.FinishedAt, r.Fetched, r.New, r.Filtered, r.Error);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "No search terms in the search profile; fetching skipped")]
     private partial void LogNoSearchTerms();
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Fetched {Fetched} postings from {Source}, {New} new")]
-    private partial void LogFetched(string source, int fetched, int @new);
+    [LoggerMessage(Level = LogLevel.Information, Message = "Fetched {Fetched} postings from {Source}, {New} new, {Filtered} filtered")]
+    private partial void LogFetched(string source, int fetched, int @new, int filtered);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Fetching from {Source} failed")]
     private partial void LogFailed(Exception exception, string source);

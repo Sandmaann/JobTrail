@@ -30,10 +30,14 @@ public sealed class FetchRun : Entity
     /// <summary>Postings that were not known before.</summary>
     public int New { get; private set; }
 
+    /// <summary>New postings dismissed right away by the filters of the search profile.</summary>
+    public int Filtered { get; private set; }
+
     public string? Error { get; private set; }
 
-    public void Finish(int fetched, int added, DateTimeOffset finishedAt, string? error = null)
+    public void Finish(int fetched, int added, DateTimeOffset finishedAt, string? error = null, int filtered = 0)
     {
+        Filtered = Guard.NotNegative(filtered, "Filtered") ?? 0;
         Fetched = Guard.NotNegative(fetched, "Fetched") ?? 0;
         New = Guard.NotNegative(added, "New") ?? 0;
         FinishedAt = finishedAt;

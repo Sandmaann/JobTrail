@@ -46,4 +46,5 @@ public sealed record FetchRunSummary(
     DateTimeOffset? FinishedAt,
     int Fetched,
     int New,
+    int Filtered,
     string? Error);

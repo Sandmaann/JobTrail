@@ -19,6 +19,7 @@ const posting = {
   archivedAt: null,
   status: 'Interesting',
   score: null,
+  filter: null,
   sightings: [
     {
       id: 's1',

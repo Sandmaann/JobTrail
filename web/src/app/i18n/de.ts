@@ -410,7 +410,7 @@ export const de = {
       empty:
         'Noch kein Abruf. Der Abruf startet, sobald Suchbegriffe gespeichert und Quellen eingerichtet sind.',
       columns: { source: 'Quelle', lastRun: 'Letzter Abruf', result: 'Ergebnis' },
-      counts: '{fetched} gefunden, {new} neu',
+      counts: '{fetched} gefunden, {new} neu, {filtered} aussortiert',
       running: 'läuft …',
       failed: 'Fehler: {error}',
     },

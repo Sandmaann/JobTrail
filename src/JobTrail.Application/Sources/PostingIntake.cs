@@ -14,9 +14,9 @@ public interface IPostingIntake
 
     /// <summary>
     /// Adds a posting that is not known yet: as a new sighting of the same job of the same company (similar title, same
-    /// place), or as a new posting in the inbox. True when a new posting was created.
+    /// place), or as a new posting, which is dismissed right away when <paramref name="filter"/> is set.
     /// </summary>
-    Task<bool> AddAsync(string source, SourcePosting posting, CancellationToken cancellationToken);
+    Task<IntakeResult> AddAsync(string source, SourcePosting posting, PostingFilter? filter, CancellationToken cancellationToken);
 }
 
 /// <summary>
@@ -24,12 +24,19 @@ public interface IPostingIntake
 /// alias, or created. A posting of that company for the same job (<see cref="PostingMatch"/>) gets a new sighting and
 /// keeps its status; otherwise the posting is added as new to the inbox.
 /// </summary>
+public enum IntakeResult
+{
+    NewPosting,
+    Sighting,
+    Filtered,
+}
+
 internal sealed class PostingIntake(IJobTrailDbContext db, TimeProvider time) : IPostingIntake
 {
     public Task<bool> IsKnownAsync(string source, SourcePosting posting, CancellationToken cancellationToken) =>
         IsKnownAsync(source, posting.ExternalId, Url(posting), cancellationToken);
 
-    public async Task<bool> AddAsync(string source, SourcePosting posting, CancellationToken cancellationToken)
+    public async Task<IntakeResult> AddAsync(string source, SourcePosting posting, PostingFilter? filter, CancellationToken cancellationToken)
     {
         var url = Url(posting);
         var company = await CompanyAsync(posting.CompanyName, cancellationToken);
@@ -37,7 +44,7 @@ internal sealed class PostingIntake(IJobTrailDbContext db, TimeProvider time) : 
         if (await SameJobAsync(company.Id, posting, cancellationToken) is { } existing)
         {
             existing.AddSighting(source, url, now, posting.RawData, posting.ExternalId);
-            return false;
+            return IntakeResult.Sighting;
         }
 
         var added = new JobPosting(
@@ -47,7 +54,13 @@ internal sealed class PostingIntake(IJobTrailDbContext db, TimeProvider time) : 
             PostingStatus.New);
         added.AddSighting(source, url, now, posting.RawData, posting.ExternalId);
         db.JobPostings.Add(added);
-        return true;
+        if (filter is not null)
+        {
+            added.DismissByFilter(filter);
+            return IntakeResult.Filtered;
+        }
+
+        return IntakeResult.NewPosting;
     }
 
     private async Task<JobPosting?> SameJobAsync(Guid companyId, SourcePosting posting, CancellationToken cancellationToken)

@@ -14,6 +14,7 @@ public sealed record JobPostingResponse(
     DateTimeOffset? ArchivedAt,
     PostingStatus Status,
     PostingScore? Score,
+    PostingFilter? Filter,
     IReadOnlyList<SightingResponse> Sightings);
 
 /// <summary>How well a posting fits the search profile (0–100), with the reasons.</summary>

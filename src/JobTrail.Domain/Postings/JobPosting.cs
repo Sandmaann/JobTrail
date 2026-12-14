@@ -61,6 +61,13 @@ public sealed class JobPosting : ArchivableEntity
 
     public DateTimeOffset? ScoredAt { get; private set; }
 
+    /// <summary>Set when the worker's filters dismissed the posting; cleared when the status changes.</summary>
+    public FilterReason? FilterReason { get; private set; }
+
+    public string? FilterDetail { get; private set; }
+
+    public PostingFilter? Filter => FilterReason is { } reason ? new PostingFilter(reason, FilterDetail) : null;
+
     public IReadOnlyList<Sighting> Sightings => _sightings;
 
     public JobPostingDetails Details => new(Title, Location, Remote, Salary, Description);
@@ -82,6 +89,16 @@ public sealed class JobPosting : ArchivableEntity
         }
 
         Status = status;
+        FilterReason = null;
+        FilterDetail = null;
+    }
+
+    /// <summary>Dismisses the posting because of a filter of the search profile.</summary>
+    public void DismissByFilter(PostingFilter filter)
+    {
+        ChangeStatus(PostingStatus.Dismissed);
+        FilterReason = filter.Reason;
+        FilterDetail = Guard.Optional(filter.Detail);
     }
 
     public void SetScore(int score, string? reasoning, string? gaps, DateTimeOffset scoredAt)

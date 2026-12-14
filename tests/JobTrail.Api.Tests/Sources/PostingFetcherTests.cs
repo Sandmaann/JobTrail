@@ -111,6 +111,32 @@ public sealed class PostingFetcherTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Filtered_postings_are_stored_as_dismissed_with_the_reason()
+    {
+        await using (var db = _database.CreateContext())
+        {
+            (await db.SearchProfiles.SingleAsync(Ct)).Update(new SearchProfileDetails(["Developer"], "Example City", 30, [], ["Praktikum"], null));
+            await db.SaveChangesAsync(Ct);
+        }
+
+        var runs = await FetchAsync(new FakeProvider("Bundesagentur",
+            Posting("1", "Muster GmbH", null),
+            Posting("2", "Muster GmbH", null) with { Title = "Praktikum Developer" },
+            Posting("3", "Muster GmbH", null) with { DistanceKm = 120 }));
+
+        Assert.Equal((3, 1, 2), (runs[0].Fetched, runs[0].New, runs[0].Filtered));
+        await using var check = _database.CreateContext();
+        var dismissed = await check.JobPostings.Where(p => p.Status == PostingStatus.Dismissed).OrderBy(p => p.Title).ToListAsync(Ct);
+        Assert.Equal(
+            [new PostingFilter(FilterReason.OutsideRadius, "120"), new PostingFilter(FilterReason.ExcludedWord, "Praktikum")],
+            dismissed.Select(p => p.Filter));
+
+        // known now, so not checked again on the next run
+        var again = await FetchAsync(new FakeProvider("Bundesagentur", Posting("2", "Muster GmbH", null) with { Title = "Praktikum Developer" }));
+        Assert.Equal((0, 0), (again[0].New, again[0].Filtered));
+    }
+
+    [Fact]
     public async Task Companies_are_found_by_name_and_alias()
     {
         await using (var db = _database.CreateContext())

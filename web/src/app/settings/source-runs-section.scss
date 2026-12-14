@@ -1,0 +1,9 @@
+@use '../applications/applications-page';
+
+.muted {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.failed td {
+  color: var(--mat-sys-error);
+}

@@ -463,6 +463,37 @@ namespace JobTrail.Infrastructure.Persistence.Migrations
                     b.ToTable("SearchProfiles", (string)null);
                 });
 
+            modelBuilder.Entity("JobTrail.Domain.Sources.FetchRun", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Error")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Fetched")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("FinishedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("New")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("StartedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Source", "StartedAt");
+
+                    b.ToTable("FetchRuns", (string)null);
+                });
+
             modelBuilder.Entity("JobTrail.Domain.Tokens.ApiToken", b =>
                 {
                     b.Property<Guid>("Id")

@@ -683,12 +683,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sources/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListFetchRuns"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /** @enum {unknown} */
-        ActivityAction: "Created" | "Changed" | "StatusChanged" | "Archived" | "Restored" | "Deleted" | "Imported" | "Captured" | "LoggedIn" | "LoginFailed" | "Revoked" | "Merged" | "Moved";
+        ActivityAction: "Created" | "Changed" | "StatusChanged" | "Archived" | "Restored" | "Deleted" | "Imported" | "Captured" | "LoggedIn" | "LoginFailed" | "Revoked" | "Merged" | "Moved" | "Fetched";
         /** @enum {unknown} */
         ActivityArea: "Application" | "HistoryEntry" | "Company" | "Contact" | "Posting" | "Import" | "Account" | "ApiToken" | "SearchProfile";
         /** @description One changed field: old and new value as text (null when empty). */
@@ -1087,6 +1103,19 @@ export interface components {
         DueApplication: {
             application: components["schemas"]["ApplicationSummary"];
             overdue: boolean;
+        };
+        /** @description The last fetch of a source, for the settings page. */
+        FetchRunSummary: {
+            source: string;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            finishedAt: null | string;
+            /** Format: int32 */
+            fetched: number;
+            /** Format: int32 */
+            new: number;
+            error: null | string;
         };
         /** @description Assigns a history row to an application row of the "Bewerbungen" file; no application row skips it. */
         HistoryAssignment: {
@@ -3470,6 +3499,26 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListFetchRuns: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FetchRunSummary"][];
                 };
             };
         };

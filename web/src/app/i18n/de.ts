@@ -404,6 +404,16 @@ export const de = {
       save: 'Speichern',
       saved: 'Gespeichert',
     },
+    sources: {
+      title: 'Jobquellen',
+      intro: 'Letzter automatischer Abruf jeder Quelle.',
+      empty:
+        'Noch kein Abruf. Der Abruf startet, sobald Suchbegriffe gespeichert und Quellen eingerichtet sind.',
+      columns: { source: 'Quelle', lastRun: 'Letzter Abruf', result: 'Ergebnis' },
+      counts: '{fetched} gefunden, {new} neu',
+      running: 'läuft …',
+      failed: 'Fehler: {error}',
+    },
     tokens: {
       title: 'API-Tokens',
       intro:
@@ -467,6 +477,7 @@ export const de = {
       Revoked: 'Widerrufen',
       Merged: 'Zusammengeführt',
       Moved: 'Verschoben',
+      Fetched: 'Abgerufen',
     },
     areas: {
       Application: 'Bewerbung',

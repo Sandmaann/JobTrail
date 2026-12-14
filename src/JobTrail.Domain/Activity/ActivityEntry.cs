@@ -17,6 +17,7 @@ public enum ActivityAction
     Revoked,
     Merged,
     Moved,
+    Fetched,
 }
 
 public enum ActivityArea

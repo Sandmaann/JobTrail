@@ -4,6 +4,7 @@ using JobTrail.Domain.Applications;
 using JobTrail.Domain.Companies;
 using JobTrail.Domain.Postings;
 using JobTrail.Domain.Search;
+using JobTrail.Domain.Sources;
 using JobTrail.Domain.Tokens;
 using Microsoft.EntityFrameworkCore;
 
@@ -30,6 +31,8 @@ public interface IJobTrailDbContext
     DbSet<ApiToken> ApiTokens { get; }
 
     DbSet<SearchProfile> SearchProfiles { get; }
+
+    DbSet<FetchRun> FetchRuns { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

@@ -2672,6 +2672,29 @@
           }
         }
       }
+    },
+    "/api/sources/runs": {
+      "get": {
+        "tags": [
+          "Sources"
+        ],
+        "operationId": "ListFetchRuns",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FetchRunSummary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2690,7 +2713,8 @@
           "LoginFailed",
           "Revoked",
           "Merged",
-          "Moved"
+          "Moved",
+          "Fetched"
         ]
       },
       "ActivityArea": {
@@ -4246,6 +4270,48 @@
           }
         }
       },
+      "FetchRunSummary": {
+        "required": [
+          "source",
+          "startedAt",
+          "finishedAt",
+          "fetched",
+          "new",
+          "error"
+        ],
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "finishedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "fetched": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "new": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "error": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "The last fetch of a source, for the settings page."
+      },
       "HistoryAssignment": {
         "required": [
           "historyRow",
@@ -5396,6 +5462,9 @@
     },
     {
       "name": "SearchProfile"
+    },
+    {
+      "name": "Sources"
     }
   ]
 }

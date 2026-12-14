@@ -1,0 +1,43 @@
+using JobTrail.Domain.Search;
+
+namespace JobTrail.Application.Sources;
+
+/// <summary>
+/// A posting as a job source delivers it, mapped to the internal fields. <c>RawData</c> is the source's own JSON for the
+/// posting; <c>DistanceKm</c> is the distance from the search location when the source reports one.
+/// </summary>
+public sealed record SourcePosting(
+    string ExternalId,
+    string Title,
+    string CompanyName,
+    string? Url = null,
+    string? Location = null,
+    string? Remote = null,
+    string? Salary = null,
+    string? Description = null,
+    double? DistanceKm = null,
+    string? RawData = null);
+
+/// <summary>
+/// A job source (one per API). Implementations search with the profile, keep within the source's terms of use (page size,
+/// delays) and throw on errors; the caller records the failure and continues with the next source.
+/// </summary>
+public interface IJobSourceProvider
+{
+    /// <summary>Stored as the sighting's source, e.g. "Bundesagentur".</summary>
+    string Name { get; }
+
+    /// <summary>False when switched off or not configured (e.g. missing API key).</summary>
+    bool IsEnabled { get; }
+
+    Task<IReadOnlyList<SourcePosting>> FetchAsync(SearchProfile profile, CancellationToken cancellationToken);
+}
+
+/// <summary>The last fetch of a source, for the settings page.</summary>
+public sealed record FetchRunSummary(
+    string Source,
+    DateTimeOffset StartedAt,
+    DateTimeOffset? FinishedAt,
+    int Fetched,
+    int New,
+    string? Error);

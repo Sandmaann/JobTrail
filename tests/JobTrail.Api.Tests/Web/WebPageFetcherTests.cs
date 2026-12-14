@@ -127,6 +127,15 @@ public sealed class WebPageFetcherTests
     [InlineData("fe80::1", false)]
     [InlineData("fd00::1", false)]
     [InlineData("::ffff:192.168.1.1", false)]
+    [InlineData("64:ff9b::c0a8:101", false)] // NAT64 with 192.168.1.1
+    [InlineData("64:ff9b::a00:1", false)] // NAT64 with 10.0.0.1
+    [InlineData("64:ff9b::5db8:d822", true)] // NAT64 with 93.184.216.34
+    [InlineData("64:ff9b:1::5db8:d822", false)] // local-use NAT64 prefix
+    [InlineData("2002:c0a8:101::1", false)] // 6to4 with 192.168.1.1
+    [InlineData("2002:7f00:1::1", false)] // 6to4 with 127.0.0.1
+    [InlineData("2002:5db8:d822::1", true)] // 6to4 with 93.184.216.34
+    [InlineData("::c0a8:101", false)] // IPv4-compatible with 192.168.1.1
+    [InlineData("2001:db8::1", false)] // documentation
     [InlineData("93.184.216.34", true)]
     [InlineData("172.32.0.1", true)]
     [InlineData("2606:2800:220:1:248:1893:25c8:1946", true)]

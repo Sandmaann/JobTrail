@@ -17,7 +17,7 @@ This page describes JobTrail's security model and the results of the security re
 | API tokens | ok |
 | Browser extension | ok |
 | CSRF and CORS | ok |
-| Link fetch (SSRF) | gap with NAT64/6to4 addresses → #135 |
+| Link fetch (SSRF) | ok (NAT64/6to4 gap fixed in #135) |
 | CSV import | ok |
 | AI input and output | ok, residual risk described |
 | Alert mails and web research | ok, residual risk described |
@@ -60,7 +60,7 @@ This page describes JobTrail's security model and the results of the security re
 
 When you capture a posting by link, the server loads that page. It only loads http and https links. It only connects to public addresses, and checks this on every connection, including after redirects. It does not use a proxy. It follows at most 5 redirects, waits at most 15 seconds and reads at most 3 MB. Only HTML is accepted, without cookies and without retries.
 
-**Gap → #135:** IPv6 addresses that embed an IPv4 address (NAT64 `64:ff9b::/96`, 6to4 `2002::/16`) are not checked against the IPv4 address inside. On a network with a NAT64 gateway, a link could reach the home network that way.
+IPv6 addresses that embed an IPv4 address (NAT64 `64:ff9b::/96`, 6to4 `2002::/16`, IPv4-compatible `::/96`) are judged by the IPv4 address inside. The local-use NAT64 prefix `64:ff9b:1::/48` and the documentation range `2001:db8::/32` are refused. (Fixed in #135; before, a link could reach the home network through a NAT64 gateway.)
 
 ### CSV import
 

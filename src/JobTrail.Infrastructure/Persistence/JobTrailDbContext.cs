@@ -5,6 +5,7 @@ using JobTrail.Domain.Ai;
 using JobTrail.Domain.Applications;
 using JobTrail.Domain.Companies;
 using JobTrail.Domain.Postings;
+using JobTrail.Domain.Scoring;
 using JobTrail.Domain.Search;
 using JobTrail.Domain.Sources;
 using JobTrail.Domain.Tokens;
@@ -38,6 +39,8 @@ public sealed class JobTrailDbContext(DbContextOptions<JobTrailDbContext> option
     public DbSet<SearchProfile> SearchProfiles => Set<SearchProfile>();
 
     public DbSet<FetchRun> FetchRuns => Set<FetchRun>();
+
+    public DbSet<ScoringDay> ScoringDays => Set<ScoringDay>();
 
     public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {

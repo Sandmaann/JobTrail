@@ -136,3 +136,28 @@ Short log of decisions: date, question, decision, reason. One entry per decision
 - **Question:** Which browsers does the extension support first, and how is it built?
 - **Decision:** Firefox is the main target; Chrome is built from the same code with its own manifest. Build with esbuild, tests with Vitest (both MIT).
 - **Reason:** The owner uses Firefox; the MV3 differences are small enough for one code base.
+
+## 2026-12-14 – Where the search profile lives
+- **Question:** Are the search criteria for the worker configuration (`.env`) or data edited in the app?
+- **Decision:** One search profile in the database, edited in the settings (search terms, location and radius, required and excluded words, free-text profile for the AI).
+- **Reason:** The profile is refined often; changes take effect without a container restart.
+
+## 2026-12-14 – Matching companies of fetched postings
+- **Question:** How are companies of fetched postings matched, and what happens to uncertain matches?
+- **Decision:** Only exact matches on the normalized name; otherwise a new company. Duplicates are fixed by hand: merge two companies with a field-by-field comparison (the merged name is kept as an alias for later matches), and move a posting to another existing company.
+- **Reason:** Simple and predictable; suggestion handling for fuzzy matches can follow if duplicates become a nuisance.
+
+## 2026-12-14 – Limiting AI scoring costs
+- **Question:** How are the costs of scoring every new posting kept in check?
+- **Decision:** A daily limit of scoring calls (default 50, configurable). Postings above the limit wait unscored; in the inbox I can score N more now or raise the limit for the current day only.
+- **Reason:** Predictable costs without losing postings; manual override for busy days.
+
+## 2026-12-14 – Inbox status of postings
+- **Question:** Do worker suggestions get their own table, or do they share the posting model with captured postings?
+- **Decision:** One status field on `JobPosting`: `New`, `Interesting`, `Dismissed`. Worker postings start as `New`; postings entered by hand, captured or imported are `Interesting`, and existing postings are migrated to `Interesting`. The saved postings list shows interesting postings without application. Capturing a posting marks it interesting again.
+- **Reason:** One model and one place for sightings; matches the plan and the step 2 decision.
+
+## 2026-12-14 – Job sources of step 5
+- **Question:** Which job sources does step 5 include?
+- **Decision:** Bundesagentur für Arbeit job search and Adzuna, each switchable on and off.
+- **Reason:** Both have APIs; once the provider interface exists, each provider is little work.

@@ -21,7 +21,16 @@ public interface IActivityRecorder
 /// </summary>
 internal sealed class ActivityRecorder(ActivityScope scope, TimeProvider time) : IActivityRecorder
 {
-    private static readonly HashSet<string> IgnoredFields = ["Id", nameof(Company.NormalizedName)];
+    // Scores are written by the worker for every new posting and would flood the log.
+    private static readonly HashSet<string> IgnoredFields =
+    [
+        "Id",
+        nameof(Company.NormalizedName),
+        nameof(JobPosting.Score),
+        nameof(JobPosting.ScoreReasoning),
+        nameof(JobPosting.ScoreGaps),
+        nameof(JobPosting.ScoredAt),
+    ];
 
     public async Task RecordAsync(DbContext context, CancellationToken cancellationToken)
     {

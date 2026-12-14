@@ -1767,6 +1767,67 @@
         }
       }
     },
+    "/api/postings/{id}/status": {
+      "post": {
+        "tags": [
+          "Postings"
+        ],
+        "operationId": "ChangePostingStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePostingStatusInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobPostingResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/import/preview": {
       "post": {
         "tags": [
@@ -3553,6 +3614,17 @@
           }
         }
       },
+      "ChangePostingStatusInput": {
+        "required": [
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/PostingStatus"
+          }
+        }
+      },
       "ChangeStatusInput": {
         "required": [
           "status"
@@ -4545,6 +4617,8 @@
           "description",
           "createdAt",
           "archivedAt",
+          "status",
+          "score",
           "sightings"
         ],
         "type": "object",
@@ -4595,6 +4669,19 @@
             ],
             "format": "date-time"
           },
+          "status": {
+            "$ref": "#/components/schemas/PostingStatus"
+          },
+          "score": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PostingScore"
+              }
+            ]
+          },
           "sightings": {
             "type": "array",
             "items": {
@@ -4611,6 +4698,7 @@
           "url",
           "createdAt",
           "archivedAt",
+          "status",
           "applicationIds"
         ],
         "type": "object",
@@ -4644,6 +4732,9 @@
               "string"
             ],
             "format": "date-time"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PostingStatus"
           },
           "applicationIds": {
             "type": "array",
@@ -4776,6 +4867,46 @@
         },
         "description": "A new posting entered together with an application, with the link where it was found."
       },
+      "PostingScore": {
+        "required": [
+          "value",
+          "reasoning",
+          "gaps",
+          "scoredAt"
+        ],
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reasoning": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "gaps": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "scoredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "How well a posting fits the search profile (0–100), with the reasons."
+      },
+      "PostingStatus": {
+        "enum": [
+          "New",
+          "Interesting",
+          "Dismissed"
+        ],
+        "description": "Inbox status of a posting. Postings found by the worker start as PostingStatus.New; postings entered by hand,\ncaptured or imported start as PostingStatus.Interesting. Any status can be changed to any other."
+      },
       "ProblemDetails": {
         "type": "object",
         "properties": {
@@ -4863,7 +4994,7 @@
             "format": "date-time"
           }
         },
-        "description": "A posting saved without any application (archived applications count too). `Url` is the link of the first\nsighting that has one."
+        "description": "An interesting posting without any application (archived applications count too). `Url` is the link of the first\nsighting that has one."
       },
       "SetupRequest": {
         "required": [

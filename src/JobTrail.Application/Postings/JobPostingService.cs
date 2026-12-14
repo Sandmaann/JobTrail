@@ -28,6 +28,7 @@ internal sealed class JobPostingService(IJobTrailDbContext db, TimeProvider time
                 p.Sightings.OrderBy(s => s.SeenAt).Select(s => s.Url).FirstOrDefault(u => u != null),
                 p.CreatedAt,
                 p.ArchivedAt,
+                p.Status,
                 applications.Where(a => a.PostingId == p.Id).Select(a => a.Id).ToList()))
             .ToList();
     }
@@ -36,6 +37,7 @@ internal sealed class JobPostingService(IJobTrailDbContext db, TimeProvider time
     {
         var postings = await db.JobPostings.IncludeArchived()
             .Where(p => includeArchived || p.ArchivedAt == null)
+            .Where(p => p.Status == PostingStatus.Interesting)
             .Where(p => !db.Applications.IncludeArchived().Any(a => a.JobPostingId == p.Id))
             .ToListAsync(cancellationToken);
         var companyIds = postings.Select(p => p.CompanyId).Distinct().ToList();
@@ -76,6 +78,14 @@ internal sealed class JobPostingService(IJobTrailDbContext db, TimeProvider time
     {
         var posting = await FindAsync(id, cancellationToken);
         posting.UpdateDetails(input.ToDetails());
+        await db.SaveChangesAsync(cancellationToken);
+        return posting.ToResponse();
+    }
+
+    public async Task<JobPostingResponse> ChangeStatusAsync(Guid id, PostingStatus status, CancellationToken cancellationToken)
+    {
+        var posting = await FindAsync(id, cancellationToken);
+        posting.ChangeStatus(status);
         await db.SaveChangesAsync(cancellationToken);
         return posting.ToResponse();
     }

@@ -436,6 +436,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/postings/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ChangePostingStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/import/preview": {
         parameters: {
             query?: never;
@@ -914,6 +930,9 @@ export interface components {
             /** Format: uuid */
             applicationId: null | string;
         };
+        ChangePostingStatusInput: {
+            status: components["schemas"]["PostingStatus"];
+        };
         ChangeStatusInput: {
             status: components["schemas"]["ApplicationStatus"];
         };
@@ -1181,6 +1200,8 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             archivedAt: null | string;
+            status: components["schemas"]["PostingStatus"];
+            score: null | components["schemas"]["PostingScore"];
             sightings: components["schemas"]["SightingResponse"][];
         };
         /**
@@ -1197,6 +1218,7 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             archivedAt: null | string;
+            status: components["schemas"]["PostingStatus"];
             applicationIds: string[];
         };
         KnownCompany: {
@@ -1229,6 +1251,21 @@ export interface components {
             url?: null | string;
             source?: null | string;
         };
+        /** @description How well a posting fits the search profile (0–100), with the reasons. */
+        PostingScore: {
+            /** Format: int32 */
+            value: number;
+            reasoning: null | string;
+            gaps: null | string;
+            /** Format: date-time */
+            scoredAt: string;
+        };
+        /**
+         * @description Inbox status of a posting. Postings found by the worker start as PostingStatus.New; postings entered by hand,
+         *     captured or imported start as PostingStatus.Interesting. Any status can be changed to any other.
+         * @enum {unknown}
+         */
+        PostingStatus: "New" | "Interesting" | "Dismissed";
         ProblemDetails: {
             type?: null | string;
             title?: null | string;
@@ -1238,7 +1275,7 @@ export interface components {
             instance?: null | string;
         };
         /**
-         * @description A posting saved without any application (archived applications count too). `Url` is the link of the first
+         * @description An interesting posting without any application (archived applications count too). `Url` is the link of the first
          *     sighting that has one.
          */
         SavedPostingSummary: {
@@ -2651,6 +2688,50 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["SightingInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobPostingResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ChangePostingStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePostingStatusInput"];
             };
         };
         responses: {

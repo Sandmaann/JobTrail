@@ -10,6 +10,7 @@ using JobTrail.Application.Import;
 using JobTrail.Application.Postings;
 using JobTrail.Domain.Activity;
 using JobTrail.Domain.Applications;
+using JobTrail.Domain.Postings;
 using CompanyInput = JobTrail.Application.Companies.CompanyInput;
 
 namespace JobTrail.Api.Tests.Activity;
@@ -113,6 +114,18 @@ public sealed class ActivityEndpointTests : IAsyncLifetime
         var sighting = Assert.Single(page.Items, i => i is { Area: ActivityArea.Posting, Action: ActivityAction.Changed });
         Assert.Equal([new ActivityChange("Sighting", null, "Company website: https://jobs.example.com/1")], sighting.Changes);
         Assert.Equal((ActivityLinkTarget.Posting, (Guid?)first.PostingId), (sighting.LinkTarget, sighting.LinkId));
+    }
+
+    [Fact]
+    public async Task Posting_status_changes_are_recorded()
+    {
+        var captured = await PostAsync<CaptureResult>("/api/capture", new CaptureRequest("Example Software GmbH", "Software Developer"));
+
+        await PostAsync<JobPostingResponse>($"/api/postings/{captured.PostingId}/status", new ChangePostingStatusInput(PostingStatus.Dismissed));
+
+        var page = await ListAsync($"?companyId={captured.CompanyId}");
+        var change = Assert.Single(page.Items, i => i is { Area: ActivityArea.Posting, Action: ActivityAction.StatusChanged });
+        Assert.Equal([new ActivityChange("Status", "Interesting", "Dismissed")], change.Changes);
     }
 
     [Fact]

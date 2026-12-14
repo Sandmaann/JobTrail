@@ -97,7 +97,8 @@ public sealed partial class AdzunaProvider(HttpClient http, IOptions<AdzunaOptio
             Location: Text(item.Location?.DisplayName),
             Salary: Salary(item),
             Description: Text(item.Description),
-            RawData: raw);
+            RawData: raw,
+            NeedsResearch: true);
     }
 
     /// <summary>Advertised salary range; Adzuna's own estimates (<c>salary_is_predicted</c>) are left out.</summary>

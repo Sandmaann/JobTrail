@@ -94,6 +94,8 @@ internal sealed class AiBudgetService(IJobTrailDbContext db, IAiClient ai, IOpti
     {
         AiBudgetKind.Scoring => await db.JobPostings.CountAsync(p => p.Status == PostingStatus.New && p.ScoredAt == null, cancellationToken),
         AiBudgetKind.MailExtraction => await db.MailRuns.OrderByDescending(r => r.StartedAt).Select(r => r.Waiting).FirstOrDefaultAsync(cancellationToken),
+        AiBudgetKind.Research => await db.JobPostings.CountAsync(
+            p => p.DataState == PostingDataState.Pending && p.Status != PostingStatus.Dismissed, cancellationToken),
         _ => 0,
     };
 

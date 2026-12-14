@@ -15,10 +15,16 @@ public sealed record JobPostingResponse(
     PostingStatus Status,
     PostingScore? Score,
     PostingFilter? Filter,
+    PostingData Data,
     IReadOnlyList<SightingResponse> Sightings);
 
 /// <summary>How well a posting fits the search profile (0–100), with the reasons.</summary>
 public sealed record PostingScore(int Value, string? Reasoning, string? Gaps, DateTimeOffset ScoredAt);
+
+/// <summary>
+/// How complete the posting's information is, with the note of the web research and when it ran (null until then).
+/// </summary>
+public sealed record PostingData(PostingDataState State, string? Note, DateTimeOffset? ResearchedAt);
 
 public sealed record ChangePostingStatusInput(PostingStatus Status);
 
@@ -95,7 +101,8 @@ public sealed record InboxPosting(
     DateTimeOffset CreatedAt,
     PostingStatus Status,
     PostingScore? Score,
-    PostingFilter? Filter);
+    PostingFilter? Filter,
+    PostingData Data);
 
 /// <summary>Number of new postings in the inbox, for the navigation.</summary>
 public sealed record InboxCount(int New);

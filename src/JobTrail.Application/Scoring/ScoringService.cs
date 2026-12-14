@@ -13,8 +13,9 @@ namespace JobTrail.Application.Scoring;
 public interface IScoringService
 {
     /// <summary>
-    /// Scores unscored new postings, newest first, as far as today's limit allows. Does nothing without AI. Stops at the
-    /// first failed call; the posting is tried again on the next run. Returns the number of scored postings.
+    /// Scores unscored new postings, newest first, as far as today's limit allows. Does nothing without AI. Postings that
+    /// wait for the web research are left for later while research is left today, at most a day after they came in.
+    /// Stops at the first failed call; the posting is tried again on the next run. Returns the number of scored postings.
     /// </summary>
     Task<int> ScoreDueAsync(CancellationToken cancellationToken);
 }
@@ -26,6 +27,12 @@ internal sealed partial class ScoringService(
     TimeProvider time,
     ILogger<ScoringService> logger) : IScoringService
 {
+    /// <summary>
+    /// Longest wait for the research before a pending posting is scored anyway, so a switched-off or failing research
+    /// does not hold scoring up.
+    /// </summary>
+    internal static readonly TimeSpan MaxResearchWait = TimeSpan.FromDays(1);
+
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
     public async Task<int> ScoreDueAsync(CancellationToken cancellationToken)
@@ -46,7 +53,15 @@ internal sealed partial class ScoringService(
             return 0;
         }
 
-        var due = await Unscored()
+        var researchDay = await budgets.TodayAsync(AiBudgetKind.Research, cancellationToken);
+        var unscored = Unscored();
+        if (researchDay.Remaining(budgets.DailyLimit(AiBudgetKind.Research)) > 0)
+        {
+            var waitSince = time.GetUtcNow() - MaxResearchWait;
+            unscored = unscored.Where(p => p.DataState != PostingDataState.Pending || p.CreatedAt < waitSince);
+        }
+
+        var due = await unscored
             .OrderByDescending(p => p.CreatedAt)
             .Take(remaining)
             .Join(db.Companies, p => p.CompanyId, c => c.Id, (p, c) => new { Posting = p, Company = c.Name })

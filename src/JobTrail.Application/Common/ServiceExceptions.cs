@@ -19,4 +19,7 @@ public static class ConflictCodes
 
     /// <summary>The import still has file problems or open decisions; run the preview and resolve them first.</summary>
     public const string ImportUnresolved = "import_unresolved";
+
+    /// <summary>Today's limit of this kind of AI work is used up; it can be raised for today.</summary>
+    public const string BudgetExhausted = "budget_exhausted";
 }

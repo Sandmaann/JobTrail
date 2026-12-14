@@ -1823,6 +1823,118 @@
         }
       }
     },
+    "/api/postings/{id}/research": {
+      "post": {
+        "tags": [
+          "Postings"
+        ],
+        "summary": "Researches the posting on the web right away; counts against today's research limit (409 when used up).",
+        "operationId": "ResearchPosting",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobPostingResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Gateway Timeout",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/postings/{id}/restore": {
       "post": {
         "tags": [
@@ -5222,7 +5334,8 @@
           "createdAt",
           "status",
           "score",
-          "filter"
+          "filter",
+          "data"
         ],
         "type": "object",
         "properties": {
@@ -5284,6 +5397,9 @@
                 "$ref": "#/components/schemas/PostingFilter"
               }
             ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/PostingData"
           }
         },
         "description": "A posting in the inbox: new postings from the job sources, or dismissed ones. `Url` is the link of the first\nsighting that has one; `Sources` lists every source that found the posting."
@@ -5337,6 +5453,7 @@
           "status",
           "score",
           "filter",
+          "data",
           "sightings"
         ],
         "type": "object",
@@ -5409,6 +5526,9 @@
                 "$ref": "#/components/schemas/PostingFilter"
               }
             ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/PostingData"
           },
           "sightings": {
             "type": "array",
@@ -5718,6 +5838,43 @@
           }
         },
         "description": "A new posting entered together with an application, with the link where it was found."
+      },
+      "PostingData": {
+        "required": [
+          "state",
+          "note",
+          "researchedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "state": {
+            "$ref": "#/components/schemas/PostingDataState"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "researchedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        },
+        "description": "How complete the posting's information is, with the note of the web research and when it ran (null until then)."
+      },
+      "PostingDataState": {
+        "enum": [
+          "NotRequired",
+          "Pending",
+          "Found",
+          "NotFound",
+          "Contradictory"
+        ],
+        "description": "How complete the information of a posting is. Sources that deliver only part of a posting (alert mails, Adzuna) start as\nPostingDataState.Pending until the web research has run; \"not researched yet\" is never shown as \"nothing found\"."
       },
       "PostingFilter": {
         "required": [

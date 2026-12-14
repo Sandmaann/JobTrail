@@ -97,6 +97,30 @@ public sealed class DatabaseMigrationTests : IDisposable
         Assert.Equal(["2026-12-14|Scoring|12|60"], await QueryAsync("SELECT Day || '|' || Kind || '|' || Used || '|' || \"Limit\" FROM AiBudgetDays"));
     }
 
+    [Fact]
+    public async Task Existing_postings_need_no_research()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var options = new DbContextOptionsBuilder<JobTrailDbContext>()
+            .UseSqlite(SqliteConnectionStrings.ForDataDirectory(_data.Path))
+            .Options;
+        await using (var db = new JobTrailDbContext(options))
+        {
+            await db.GetService<IMigrator>().MigrateAsync("20261214142730_AddMailIntakeAndAiBudgets", ct);
+        }
+
+        await ExecuteAsync(
+            "INSERT INTO Companies (Id, Name, NormalizedName, Kind) VALUES ('00000000-0000-0000-0000-000000000001', 'Example GmbH', 'example', 'Employer');"
+            + "INSERT INTO JobPostings (Id, CompanyId, Title, CreatedAt, Status) VALUES ('00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000001', 'Developer', 0, 'New');");
+
+        await using (var db = new JobTrailDbContext(options))
+        {
+            await db.Database.MigrateAsync(ct);
+        }
+
+        Assert.Equal(["NotRequired"], await QueryAsync("SELECT DataState FROM JobPostings"));
+    }
+
     private async Task ExecuteAsync(string sql)
     {
         await using var connection = new SqliteConnection($"Data Source={_data.DatabaseFile}");

@@ -7,6 +7,7 @@ using JobTrail.Application.Companies;
 using JobTrail.Application.Import;
 using JobTrail.Application.Mail;
 using JobTrail.Application.Postings;
+using JobTrail.Application.Research;
 using JobTrail.Application.Scoring;
 using JobTrail.Application.Search;
 using JobTrail.Application.Sources;
@@ -21,7 +22,7 @@ public static class DependencyInjection
     /// <summary>
     /// Registers the application services. <see cref="Persistence.IJobTrailDbContext"/>, <see cref="IAiProvider"/>,
     /// <see cref="IWebPageFetcher"/> and
-    /// <see cref="AiOptions"/> and <see cref="ActivityOptions"/> come from Infrastructure.
+    /// <see cref="AiOptions"/>, <see cref="ActivityOptions"/> and <see cref="ResearchOptions"/> come from Infrastructure.
     /// </summary>
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
@@ -43,6 +44,7 @@ public static class DependencyInjection
         services.AddScoped<IPostingIntake, PostingIntake>();
         services.AddScoped<IPostingFetcher, PostingFetcher>();
         services.AddScoped<IScoringService, ScoringService>();
+        services.AddScoped<IPostingResearchService, PostingResearchService>();
         services.AddScoped<AiBudgetService>();
         services.AddScoped<IAiBudgetService>(sp => sp.GetRequiredService<AiBudgetService>());
         services.AddScoped<IAiBudgets>(sp => sp.GetRequiredService<AiBudgetService>());

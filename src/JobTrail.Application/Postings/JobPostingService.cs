@@ -104,7 +104,8 @@ internal sealed class JobPostingService(IJobTrailDbContext db, TimeProvider time
                     p.CreatedAt,
                     p.Status,
                     p.Score is { } score ? new PostingScore(score, p.ScoreReasoning, p.ScoreGaps, p.ScoredAt!.Value) : null,
-                    p.Filter);
+                    p.Filter,
+                    p.ToData());
             })
             .ToList();
     }

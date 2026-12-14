@@ -22,7 +22,10 @@ internal static class PostingMapping
             ? new PostingScore(score, posting.ScoreReasoning, posting.ScoreGaps, scoredAt)
             : null,
         posting.Filter,
+        posting.ToData(),
         posting.Sightings.OrderBy(s => s.SeenAt).Select(s => new SightingResponse(s.Id, s.Source, s.Url, s.SeenAt)).ToList());
+
+    public static PostingData ToData(this JobPosting posting) => new(posting.DataState, posting.DataNote, posting.ResearchedAt);
 
     public static JobPostingDetails ToDetails(this JobPostingInput input) =>
         new(input.Title, input.Location, input.Remote, input.Salary, input.Description);

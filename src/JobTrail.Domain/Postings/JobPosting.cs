@@ -66,6 +66,14 @@ public sealed class JobPosting : ArchivableEntity
 
     public string? FilterDetail { get; private set; }
 
+    /// <summary>How complete the information is; see <see cref="PostingDataState"/>.</summary>
+    public PostingDataState DataState { get; private set; }
+
+    /// <summary>Short explanation of the research result, e.g. what does not fit together.</summary>
+    public string? DataNote { get; private set; }
+
+    public DateTimeOffset? ResearchedAt { get; private set; }
+
     public PostingFilter? Filter => FilterReason is { } reason ? new PostingFilter(reason, FilterDetail) : null;
 
     public IReadOnlyList<Sighting> Sightings => _sightings;
@@ -107,6 +115,37 @@ public sealed class JobPosting : ArchivableEntity
         ScoreReasoning = Guard.Optional(reasoning);
         ScoreGaps = Guard.Optional(gaps);
         ScoredAt = scoredAt;
+    }
+
+    /// <summary>Marks a posting whose source delivered only part of it, so the web research picks it up.</summary>
+    public void MarkForResearch()
+    {
+        DataState = PostingDataState.Pending;
+        DataNote = null;
+        ResearchedAt = null;
+    }
+
+    /// <summary>
+    /// Records the result of a web research. The score of a new posting is cleared, so it is scored again with the new
+    /// information; postings already sorted by hand keep theirs, because only new postings are scored.
+    /// </summary>
+    public void RecordResearch(PostingDataState state, string? note, DateTimeOffset researchedAt)
+    {
+        if (state is PostingDataState.NotRequired or PostingDataState.Pending || !Enum.IsDefined(state))
+        {
+            throw new DomainException(DomainErrorCodes.OutOfRange, "A research ends as found, not found or contradictory.");
+        }
+
+        DataState = state;
+        DataNote = Guard.Optional(note);
+        ResearchedAt = researchedAt;
+        if (Status == PostingStatus.New)
+        {
+            Score = null;
+            ScoreReasoning = null;
+            ScoreGaps = null;
+            ScoredAt = null;
+        }
     }
 
     public Sighting AddSighting(

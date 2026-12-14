@@ -15,6 +15,9 @@ internal sealed class ClaudeAiProvider(HttpClient httpClient, IOptions<ClaudeOpt
 
     public const string HttpClientName = "Claude";
 
+    /// <summary>How often a paused web search turn is continued before the call fails.</summary>
+    private const int MaxContinuations = 3;
+
     private readonly ClaudeOptions _options = options.Value;
 
     public string Name => ProviderName;
@@ -48,14 +51,80 @@ internal sealed class ClaudeAiProvider(HttpClient httpClient, IOptions<ClaudeOpt
         {
             ApiKey = _options.ApiKey,
             HttpClient = httpClient,
-            Timeout = TimeSpan.FromSeconds(aiOptions.Value.TimeoutSeconds),
+            Timeout = TimeSpan.FromSeconds(request.WebSearch is null ? aiOptions.Value.TimeoutSeconds : aiOptions.Value.WebSearchTimeoutSeconds),
             MaxRetries = _options.MaxRetries,
         };
 
+        var parameters = BuildParams(request);
+        var messages = new List<MessageParam>(parameters.Messages);
+        MessageCreateParamsContainer? container = null;
+        var (inputTokens, outputTokens, searches) = (0, 0, 0);
         Message message;
+        for (var attempt = 0; ; attempt++)
+        {
+            message = await SendAsync(client, parameters with { Messages = messages, Container = container }, cancellationToken);
+            inputTokens += (int)message.Usage.InputTokens;
+            outputTokens += (int)message.Usage.OutputTokens;
+            searches += (int)(message.Usage.ServerToolUse?.WebSearchRequests ?? 0);
+            if (message.Container is { } live)
+            {
+                container = live.ID;
+            }
+
+            // A long search turn is paused by the API; sending it back unchanged continues it.
+            if (message.StopReason != StopReason.PauseTurn || attempt >= MaxContinuations)
+            {
+                break;
+            }
+
+            messages.Add(new AssistantMessageParam { Content = message.Content.Select(b => new ContentBlockParam(b.Json)).ToList() });
+        }
+
+        var model = message.Model.Raw();
+        var response = new AiProviderResponse(
+            FinalText(message.Content), model, inputTokens, outputTokens, ClaudePricing.Estimate(_options.Model, inputTokens, outputTokens, searches));
+
+        if (message.StopReason == StopReason.Refusal)
+        {
+            throw new AiException(AiErrorCodes.Refused, "Claude declined the request.", response: response);
+        }
+
+        if (message.StopReason == StopReason.MaxTokens)
+        {
+            throw new AiException(AiErrorCodes.InvalidResponse, "The answer was cut off at the token limit.", response: response);
+        }
+
+        if (message.StopReason == StopReason.PauseTurn)
+        {
+            throw new AiException(AiErrorCodes.InvalidResponse, "The web search did not finish.", response: response);
+        }
+
+        return response;
+    }
+
+    /// <summary>
+    /// The answer: the text after the last tool block. With web search, the model may write a few words before it searches;
+    /// only the text at the end is the JSON answer.
+    /// </summary>
+    internal static string FinalText(IReadOnlyList<ContentBlock> content)
+    {
+        var last = -1;
+        for (var i = 0; i < content.Count; i++)
+        {
+            if (content[i].Value is not (TextBlock or ThinkingBlock or RedactedThinkingBlock))
+            {
+                last = i;
+            }
+        }
+
+        return string.Concat(content.Skip(last + 1).Select(b => b.Value).OfType<TextBlock>().Select(t => t.Text));
+    }
+
+    private async Task<Message> SendAsync(AnthropicClient client, MessageCreateParams parameters, CancellationToken cancellationToken)
+    {
         try
         {
-            message = await client.Messages.Create(BuildParams(request), cancellationToken);
+            return await client.Messages.Create(parameters, cancellationToken);
         }
         catch (AnthropicUnauthorizedException e)
         {
@@ -89,24 +158,6 @@ internal sealed class ClaudeAiProvider(HttpClient httpClient, IOptions<ClaudeOpt
         {
             throw new AiException(AiErrorCodes.Timeout, "Anthropic did not answer in time.", e);
         }
-
-        var model = message.Model.Raw();
-        var inputTokens = (int)message.Usage.InputTokens;
-        var outputTokens = (int)message.Usage.OutputTokens;
-        var text = string.Concat(message.Content.Select(b => b.Value).OfType<TextBlock>().Select(t => t.Text));
-        var response = new AiProviderResponse(text, model, inputTokens, outputTokens, ClaudePricing.Estimate(_options.Model, inputTokens, outputTokens));
-
-        if (message.StopReason == StopReason.Refusal)
-        {
-            throw new AiException(AiErrorCodes.Refused, "Claude declined the request.", response: response);
-        }
-
-        if (message.StopReason == StopReason.MaxTokens)
-        {
-            throw new AiException(AiErrorCodes.InvalidResponse, "The answer was cut off at the token limit.", response: response);
-        }
-
-        return response;
     }
 
     private MessageCreateParams BuildParams(AiProviderRequest request)
@@ -125,7 +176,19 @@ internal sealed class ClaudeAiProvider(HttpClient httpClient, IOptions<ClaudeOpt
             System = request.Instructions,
             Messages = [new UserMessageParam { Content = request.Input }],
             OutputConfig = outputConfig,
+            Tools = request.WebSearch is { } search ? WebTools(search) : null,
         };
+    }
+
+    /// <summary>Web search plus reading the pages found, both kept away from the blocked domains.</summary>
+    internal static List<ToolUnion> WebTools(AiWebSearch search)
+    {
+        List<string>? blocked = search.BlockedDomains.Count == 0 ? null : [.. search.BlockedDomains];
+        return
+        [
+            new ToolUnion(new WebSearchTool20260318 { MaxUses = search.MaxSearches, BlockedDomains = blocked }),
+            new ToolUnion(new WebFetchTool20260318 { MaxUses = search.MaxSearches, BlockedDomains = blocked }),
+        ];
     }
 
     private static Effort ParseEffort(string effort) => effort switch

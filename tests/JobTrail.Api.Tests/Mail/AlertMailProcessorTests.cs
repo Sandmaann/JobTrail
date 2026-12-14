@@ -55,6 +55,7 @@ public sealed class AlertMailProcessorTests : IAsyncLifetime
         await using var db = _database.CreateContext();
         var posting = await db.JobPostings.SingleAsync(p => p.Status == PostingStatus.New, Ct);
         Assert.Equal(("Backend Developer", "Example City", "60.000–70.000 €, Homeoffice möglich"), (posting.Title, posting.Location, posting.Description));
+        Assert.Equal(PostingDataState.Pending, posting.DataState);
         var sighting = Assert.Single(posting.Sightings);
         Assert.Equal(("E-Mail: StepStone", "https://www.stepstone.example/job/123?tk=abc&utm_source=mail", "https://www.stepstone.example/job/123"),
             (sighting.Source, sighting.Url, sighting.ExternalId));

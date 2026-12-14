@@ -45,6 +45,7 @@ export function sampleApplication(
       status: 'Interesting',
       score: null,
       filter: null,
+      data: { state: 'NotRequired', note: null, researchedAt: null },
       sightings: [
         {
           id: crypto.randomUUID(),

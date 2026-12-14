@@ -20,6 +20,7 @@ const posting = {
   status: 'Interesting',
   score: null,
   filter: null,
+  data: { state: 'NotRequired', note: null, researchedAt: null },
   sightings: [
     {
       id: 's1',

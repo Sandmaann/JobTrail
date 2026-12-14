@@ -451,6 +451,13 @@ namespace JobTrail.Infrastructure.Persistence.Migrations
                     b.Property<long>("CreatedAt")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("DataNote")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("DataState")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Description")
                         .HasColumnType("TEXT");
 
@@ -465,6 +472,9 @@ namespace JobTrail.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("Remote")
                         .HasColumnType("TEXT");
+
+                    b.Property<long?>("ResearchedAt")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("Salary")
                         .HasColumnType("TEXT");

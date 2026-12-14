@@ -24,7 +24,7 @@ This page describes JobTrail's security model and the results of the security re
 | Secrets and logs | ok |
 | HTTP headers | ok (added in #134) |
 | HTTPS behind a reverse proxy | not supported yet, see below |
-| Docker | can be hardened → #136 |
+| Docker | ok (hardened in #136) |
 | Dependencies | ok, no known vulnerabilities |
 
 ### Login and session
@@ -110,7 +110,7 @@ The app speaks plain HTTP and does not read `X-Forwarded-*` headers. Behind a re
 - **Images:** built in CI; app and worker run as the non-root user `1654` (or `JOBTRAIL_UID`).
 - **Network:** only the app port is published; the worker's health port stays inside its container.
 - **Data and memory:** both containers share only the data folder and have memory limits.
-- **Gap → #136:** the root file system is writable, and the default Linux capabilities are kept.
+- **Hardening:** both containers have a read-only root file system; temporary files go to a 64 MB `tmpfs` in memory. They run without any Linux capabilities (`cap_drop: ALL`) and with `no-new-privileges`. Code that took over a container could not change the image or gain rights. (Added in #136.)
 
 ### Dependencies
 

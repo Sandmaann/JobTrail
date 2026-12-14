@@ -2,6 +2,17 @@
 # Start: docker compose up -d   (images come from GHCR; nothing is built on the NAS)
 name: jobtrail
 
+# Hardening for both containers: read-only root file system (data only in /data, temporary files in memory),
+# no Linux capabilities, no privilege gain through setuid programs.
+x-hardening: &hardening
+  read_only: true
+  tmpfs:
+    - /tmp:size=64m
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+
 x-dotnet-env: &dotnet-env
   DOTNET_gcServer: "0"
   DOTNET_GCConserveMemory: "5"
@@ -22,6 +33,7 @@ x-dotnet-env: &dotnet-env
 
 services:
   app:
+    <<: *hardening
     image: ghcr.io/sandmaann/jobtrail-app:${JOBTRAIL_TAG:-latest}
     restart: unless-stopped
     user: "${JOBTRAIL_UID:-1654}:${JOBTRAIL_GID:-1654}"
@@ -48,6 +60,7 @@ services:
       retries: 3
 
   worker:
+    <<: *hardening
     image: ghcr.io/sandmaann/jobtrail-worker:${JOBTRAIL_TAG:-latest}
     restart: unless-stopped
     user: "${JOBTRAIL_UID:-1654}:${JOBTRAIL_GID:-1654}"

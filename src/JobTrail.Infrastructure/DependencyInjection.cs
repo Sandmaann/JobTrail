@@ -1,5 +1,6 @@
 using JobTrail.Application.Activity;
 using JobTrail.Application.Persistence;
+using JobTrail.Application.Scoring;
 using JobTrail.Infrastructure.Ai;
 using JobTrail.Infrastructure.Persistence;
 using JobTrail.Infrastructure.Sources;
@@ -23,6 +24,11 @@ public static class DependencyInjection
         services.AddSingleton<DataDirectory>();
         services.AddOptions<ActivityOptions>()
             .Bind(configuration.GetSection(ActivityOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        services.AddOptions<ScoringOptions>()
+            .Bind(configuration.GetSection(ScoringOptions.SectionName))
             .ValidateDataAnnotations()
             .ValidateOnStart();
 

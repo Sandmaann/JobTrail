@@ -161,3 +161,8 @@ Short log of decisions: date, question, decision, reason. One entry per decision
 - **Question:** Which job sources does step 5 include?
 - **Decision:** Bundesagentur für Arbeit job search and Adzuna, each switchable on and off.
 - **Reason:** Both have APIs; once the provider interface exists, each provider is little work.
+
+## 2026-12-14 – Where AI scoring runs
+- **Question:** Scoring new postings needs the AI key. Does it run in the worker (which then gets the key too), or in the app, triggered by the worker or as a background service?
+- **Decision:** The worker gets the AI key and scores in a job `ScorePostings` (every 10 minutes). The manual override in the inbox ("score N more", "raise today's limit") is stored by the app in the database and picked up by the job on its next run.
+- **Reason:** The worker is meant for background work; no internal endpoint between worker and app, and the app stays free of background load. The key is a runtime secret for both containers from the same `.env`.

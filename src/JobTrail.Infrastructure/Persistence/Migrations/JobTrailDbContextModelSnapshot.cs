@@ -438,6 +438,22 @@ namespace JobTrail.Infrastructure.Persistence.Migrations
                     b.ToTable("Sightings", (string)null);
                 });
 
+            modelBuilder.Entity("JobTrail.Domain.Scoring.ScoringDay", b =>
+                {
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("Limit")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Used")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Day");
+
+                    b.ToTable("ScoringDays", (string)null);
+                });
+
             modelBuilder.Entity("JobTrail.Domain.Search.SearchProfile", b =>
                 {
                     b.Property<Guid>("Id")

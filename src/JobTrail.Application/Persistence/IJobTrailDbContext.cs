@@ -3,6 +3,7 @@ using JobTrail.Domain.Ai;
 using JobTrail.Domain.Applications;
 using JobTrail.Domain.Companies;
 using JobTrail.Domain.Postings;
+using JobTrail.Domain.Scoring;
 using JobTrail.Domain.Search;
 using JobTrail.Domain.Sources;
 using JobTrail.Domain.Tokens;
@@ -33,6 +34,8 @@ public interface IJobTrailDbContext
     DbSet<SearchProfile> SearchProfiles { get; }
 
     DbSet<FetchRun> FetchRuns { get; }
+
+    DbSet<ScoringDay> ScoringDays { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

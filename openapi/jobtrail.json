@@ -2695,6 +2695,86 @@
           }
         }
       }
+    },
+    "/api/scoring": {
+      "get": {
+        "tags": [
+          "Scoring"
+        ],
+        "operationId": "GetScoringStatus",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScoringStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/scoring/more": {
+      "post": {
+        "tags": [
+          "Scoring"
+        ],
+        "operationId": "ScoreMorePostings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScoreMoreInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScoringStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/scoring/today-limit": {
+      "put": {
+        "tags": [
+          "Scoring"
+        ],
+        "operationId": "SetTodayScoringLimit",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TodayLimitInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScoringStatus"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -5348,6 +5428,62 @@
         },
         "description": "An interesting posting without any application (archived applications count too). `Url` is the link of the first\nsighting that has one."
       },
+      "ScoreMoreInput": {
+        "required": [
+          "count"
+        ],
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "\"Score N more now\": allows this many calls today on top of what is left."
+      },
+      "ScoringStatus": {
+        "required": [
+          "day",
+          "limit",
+          "dailyLimit",
+          "used",
+          "waiting",
+          "aiAvailable"
+        ],
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "description": "The local day.",
+            "format": "date"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Today's limit: the daily limit or the one raised by hand.",
+            "format": "int32"
+          },
+          "dailyLimit": {
+            "type": "integer",
+            "description": "The configured daily limit.",
+            "format": "int32"
+          },
+          "used": {
+            "type": "integer",
+            "description": "Scoring calls made today.",
+            "format": "int32"
+          },
+          "waiting": {
+            "type": "integer",
+            "description": "New postings without a score.",
+            "format": "int32"
+          },
+          "aiAvailable": {
+            "type": "boolean",
+            "description": "False when no AI is configured; postings then stay unscored."
+          }
+        },
+        "description": "Today's scoring budget and how many new postings wait for a score."
+      },
       "SearchProfileDto": {
         "required": [
           "searchTerms",
@@ -5468,6 +5604,19 @@
             "format": "date-time"
           }
         }
+      },
+      "TodayLimitInput": {
+        "required": [
+          "limit"
+        ],
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "\"Raise today's limit to …\": the limit for today only."
       }
     }
   },
@@ -5507,6 +5656,9 @@
     },
     {
       "name": "Sources"
+    },
+    {
+      "name": "Scoring"
     }
   ]
 }

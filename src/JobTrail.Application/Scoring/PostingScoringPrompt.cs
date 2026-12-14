@@ -1,0 +1,78 @@
+using System.Text;
+using System.Text.Json;
+using JobTrail.Domain.Postings;
+using JobTrail.Domain.Search;
+
+namespace JobTrail.Application.Scoring;
+
+/// <summary>Instructions and JSON schema for scoring a posting against the search profile. The only place to change the prompt.</summary>
+internal static class PostingScoringPrompt
+{
+    public const string Purpose = "scoring";
+
+    /// <summary>Longer descriptions are cut; the start of a posting holds what matters for the score.</summary>
+    public const int MaxDescriptionCharacters = 15_000;
+
+    public const string Instructions = """
+        You rate how well a job posting fits a job seeker, based on their search profile.
+        The posting and profile are usually German; answer in German.
+
+        Rules:
+        - score: an integer from 0 to 100. 90–100 fits very well, 70–89 fits well with small gaps,
+          40–69 partly fits, below 40 hardly fits or is a different kind of job.
+        - reasoning: two or three short sentences on why the posting fits or not.
+        - gaps: what the posting asks for that the profile does not show, or what the profile wants that the
+          posting does not offer, as a short list in one line separated by "; ". null if there are none.
+        - Judge only from the given text. Do not invent requirements. A shortened description is not a gap.
+        """;
+
+    public static readonly JsonElement Schema = JsonDocument.Parse("""
+        {
+          "type": "object",
+          "properties": {
+            "score": { "type": "integer" },
+            "reasoning": { "type": "string" },
+            "gaps": { "type": ["string", "null"] }
+          },
+          "required": ["score", "reasoning", "gaps"],
+          "additionalProperties": false
+        }
+        """).RootElement;
+
+    public static string BuildInput(SearchProfile profile, JobPosting posting, string companyName)
+    {
+        var text = new StringBuilder();
+        text.AppendLine("# Search profile");
+        Line(text, "Search terms", string.Join(", ", profile.SearchTerms));
+        Line(text, "Place", profile.Location is null ? null : profile.RadiusKm is { } radius ? $"{profile.Location} (within {radius} km)" : profile.Location);
+        Line(text, "Must mention one of", string.Join(", ", profile.RequiredWords));
+        if (!string.IsNullOrWhiteSpace(profile.Profile))
+        {
+            text.AppendLine().AppendLine(profile.Profile.Trim());
+        }
+
+        text.AppendLine().AppendLine("# Job posting");
+        Line(text, "Title", posting.Title);
+        Line(text, "Company", companyName);
+        Line(text, "Place", posting.Location);
+        Line(text, "Remote", posting.Remote);
+        Line(text, "Salary", posting.Salary);
+        if (!string.IsNullOrWhiteSpace(posting.Description))
+        {
+            var description = posting.Description.Trim();
+            text.AppendLine().AppendLine(description.Length > MaxDescriptionCharacters
+                ? description[..MaxDescriptionCharacters] + "\n[The description was cut here because it is too long.]"
+                : description);
+        }
+
+        return text.ToString().TrimEnd();
+    }
+
+    private static void Line(StringBuilder text, string label, string? value)
+    {
+        if (!string.IsNullOrWhiteSpace(value))
+        {
+            text.Append(label).Append(": ").AppendLine(value.Trim());
+        }
+    }
+}

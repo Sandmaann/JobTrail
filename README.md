@@ -15,7 +15,7 @@ See [docs/plan.md](docs/plan.md) for the roadmap and architecture.
 
 ## A note on job portals
 
-JobTrail does not scrape job portals. The browser extension (planned) reads only the page you are looking at, and only when you click it. Some portals' terms of use forbid extensions that read their content; check the terms of the portals you use.
+JobTrail does not scrape job portals. The [browser extension](extension/README.md) reads only the page you are looking at, and only when you click it. Some portals' terms of use forbid extensions that read their content; check the terms of the portals you use.
 
 ## Development
 

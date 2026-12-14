@@ -27,3 +27,52 @@ button {
   padding: 6px 12px;
   font: inherit;
 }
+
+label {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+label input {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  margin-top: 2px;
+  padding: 4px 6px;
+  font: inherit;
+  font-weight: normal;
+}
+
+label.checkbox input {
+  display: inline;
+  width: auto;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.known {
+  padding: 0 0 4px;
+}
+
+button.link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: LinkText;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.error {
+  color: #c62828;
+}
+
+.success {
+  font-weight: 600;
+}

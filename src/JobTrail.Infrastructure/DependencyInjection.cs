@@ -2,6 +2,7 @@ using JobTrail.Application.Activity;
 using JobTrail.Application.Persistence;
 using JobTrail.Infrastructure.Ai;
 using JobTrail.Infrastructure.Persistence;
+using JobTrail.Infrastructure.Sources;
 using JobTrail.Infrastructure.Storage;
 using JobTrail.Infrastructure.Web;
 using Microsoft.EntityFrameworkCore;
@@ -32,6 +33,7 @@ public static class DependencyInjection
 
         services.AddAi(configuration);
         WebPageFetcher.Register(services);
+        services.AddJobSources(configuration);
 
         return services;
     }

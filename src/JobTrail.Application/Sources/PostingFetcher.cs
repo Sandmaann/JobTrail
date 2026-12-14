@@ -73,8 +73,9 @@ internal sealed partial class PostingFetcher(
             fetched = postings.Count;
             foreach (var posting in postings)
             {
-                if (await intake.AddAsync(provider.Name, posting, cancellationToken))
+                if (!await intake.IsKnownAsync(provider.Name, posting, cancellationToken))
                 {
+                    await intake.AddAsync(provider.Name, await provider.LoadDetailsAsync(posting, cancellationToken), cancellationToken);
                     added++;
                 }
             }

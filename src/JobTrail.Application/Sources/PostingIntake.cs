@@ -9,8 +9,11 @@ namespace JobTrail.Application.Sources;
 /// <summary>Takes fetched postings into the database. Changes are saved by the caller.</summary>
 public interface IPostingIntake
 {
-    /// <summary>True when the posting was not known (by source and external ID, or by link) and has been added.</summary>
-    Task<bool> AddAsync(string source, SourcePosting posting, CancellationToken cancellationToken);
+    /// <summary>True when a posting with the same source and external ID, or the same link, is stored or pending.</summary>
+    Task<bool> IsKnownAsync(string source, SourcePosting posting, CancellationToken cancellationToken);
+
+    /// <summary>Adds a posting that is not known yet to the inbox.</summary>
+    Task AddAsync(string source, SourcePosting posting, CancellationToken cancellationToken);
 }
 
 /// <summary>
@@ -19,14 +22,12 @@ public interface IPostingIntake
 /// </summary>
 internal sealed class PostingIntake(IJobTrailDbContext db, TimeProvider time) : IPostingIntake
 {
-    public async Task<bool> AddAsync(string source, SourcePosting posting, CancellationToken cancellationToken)
-    {
-        var url = PostingUrl.Normalize(posting.Url) is null ? null : posting.Url!.Trim();
-        if (await IsKnownAsync(source, posting.ExternalId, url, cancellationToken))
-        {
-            return false;
-        }
+    public Task<bool> IsKnownAsync(string source, SourcePosting posting, CancellationToken cancellationToken) =>
+        IsKnownAsync(source, posting.ExternalId, Url(posting), cancellationToken);
 
+    public async Task AddAsync(string source, SourcePosting posting, CancellationToken cancellationToken)
+    {
+        var url = Url(posting);
         var company = await CompanyAsync(posting.CompanyName, cancellationToken);
         var now = time.GetUtcNow();
         var added = new JobPosting(
@@ -36,8 +37,9 @@ internal sealed class PostingIntake(IJobTrailDbContext db, TimeProvider time) : 
             PostingStatus.New);
         added.AddSighting(source, url, now, posting.RawData, posting.ExternalId);
         db.JobPostings.Add(added);
-        return true;
     }
+
+    private static string? Url(SourcePosting posting) => PostingUrl.Normalize(posting.Url) is null ? null : posting.Url!.Trim();
 
     private async Task<bool> IsKnownAsync(string source, string externalId, string? url, CancellationToken cancellationToken)
     {

@@ -48,6 +48,10 @@ services:
       <<: *dotnet-env
       Sources__Bundesagentur__Enabled: ${JOBTRAIL_SOURCES_BUNDESAGENTUR_ENABLED:-true}
       Sources__Bundesagentur__MaxResultsPerTerm: ${JOBTRAIL_SOURCES_BUNDESAGENTUR_MAX_RESULTS:-100}
+      Sources__Adzuna__Enabled: ${JOBTRAIL_SOURCES_ADZUNA_ENABLED:-true}
+      Sources__Adzuna__AppId: ${JOBTRAIL_SOURCES_ADZUNA_APP_ID:-}
+      Sources__Adzuna__AppKey: ${JOBTRAIL_SOURCES_ADZUNA_APP_KEY:-}
+      Sources__Adzuna__MaxResultsPerTerm: ${JOBTRAIL_SOURCES_ADZUNA_MAX_RESULTS:-100}
     volumes:
       - ${JOBTRAIL_DATA_DIR:-./data}:/data
     mem_limit: ${JOBTRAIL_WORKER_MEMORY:-256m}

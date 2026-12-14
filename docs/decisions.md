@@ -166,3 +166,23 @@ Short log of decisions: date, question, decision, reason. One entry per decision
 - **Question:** Scoring new postings needs the AI key. Does it run in the worker (which then gets the key too), or in the app, triggered by the worker or as a background service?
 - **Decision:** The worker gets the AI key and scores in a job `ScorePostings` (every 10 minutes). The manual override in the inbox ("score N more", "raise today's limit") is stored by the app in the database and picked up by the job on its next run.
 - **Reason:** The worker is meant for background work; no internal endpoint between worker and app, and the app stays free of background load. The key is a runtime secret for both containers from the same `.env`.
+
+## 2026-12-14 – Mailbox for job alert mails
+- **Question:** Which mailbox does JobTrail read job alert mails from?
+- **Decision:** A dedicated mailbox only for JobTrail. Alerts are subscribed there directly; alerts that stay on the personal address are forwarded by sender filter. JobTrail never gets the credentials of a personal mailbox. IMAP through MailKit (MIT).
+- **Reason:** IMAP credentials give access to the whole mailbox; a dedicated mailbox keeps personal mail away from JobTrail and the AI.
+
+## 2026-12-14 – Content of postings from alert mails
+- **Question:** Alert mails contain only title, company, place, link and a few lines. Where does the full posting come from, without scraping job portals?
+- **Decision:** The AI looks for the original posting on the web (Claude API web search, job portal domains blocked), checks that it is the same job and takes the full text. If nothing is found, the mail information stays and is checked for plausibility. Each posting shows its data state: research pending, details found, only source information, contradictory. "Research pending" is visibly different from "nothing found". Research also applies to Adzuna postings (shortened descriptions), not to the Bundesagentur (full text).
+- **Reason:** Better scores without portal scraping; the data state shows at a glance whether a promising posting lacks information.
+
+## 2026-12-14 – Handling of alert mails
+- **Question:** Which mails go to the AI, and what happens to them afterwards?
+- **Decision:** Only mails whose sender (or original sender of a forwarded mail) is on an editable allowlist go to the AI. Processed mails are moved to `JobTrail/Verarbeitet`, others to `JobTrail/Nicht erkannt`; JobTrail deletes nothing, the mail client can.
+- **Reason:** Privacy and cost; moving keeps everything traceable.
+
+## 2026-12-14 – Limits for mail extraction and research
+- **Question:** How are the AI costs of mail extraction and web research kept in check?
+- **Decision:** Each has its own daily limit (like scoring), manually overridable for the current day. Postings above the research limit are scored with the information they have and stay marked "research pending"; research can be started per posting.
+- **Reason:** One mail call yields many postings and a research call costs more than a scoring call, so separate limits are clearer than one shared budget.

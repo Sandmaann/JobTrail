@@ -1,0 +1,70 @@
+using JobTrail.Application.Mail;
+using JobTrail.Infrastructure.Mail;
+using Microsoft.Extensions.Options;
+
+namespace JobTrail.Api.Tests.Mail;
+
+/// <summary>The parts of the IMAP mailbox that work without a server.</summary>
+public sealed class ImapMailboxTests
+{
+    [Theory]
+    [InlineData(null, "user", "secret")]
+    [InlineData("imap.example.com", " ", "secret")]
+    [InlineData("imap.example.com", "user", null)]
+    public async Task Mailbox_is_off_without_host_user_and_password(string? host, string? user, string? password)
+    {
+        var mailbox = new ImapMailbox(Options.Create(new MailOptions { Host = host, User = user, Password = password }));
+
+        Assert.False(mailbox.IsConfigured);
+        await Assert.ThrowsAsync<MailboxException>(() => mailbox.OpenAsync(TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public void Mailbox_is_on_with_host_user_and_password()
+    {
+        var options = new MailOptions { Host = "imap.example.com", User = "alerts@example.com", Password = "secret" };
+
+        Assert.True(new ImapMailbox(Options.Create(options)).IsConfigured);
+    }
+
+    [Theory]
+    [InlineData("JobTrail/Verarbeitet", new[] { "JobTrail", "Verarbeitet" })]
+    [InlineData(" JobTrail / Nicht erkannt/ ", new[] { "JobTrail", "Nicht erkannt" })]
+    [InlineData("Archiv", new[] { "Archiv" })]
+    public void Folder_paths_are_split_into_levels(string path, string[] levels)
+    {
+        Assert.Equal(levels, ImapMailbox.PathLevels(path));
+    }
+
+    [Fact]
+    public void Text_part_is_used_when_there_is_one()
+    {
+        Assert.Equal("Neue Jobs für dich", ImapMailbox.ToText("  Neue Jobs für dich \n", "<p>ignored</p>"));
+    }
+
+    [Fact]
+    public void Html_is_reduced_to_text_with_links_kept()
+    {
+        const string html = """
+            <html><head><style>p { color: red; }</style></head><body>
+            <h1>3 neue Jobs</h1>
+            <table><tr><td><a href="https://jobs.example.com/view?id=1&amp;src=mail"><b>Backend Developer</b></a></td></tr>
+            <tr><td>Muster GmbH &ndash; Example City</td></tr></table>
+            <p>Abmelden: <a href="https://jobs.example.com/unsubscribe"></a></p>
+            <script>track();</script>
+            </body></html>
+            """;
+
+        var text = ImapMailbox.ToText(null, html);
+
+        Assert.Equal(
+            "3 neue Jobs\nBackend Developer (https://jobs.example.com/view?id=1&src=mail)\nMuster GmbH – Example City\nAbmelden: https://jobs.example.com/unsubscribe",
+            text);
+    }
+
+    [Fact]
+    public void Empty_mail_has_empty_text()
+    {
+        Assert.Equal(string.Empty, ImapMailbox.ToText(null, null));
+    }
+}

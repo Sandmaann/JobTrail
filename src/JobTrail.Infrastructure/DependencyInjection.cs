@@ -2,6 +2,7 @@ using JobTrail.Application.Activity;
 using JobTrail.Application.Persistence;
 using JobTrail.Application.Scoring;
 using JobTrail.Infrastructure.Ai;
+using JobTrail.Infrastructure.Mail;
 using JobTrail.Infrastructure.Persistence;
 using JobTrail.Infrastructure.Sources;
 using JobTrail.Infrastructure.Storage;
@@ -40,6 +41,7 @@ public static class DependencyInjection
         services.AddAi(configuration);
         WebPageFetcher.Register(services);
         services.AddJobSources(configuration);
+        services.AddMailbox(configuration);
 
         return services;
     }

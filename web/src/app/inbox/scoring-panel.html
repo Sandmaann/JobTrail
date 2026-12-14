@@ -1,0 +1,47 @@
+<section class="scoring">
+  <h2>{{ t.inbox.scoring.title }}</h2>
+  @if (!status().aiAvailable) {
+    <p class="muted">{{ t.inbox.scoring.noAi }}</p>
+  } @else {
+    <p class="usage">{{ usage() }}</p>
+    @if (status().limit !== status().dailyLimit) {
+      <p class="muted">
+        {{ t.inbox.scoring.raised.replace('{daily}', status().dailyLimit.toString()) }}
+      </p>
+    }
+    <div class="override">
+      <mat-form-field appearance="outline" class="number">
+        <mat-label>{{ t.inbox.scoring.moreLabel }}</mat-label>
+        <input matInput type="number" min="1" [formControl]="more" />
+      </mat-form-field>
+      <button
+        mat-stroked-button
+        type="button"
+        class="score-more"
+        [disabled]="busy() || more.invalid"
+        (click)="scoreMore()"
+      >
+        {{ t.inbox.scoring.more }}
+      </button>
+      <mat-form-field appearance="outline" class="number">
+        <mat-label>{{ t.inbox.scoring.limitLabel }}</mat-label>
+        <input matInput type="number" min="0" [formControl]="limit" />
+      </mat-form-field>
+      <button
+        mat-stroked-button
+        type="button"
+        class="set-limit"
+        [disabled]="busy() || limit.invalid"
+        (click)="setLimit()"
+      >
+        {{ t.inbox.scoring.setLimit }}
+      </button>
+    </div>
+    @if (saved()) {
+      <p class="muted" role="status">{{ t.inbox.scoring.saved }}</p>
+    }
+  }
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+</section>

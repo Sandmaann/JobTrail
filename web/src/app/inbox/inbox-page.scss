@@ -1,0 +1,72 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.source-filter {
+  min-width: 200px;
+}
+
+.inbox {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 24px;
+}
+
+.posting {
+  display: flex;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+
+  &.dismissed {
+    opacity: 0.75;
+  }
+
+  h2 {
+    font-size: 1.05rem;
+    margin: 0;
+  }
+
+  p {
+    margin: 4px 0;
+  }
+}
+
+.score {
+  flex: 0 0 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 1.25rem;
+  font-weight: 600;
+  background: rgba(63, 81, 181, 0.12);
+
+  &.unscored {
+    font-size: 0.75rem;
+    font-weight: normal;
+    text-align: center;
+    background: rgba(0, 0, 0, 0.06);
+  }
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+}
+
+.meta,
+.gaps,
+.filter-reason,
+.muted {
+  color: rgba(0, 0, 0, 0.6);
+}
+
+.error {
+  color: #b00020;
+}

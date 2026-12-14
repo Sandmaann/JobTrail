@@ -1,0 +1,115 @@
+<header class="page-header">
+  <h1>{{ t.inbox.title }}</h1>
+</header>
+
+@if (scoring(); as status) {
+  <app-scoring-panel [status]="status" (changed)="scoringChanged($event)" />
+}
+
+<div class="filters">
+  <mat-slide-toggle [checked]="showDismissed()" (change)="setShowDismissed($event.checked)">
+    {{ t.inbox.showDismissed }}
+  </mat-slide-toggle>
+  @if (sources().length > 1) {
+    <mat-form-field appearance="outline" class="source-filter">
+      <mat-label>{{ t.inbox.source }}</mat-label>
+      <mat-select [value]="source()" (selectionChange)="setSource($event.value)">
+        <mat-option [value]="null">{{ t.inbox.allSources }}</mat-option>
+        @for (s of sources(); track s) {
+          <mat-option [value]="s">{{ s }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  }
+</div>
+
+@if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
+@if (items(); as all) {
+  @if (all.length === 0) {
+    <p class="empty">{{ showDismissed() ? t.inbox.emptyDismissed : t.inbox.empty }}</p>
+  } @else {
+    <ul class="inbox">
+      @for (p of all; track p.id) {
+        <li class="posting" [class.dismissed]="p.status === 'Dismissed'">
+          <div class="score" [class.unscored]="!p.score">
+            {{ p.score ? p.score.value : t.inbox.unscored }}
+          </div>
+          <div class="body">
+            <h2>
+              <a [routerLink]="['/postings', p.id]">{{ p.title }}</a>
+            </h2>
+            <p class="meta">
+              <a [routerLink]="['/companies', p.companyId]">{{ p.companyName }}</a>
+              @if (p.location) {
+                · {{ p.location }}
+              }
+              · {{ p.sources.join(', ') }} · {{ p.createdAt | date: 'dd.MM.yyyy' }}
+            </p>
+            @if (p.score?.reasoning; as reasoning) {
+              <p class="reasoning">{{ reasoning }}</p>
+            }
+            @if (p.score?.gaps; as gaps) {
+              <p class="gaps">{{ t.inbox.gaps }}: {{ gaps }}</p>
+            }
+            @if (filterReason(p); as reason) {
+              <p class="filter-reason">{{ reason }}</p>
+            }
+            <div class="row-actions">
+              @if (p.url) {
+                <a mat-button [href]="p.url" target="_blank" rel="noopener noreferrer">
+                  {{ t.savedPostings.openAd }}
+                </a>
+              }
+              <button
+                mat-button
+                type="button"
+                class="interesting"
+                [disabled]="busy()"
+                (click)="setStatus(p, 'Interesting')"
+              >
+                {{ t.inbox.markInteresting }}
+              </button>
+              @if (p.status === 'Dismissed') {
+                <button
+                  mat-button
+                  type="button"
+                  class="back-to-inbox"
+                  [disabled]="busy()"
+                  (click)="setStatus(p, 'New')"
+                >
+                  {{ t.inbox.backToInbox }}
+                </button>
+              } @else {
+                <button
+                  mat-button
+                  type="button"
+                  class="dismiss"
+                  [disabled]="busy()"
+                  (click)="setStatus(p, 'Dismissed')"
+                >
+                  {{ t.inbox.dismiss }}
+                </button>
+              }
+              <button
+                mat-button
+                type="button"
+                class="create-application"
+                [disabled]="busy()"
+                (click)="createApplication(p)"
+              >
+                {{ t.savedPostings.createApplication }}
+              </button>
+            </div>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+} @else if (!error()) {
+  <p>{{ t.common.loading }}</p>
+}
+
+<app-source-runs-section />

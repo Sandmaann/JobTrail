@@ -62,6 +62,56 @@ internal sealed class JobPostingService(IJobTrailDbContext db, TimeProvider time
             .ToList();
     }
 
+    /// <summary>Dismissed postings grow with every fetch; the inbox shows the latest ones only.</summary>
+    internal const int MaxDismissed = 200;
+
+    public async Task<IReadOnlyList<InboxPosting>> ListInboxAsync(bool dismissed, string? source, CancellationToken cancellationToken)
+    {
+        var status = dismissed ? PostingStatus.Dismissed : PostingStatus.New;
+        var query = db.JobPostings.Where(p => p.Status == status);
+        if (!string.IsNullOrWhiteSpace(source))
+        {
+            var name = source.Trim();
+            query = query.Where(p => p.Sightings.Any(s => s.Source == name));
+        }
+
+        if (dismissed)
+        {
+            query = query.OrderByDescending(p => p.CreatedAt).Take(MaxDismissed);
+        }
+
+        var postings = await query.ToListAsync(cancellationToken);
+        var companyIds = postings.Select(p => p.CompanyId).Distinct().ToList();
+        var companies = await db.Companies.IncludeArchived()
+            .Where(c => companyIds.Contains(c.Id))
+            .ToDictionaryAsync(c => c.Id, c => c.Name, cancellationToken);
+
+        return postings
+            .OrderBy(p => p.Score is null)
+            .ThenByDescending(p => p.Score)
+            .ThenByDescending(p => p.CreatedAt)
+            .Select(p =>
+            {
+                var sightings = p.Sightings.OrderBy(s => s.SeenAt).ToList();
+                return new InboxPosting(
+                    p.Id,
+                    p.Title,
+                    p.CompanyId,
+                    companies.GetValueOrDefault(p.CompanyId, string.Empty),
+                    p.Location,
+                    sightings.Select(s => s.Url).FirstOrDefault(u => u != null),
+                    sightings.Select(s => s.Source).Distinct().ToList(),
+                    p.CreatedAt,
+                    p.Status,
+                    p.Score is { } score ? new PostingScore(score, p.ScoreReasoning, p.ScoreGaps, p.ScoredAt!.Value) : null,
+                    p.Filter);
+            })
+            .ToList();
+    }
+
+    public async Task<InboxCount> CountInboxAsync(CancellationToken cancellationToken) =>
+        new(await db.JobPostings.CountAsync(p => p.Status == PostingStatus.New, cancellationToken));
+
     public async Task ArchiveAsync(Guid id, CancellationToken cancellationToken)
     {
         (await FindAsync(id, cancellationToken)).Archive(time.GetUtcNow());

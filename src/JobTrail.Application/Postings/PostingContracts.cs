@@ -79,3 +79,23 @@ public sealed record NewJobPostingInput(
     string? Source = null);
 
 public sealed record SightingInput(string Source, string? Url = null);
+
+/// <summary>
+/// A posting in the inbox: new postings from the job sources, or dismissed ones. <c>Url</c> is the link of the first
+/// sighting that has one; <c>Sources</c> lists every source that found the posting.
+/// </summary>
+public sealed record InboxPosting(
+    Guid Id,
+    string Title,
+    Guid CompanyId,
+    string CompanyName,
+    string? Location,
+    string? Url,
+    IReadOnlyList<string> Sources,
+    DateTimeOffset CreatedAt,
+    PostingStatus Status,
+    PostingScore? Score,
+    PostingFilter? Filter);
+
+/// <summary>Number of new postings in the inbox, for the navigation.</summary>
+public sealed record InboxCount(int New);

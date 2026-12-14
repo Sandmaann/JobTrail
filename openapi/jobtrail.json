@@ -1569,6 +1569,106 @@
         }
       }
     },
+    "/api/postings/inbox": {
+      "get": {
+        "tags": [
+          "Postings"
+        ],
+        "operationId": "ListInboxPostings",
+        "parameters": [
+          {
+            "name": "dismissed",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InboxPosting"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/postings/inbox/count": {
+      "get": {
+        "tags": [
+          "Postings"
+        ],
+        "operationId": "CountInboxPostings",
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxCount"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/postings/{id}": {
       "get": {
         "tags": [
@@ -4922,6 +5022,97 @@
           }
         },
         "description": "What the import creates (preview) or created (import)."
+      },
+      "InboxCount": {
+        "required": [
+          "new"
+        ],
+        "type": "object",
+        "properties": {
+          "new": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "Number of new postings in the inbox, for the navigation."
+      },
+      "InboxPosting": {
+        "required": [
+          "id",
+          "title",
+          "companyId",
+          "companyName",
+          "location",
+          "url",
+          "sources",
+          "createdAt",
+          "status",
+          "score",
+          "filter"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "companyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "companyName": {
+            "type": "string"
+          },
+          "location": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "url": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PostingStatus"
+          },
+          "score": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PostingScore"
+              }
+            ]
+          },
+          "filter": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PostingFilter"
+              }
+            ]
+          }
+        },
+        "description": "A posting in the inbox: new postings from the job sources, or dismissed ones. `Url` is the link of the first\nsighting that has one; `Sources` lists every source that found the posting."
       },
       "JobPostingInput": {
         "required": [

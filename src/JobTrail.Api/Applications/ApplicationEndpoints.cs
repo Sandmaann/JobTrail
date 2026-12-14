@@ -34,6 +34,8 @@ public static class ApplicationEndpoints
             .ProducesProblem(StatusCodes.Status404NotFound);
         postings.MapGet("/", ListPostingsAsync).WithName("ListPostings");
         postings.MapGet("/saved", ListSavedPostingsAsync).WithName("ListSavedPostings");
+        postings.MapGet("/inbox", ListInboxAsync).WithName("ListInboxPostings");
+        postings.MapGet("/inbox/count", CountInboxAsync).WithName("CountInboxPostings");
         postings.MapGet("/{id:guid}", GetPostingAsync).WithName("GetPosting");
         postings.MapPost("/{id:guid}/archive", ArchivePostingAsync).WithName("ArchivePosting");
         postings.MapPost("/{id:guid}/restore", RestorePostingAsync).WithName("RestorePosting");
@@ -85,6 +87,13 @@ public static class ApplicationEndpoints
     internal static async Task<Ok<IReadOnlyList<SavedPostingSummary>>> ListSavedPostingsAsync(
         IJobPostingService service, CancellationToken cancellationToken, bool includeArchived = false) =>
         TypedResults.Ok(await service.ListSavedAsync(includeArchived, cancellationToken));
+
+    internal static async Task<Ok<IReadOnlyList<InboxPosting>>> ListInboxAsync(
+        IJobPostingService service, CancellationToken cancellationToken, bool dismissed = false, string? source = null) =>
+        TypedResults.Ok(await service.ListInboxAsync(dismissed, source, cancellationToken));
+
+    internal static async Task<Ok<InboxCount>> CountInboxAsync(IJobPostingService service, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.CountInboxAsync(cancellationToken));
 
     internal static async Task<NoContent> ArchivePostingAsync(Guid id, IJobPostingService service, CancellationToken cancellationToken)
     {

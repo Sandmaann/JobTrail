@@ -11,17 +11,18 @@ public sealed record JobPostingDetails(
 
 /// <summary>
 /// An advertised job. The same posting found on several sources is one posting with several <see cref="Sighting"/>s.
-/// Matching, score and inbox status follow in a later step.
 /// </summary>
 public sealed class JobPosting : ArchivableEntity
 {
     private readonly List<Sighting> _sightings = [];
 
-    public JobPosting(Guid companyId, JobPostingDetails details, DateTimeOffset createdAt)
+    public JobPosting(
+        Guid companyId, JobPostingDetails details, DateTimeOffset createdAt, PostingStatus status = PostingStatus.Interesting)
     {
         CompanyId = companyId;
         CreatedAt = createdAt;
         UpdateDetails(details);
+        ChangeStatus(status);
     }
 
     private JobPosting()
@@ -45,6 +46,18 @@ public sealed class JobPosting : ArchivableEntity
 
     public DateTimeOffset CreatedAt { get; private set; }
 
+    public PostingStatus Status { get; private set; }
+
+    /// <summary>How well the posting fits the search profile, 0–100; null until scored.</summary>
+    public int? Score { get; private set; }
+
+    public string? ScoreReasoning { get; private set; }
+
+    /// <summary>What the posting asks for that the profile does not offer.</summary>
+    public string? ScoreGaps { get; private set; }
+
+    public DateTimeOffset? ScoredAt { get; private set; }
+
     public IReadOnlyList<Sighting> Sightings => _sightings;
 
     public JobPostingDetails Details => new(Title, Location, Remote, Salary, Description);
@@ -58,9 +71,28 @@ public sealed class JobPosting : ArchivableEntity
         Description = Guard.Optional(details.Description);
     }
 
-    public Sighting AddSighting(string source, string? url, DateTimeOffset seenAt, string? rawData = null)
+    public void ChangeStatus(PostingStatus status)
     {
-        var sighting = new Sighting(Id, source, url, seenAt, rawData);
+        if (!Enum.IsDefined(status))
+        {
+            throw new DomainException(DomainErrorCodes.OutOfRange, "Status is not valid.");
+        }
+
+        Status = status;
+    }
+
+    public void SetScore(int score, string? reasoning, string? gaps, DateTimeOffset scoredAt)
+    {
+        Score = Guard.Range(score, 0, 100, "Score");
+        ScoreReasoning = Guard.Optional(reasoning);
+        ScoreGaps = Guard.Optional(gaps);
+        ScoredAt = scoredAt;
+    }
+
+    public Sighting AddSighting(
+        string source, string? url, DateTimeOffset seenAt, string? rawData = null, string? externalId = null)
+    {
+        var sighting = new Sighting(Id, source, url, seenAt, rawData, externalId);
         _sightings.Add(sighting);
         return sighting;
     }

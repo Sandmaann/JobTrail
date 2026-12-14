@@ -39,6 +39,7 @@ public static class ApplicationEndpoints
         postings.MapPost("/{id:guid}/restore", RestorePostingAsync).WithName("RestorePosting");
         postings.MapPut("/{id:guid}", UpdatePostingAsync).WithName("UpdatePosting");
         postings.MapPost("/{id:guid}/sightings", AddSightingAsync).WithName("AddSighting");
+        postings.MapPost("/{id:guid}/status", ChangePostingStatusAsync).WithName("ChangePostingStatus");
 
         return app;
     }
@@ -70,6 +71,10 @@ public static class ApplicationEndpoints
 
     internal static async Task<Ok<ApplicationResponse>> ChangeStatusAsync(
         Guid id, ChangeStatusInput input, IJobApplicationService service, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.ChangeStatusAsync(id, input.Status, cancellationToken));
+
+    internal static async Task<Ok<JobPostingResponse>> ChangePostingStatusAsync(
+        Guid id, ChangePostingStatusInput input, IJobPostingService service, CancellationToken cancellationToken) =>
         TypedResults.Ok(await service.ChangeStatusAsync(id, input.Status, cancellationToken));
 
     internal static async Task<Ok<IReadOnlyList<SavedPostingSummary>>> ListSavedPostingsAsync(

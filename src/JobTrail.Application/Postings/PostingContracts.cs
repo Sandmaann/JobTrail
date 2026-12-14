@@ -1,3 +1,5 @@
+using JobTrail.Domain.Postings;
+
 namespace JobTrail.Application.Postings;
 
 public sealed record JobPostingResponse(
@@ -10,7 +12,14 @@ public sealed record JobPostingResponse(
     string? Description,
     DateTimeOffset CreatedAt,
     DateTimeOffset? ArchivedAt,
+    PostingStatus Status,
+    PostingScore? Score,
     IReadOnlyList<SightingResponse> Sightings);
+
+/// <summary>How well a posting fits the search profile (0–100), with the reasons.</summary>
+public sealed record PostingScore(int Value, string? Reasoning, string? Gaps, DateTimeOffset ScoredAt);
+
+public sealed record ChangePostingStatusInput(PostingStatus Status);
 
 /// <summary>
 /// One posting in a company's list. <c>Url</c> is the link of the first sighting that has one; <c>ApplicationIds</c> are
@@ -23,10 +32,11 @@ public sealed record JobPostingSummary(
     string? Url,
     DateTimeOffset CreatedAt,
     DateTimeOffset? ArchivedAt,
+    PostingStatus Status,
     IReadOnlyList<Guid> ApplicationIds);
 
 /// <summary>
-/// A posting saved without any application (archived applications count too). <c>Url</c> is the link of the first
+/// An interesting posting without any application (archived applications count too). <c>Url</c> is the link of the first
 /// sighting that has one.
 /// </summary>
 public sealed record SavedPostingSummary(

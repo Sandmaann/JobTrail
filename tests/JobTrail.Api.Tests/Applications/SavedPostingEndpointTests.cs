@@ -5,6 +5,7 @@ using JobTrail.Application.Applications;
 using JobTrail.Application.Capture;
 using JobTrail.Application.Postings;
 using JobTrail.Domain.Applications;
+using JobTrail.Domain.Postings;
 
 namespace JobTrail.Api.Tests.Applications;
 
@@ -78,6 +79,44 @@ public sealed class SavedPostingEndpointTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Captured_postings_are_interesting_and_dismissing_removes_them_from_the_list()
+    {
+        var saved = await CaptureAsync(new CaptureRequest("Example Software GmbH", "Software Developer"));
+        var posting = await GetAsync(saved.PostingId);
+        Assert.Equal((PostingStatus.Interesting, (PostingScore?)null), (posting.Status, posting.Score));
+
+        var dismissed = await ChangeStatusAsync(saved.PostingId, PostingStatus.Dismissed);
+
+        Assert.Equal(PostingStatus.Dismissed, dismissed.Status);
+        Assert.Empty(await ListAsync());
+        var summary = Assert.Single(await (await Client.GetAsync($"/api/postings?companyId={saved.CompanyId}", Ct)).ReadAsync<List<JobPostingSummary>>(Ct));
+        Assert.Equal(PostingStatus.Dismissed, summary.Status);
+
+        await ChangeStatusAsync(saved.PostingId, PostingStatus.Interesting);
+        Assert.Single(await ListAsync());
+    }
+
+    [Fact]
+    public async Task Capturing_a_dismissed_posting_again_makes_it_interesting()
+    {
+        var saved = await CaptureAsync(new CaptureRequest("Example Software GmbH", "Software Developer", Url: "https://jobs.example.com/1"));
+        await ChangeStatusAsync(saved.PostingId, PostingStatus.Dismissed);
+
+        var again = await CaptureAsync(new CaptureRequest("Example Software GmbH", "Software Developer", Url: "https://jobs.example.com/1"));
+
+        Assert.Equal(saved.PostingId, again.PostingId);
+        Assert.Equal(PostingStatus.Interesting, (await GetAsync(saved.PostingId)).Status);
+    }
+
+    [Fact]
+    public async Task Changing_the_status_of_an_unknown_posting_is_not_found()
+    {
+        var response = await Client.PostAsJsonAsync($"/api/postings/{Guid.NewGuid()}/status", new ChangePostingStatusInput(PostingStatus.Dismissed), SignedInApi.Json, Ct);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Saved_postings_require_sign_in()
     {
         Assert.Equal(HttpStatusCode.Unauthorized, (await _api.Anonymous.GetAsync("/api/postings/saved", Ct)).StatusCode);
@@ -85,6 +124,13 @@ public sealed class SavedPostingEndpointTests : IAsyncLifetime
 
     private async Task<CaptureResult> CaptureAsync(CaptureRequest request) =>
         await (await Client.PostAsJsonAsync("/api/capture", request, SignedInApi.Json, Ct)).ReadAsync<CaptureResult>(Ct);
+
+    private async Task<JobPostingResponse> GetAsync(Guid id) =>
+        await (await Client.GetAsync($"/api/postings/{id}", Ct)).ReadAsync<JobPostingResponse>(Ct);
+
+    private async Task<JobPostingResponse> ChangeStatusAsync(Guid id, PostingStatus status) =>
+        await (await Client.PostAsJsonAsync($"/api/postings/{id}/status", new ChangePostingStatusInput(status), SignedInApi.Json, Ct))
+            .ReadAsync<JobPostingResponse>(Ct);
 
     private async Task<List<SavedPostingSummary>> ListAsync(string query = "") =>
         await (await Client.GetAsync($"/api/postings/saved{query}", Ct)).ReadAsync<List<SavedPostingSummary>>(Ct);

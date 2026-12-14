@@ -364,6 +364,22 @@ namespace JobTrail.Infrastructure.Persistence.Migrations
                     b.Property<string>("Salary")
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("Score")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ScoreGaps")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ScoreReasoning")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("ScoredAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -372,12 +388,17 @@ namespace JobTrail.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("CompanyId");
 
+                    b.HasIndex("Status");
+
                     b.ToTable("JobPostings", (string)null);
                 });
 
             modelBuilder.Entity("JobTrail.Domain.Postings.Sighting", b =>
                 {
                     b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ExternalId")
                         .HasColumnType("TEXT");
 
                     b.Property<Guid>("JobPostingId")
@@ -399,6 +420,10 @@ namespace JobTrail.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("JobPostingId");
+
+                    b.HasIndex("Source", "ExternalId")
+                        .IsUnique()
+                        .HasFilter("ExternalId IS NOT NULL");
 
                     b.ToTable("Sightings", (string)null);
                 });

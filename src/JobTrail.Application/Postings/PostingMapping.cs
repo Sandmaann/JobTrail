@@ -17,6 +17,10 @@ internal static class PostingMapping
         posting.Description,
         posting.CreatedAt,
         posting.ArchivedAt,
+        posting.Status,
+        posting is { Score: { } score, ScoredAt: { } scoredAt }
+            ? new PostingScore(score, posting.ScoreReasoning, posting.ScoreGaps, scoredAt)
+            : null,
         posting.Sightings.OrderBy(s => s.SeenAt).Select(s => new SightingResponse(s.Id, s.Source, s.Url, s.SeenAt)).ToList());
 
     public static JobPostingDetails ToDetails(this JobPostingInput input) =>

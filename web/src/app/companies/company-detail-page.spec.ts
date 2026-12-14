@@ -31,6 +31,7 @@ const posting: JobPostingSummary = {
   url: 'https://jobs.example.com/1',
   createdAt: '2026-11-01T10:00:00+00:00',
   archivedAt: null,
+  status: 'Interesting',
   applicationIds: [applicationId],
 };
 

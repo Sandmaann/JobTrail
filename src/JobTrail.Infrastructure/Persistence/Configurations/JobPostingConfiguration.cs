@@ -14,6 +14,9 @@ internal sealed class JobPostingConfiguration : IEntityTypeConfiguration<JobPost
         builder.Property(p => p.Id).ValueGeneratedNever();
         builder.Property(p => p.Title).IsRequired();
         builder.Property(p => p.CreatedAt).AsSortableTimestamp();
+        builder.Property(p => p.ScoredAt).AsSortableTimestamp();
+        builder.Property(p => p.Status).HasConversion<string>();
+        builder.HasIndex(p => p.Status);
         builder.Property(p => p.ArchivedAt).AsSortableTimestamp();
         builder.HasOne<Company>().WithMany().HasForeignKey(p => p.CompanyId).OnDelete(DeleteBehavior.Restrict);
         builder.HasMany(p => p.Sightings).WithOne().HasForeignKey(s => s.JobPostingId).OnDelete(DeleteBehavior.Cascade);
@@ -31,5 +34,6 @@ internal sealed class SightingConfiguration : IEntityTypeConfiguration<Sighting>
         builder.Property(s => s.Id).ValueGeneratedNever();
         builder.Property(s => s.Source).IsRequired();
         builder.Property(s => s.SeenAt).AsSortableTimestamp();
+        builder.HasIndex(s => new { s.Source, s.ExternalId }).IsUnique().HasFilter("ExternalId IS NOT NULL");
     }
 }

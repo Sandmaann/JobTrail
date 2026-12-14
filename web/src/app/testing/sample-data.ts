@@ -42,6 +42,8 @@ export function sampleApplication(
       description: 'Build useful things.',
       createdAt: '2026-11-01T10:00:00+00:00',
       archivedAt: null,
+      status: 'Interesting',
+      score: null,
       sightings: [
         {
           id: crypto.randomUUID(),

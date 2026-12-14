@@ -1,6 +1,9 @@
 using JobTrail.Api.Tests.Infrastructure;
 using JobTrail.Infrastructure.Persistence;
 using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace JobTrail.Api.Tests;
@@ -46,6 +49,39 @@ public sealed class DatabaseMigrationTests : IDisposable
 
         using var second = new ApiFactory(_data.Path);
         second.CreateClient().Dispose();
+    }
+
+    [Fact]
+    public async Task Existing_postings_become_interesting()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var options = new DbContextOptionsBuilder<JobTrailDbContext>()
+            .UseSqlite(SqliteConnectionStrings.ForDataDirectory(_data.Path))
+            .Options;
+        await using (var db = new JobTrailDbContext(options))
+        {
+            await db.GetService<IMigrator>().MigrateAsync("20261211072431_AddApiTokens", ct);
+        }
+
+        await ExecuteAsync(
+            "INSERT INTO Companies (Id, Name, NormalizedName, Kind) VALUES ('00000000-0000-0000-0000-000000000001', 'Example GmbH', 'example', 'Employer');"
+            + "INSERT INTO JobPostings (Id, CompanyId, Title, CreatedAt) VALUES ('00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000001', 'Developer', 0);");
+
+        await using (var db = new JobTrailDbContext(options))
+        {
+            await db.Database.MigrateAsync(ct);
+        }
+
+        Assert.Equal(["Interesting"], await QueryAsync("SELECT Status FROM JobPostings"));
+    }
+
+    private async Task ExecuteAsync(string sql)
+    {
+        await using var connection = new SqliteConnection($"Data Source={_data.DatabaseFile}");
+        await connection.OpenAsync(TestContext.Current.CancellationToken);
+        await using var command = connection.CreateCommand();
+        command.CommandText = sql;
+        await command.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
     }
 
     private async Task<List<string>> QueryAsync(string sql)

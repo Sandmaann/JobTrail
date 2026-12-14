@@ -192,6 +192,8 @@ internal sealed class CaptureService(
             db.JobPostings.Add(posting);
         }
 
+        // Capturing a posting by hand means it is of interest, also when the worker had found it before.
+        posting.ChangeStatus(PostingStatus.Interesting);
         posting.AddSighting(Clean(request.Source) ?? PostingMapping.ManualSource, request.Url, now);
 
         Guid? applicationId = null;

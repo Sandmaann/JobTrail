@@ -13,6 +13,7 @@ internal sealed class CompanyConfiguration : IEntityTypeConfiguration<Company>
         builder.Property(c => c.Id).ValueGeneratedNever();
         builder.Property(c => c.Name).IsRequired();
         builder.Property(c => c.NormalizedName).IsRequired();
+        builder.PrimitiveCollection(c => c.Aliases).IsRequired();
         builder.Property(c => c.Kind).HasConversion<string>();
         builder.Property(c => c.ArchivedAt).AsSortableTimestamp();
         builder.HasIndex(c => c.NormalizedName);

@@ -21,6 +21,11 @@ public sealed class Company : ArchivableEntity
     /// <summary>See <see cref="CompanyName.Normalize"/>; used to find existing companies.</summary>
     public string NormalizedName { get; private set; } = string.Empty;
 
+    /// <summary>
+    /// Normalized names of companies merged into this one; fetched postings with these names are matched to this company.
+    /// </summary>
+    public IReadOnlyList<string> Aliases { get; private set; } = [];
+
     public CompanyKind Kind { get; private set; }
 
     public string? Location { get; private set; }
@@ -38,9 +43,20 @@ public sealed class Company : ArchivableEntity
     {
         Name = Guard.Required(name, "Company name");
         NormalizedName = CompanyName.Normalize(Name);
+        Aliases = Aliases.Where(a => a != NormalizedName).ToList();
     }
 
     public void ChangeKind(CompanyKind kind) => Kind = kind;
+
+    /// <summary>Adds normalized names under which this company is also found, e.g. of a company merged into it.</summary>
+    public void AddAliases(IEnumerable<string> normalizedNames)
+    {
+        Aliases = Aliases
+            .Concat(normalizedNames)
+            .Where(n => n.Length > 0 && n != NormalizedName)
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+    }
 
     public void UpdateDetails(CompanyDetails details)
     {

@@ -1,4 +1,6 @@
 import { TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
+import { of } from 'rxjs';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { API_CLIENT } from '../api/api-client';
 import { de } from '../i18n/de';
@@ -15,6 +17,8 @@ const posting = {
   description: 'Build things.',
   createdAt: '2026-12-01T10:00:00Z',
   archivedAt: null,
+  status: 'Interesting',
+  score: null,
   sightings: [
     {
       id: 's1',
@@ -34,7 +38,7 @@ function api(): FakeApiClient {
     });
 }
 
-async function render(fake: FakeApiClient) {
+async function render(fake: FakeApiClient, confirmed = true) {
   TestBed.configureTestingModule({
     imports: [PostingDetailPage],
     providers: [
@@ -46,6 +50,9 @@ async function render(fake: FakeApiClient) {
       },
     ],
   });
+  const open = vi.spyOn(TestBed.inject(MatDialog), 'open').mockReturnValue({
+    afterClosed: () => of(confirmed),
+  } as ReturnType<MatDialog['open']>);
   const fixture = TestBed.createComponent(PostingDetailPage);
   const settle = async () => {
     await fixture.whenStable();
@@ -55,7 +62,11 @@ async function render(fake: FakeApiClient) {
   await settle();
   const element = fixture.nativeElement as HTMLElement;
   const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
-  return { element, settle, navigate };
+  const chooseCompany = async (id: string) => {
+    fixture.componentInstance['moveTo'].setValue(id);
+    await settle();
+  };
+  return { element, settle, navigate, open, chooseCompany };
 }
 
 describe('PostingDetailPage', () => {
@@ -106,5 +117,68 @@ describe('PostingDetailPage', () => {
     const { element } = await render(fake);
 
     expect(element.textContent).toContain(de.errors.not_found);
+  });
+
+  describe('assign to another company', () => {
+    function moving(previousCompanyIsEmpty: boolean): FakeApiClient {
+      return api()
+        .on('GET', '/api/companies', {
+          status: 200,
+          data: [
+            { id: 'company-1', name: 'Example Software GmbH', kind: 'Employer' },
+            { id: 'company-2', name: 'Example Holding', kind: 'Employer' },
+          ],
+        })
+        .on('POST', '/api/postings/{id}/move', {
+          status: 200,
+          data: {
+            posting: { ...posting, companyId: 'company-2' },
+            previousCompanyId: 'company-1',
+            previousCompanyIsEmpty,
+          },
+        })
+        .on('DELETE', '/api/companies/{id}', { status: 204 });
+    }
+
+    it('moves the posting and offers to delete the empty old company', async () => {
+      const fake = moving(true);
+      const { element, settle, chooseCompany, open } = await render(fake);
+
+      element.querySelector<HTMLButtonElement>('button.start-move')!.click();
+      await settle();
+      await chooseCompany('company-2');
+      element.querySelector<HTMLButtonElement>('button.move')!.click();
+      await settle();
+
+      const move = fake.calls.find((c) => c.path === '/api/postings/{id}/move');
+      expect(move?.body).toEqual({ companyId: 'company-2' });
+      expect(element.querySelector('a.company')?.textContent).toContain('Example Holding');
+      expect(open).toHaveBeenCalledOnce();
+      const deleted = fake.calls.find((c) => c.method === 'DELETE');
+      expect(deleted?.params?.path).toEqual({ id: 'company-1' });
+    });
+
+    it('does not offer deleting when the old company still has records', async () => {
+      const fake = moving(false);
+      const { element, settle, chooseCompany, open } = await render(fake);
+
+      element.querySelector<HTMLButtonElement>('button.start-move')!.click();
+      await settle();
+      await chooseCompany('company-2');
+      element.querySelector<HTMLButtonElement>('button.move')!.click();
+      await settle();
+
+      expect(open).not.toHaveBeenCalled();
+      expect(fake.calls.some((c) => c.method === 'DELETE')).toBe(false);
+    });
+
+    it('lists only the other companies', async () => {
+      const { element, settle } = await render(moving(false));
+
+      element.querySelector<HTMLButtonElement>('button.start-move')!.click();
+      await settle();
+
+      expect(element.querySelector('.move-panel')).not.toBeNull();
+    });
   });
 });

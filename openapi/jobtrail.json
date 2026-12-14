@@ -492,6 +492,67 @@
         }
       }
     },
+    "/api/companies/{id}/merge": {
+      "post": {
+        "tags": [
+          "Companies"
+        ],
+        "operationId": "MergeCompany",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MergeCompaniesInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/companies/{id}/contacts": {
       "post": {
         "tags": [
@@ -1828,6 +1889,67 @@
         }
       }
     },
+    "/api/postings/{id}/move": {
+      "post": {
+        "tags": [
+          "Postings"
+        ],
+        "operationId": "MovePosting",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MovePostingInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MovePostingResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/import/preview": {
       "post": {
         "tags": [
@@ -2566,7 +2688,9 @@
           "Captured",
           "LoggedIn",
           "LoginFailed",
-          "Revoked"
+          "Revoked",
+          "Merged",
+          "Moved"
         ]
       },
       "ActivityArea": {
@@ -4873,6 +4997,57 @@
             "type": "boolean"
           }
         }
+      },
+      "MergeCompaniesInput": {
+        "required": [
+          "sourceId",
+          "result"
+        ],
+        "type": "object",
+        "properties": {
+          "sourceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "result": {
+            "$ref": "#/components/schemas/CompanyInput"
+          }
+        },
+        "description": "Merges the company `SourceId` into the company of the route. `Result` holds the field values chosen in the\ncomparison; contacts, postings and applications move over and the source company is deleted."
+      },
+      "MovePostingInput": {
+        "required": [
+          "companyId"
+        ],
+        "type": "object",
+        "properties": {
+          "companyId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "description": "Assigns a posting, with its sightings and applications, to another existing company."
+      },
+      "MovePostingResult": {
+        "required": [
+          "posting",
+          "previousCompanyId",
+          "previousCompanyIsEmpty"
+        ],
+        "type": "object",
+        "properties": {
+          "posting": {
+            "$ref": "#/components/schemas/JobPostingResponse"
+          },
+          "previousCompanyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "previousCompanyIsEmpty": {
+            "type": "boolean"
+          }
+        },
+        "description": "The moved posting. `PreviousCompanyIsEmpty` is true when the old company has no contacts, postings or applications\nleft, so the UI can offer to delete it."
       },
       "NewCompanyInput": {
         "required": [

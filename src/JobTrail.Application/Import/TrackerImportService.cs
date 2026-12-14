@@ -118,7 +118,11 @@ internal sealed partial class TrackerImportService(IJobTrailDbContext db, TimePr
         }
 
         var companies = await db.Companies.IncludeArchived().ToListAsync(cancellationToken);
-        var companiesByKey = companies.GroupBy(c => c.NormalizedName).ToDictionary(g => g.Key, g => g.First());
+        // own names win over aliases of merged companies
+        var companiesByKey = companies.Select(c => (Key: c.NormalizedName, Company: c))
+            .Concat(companies.SelectMany(c => c.Aliases.Select(a => (Key: a, Company: c))))
+            .GroupBy(x => x.Key)
+            .ToDictionary(g => g.Key, g => g.First().Company);
         var mappings = new Dictionary<string, ApplicationStatus>(request.StatusMappings ?? new Dictionary<string, ApplicationStatus>(), StringComparer.OrdinalIgnoreCase);
 
         var applications = await PlanApplicationsAsync(applicationRows, companiesByKey, mappings, cancellationToken);

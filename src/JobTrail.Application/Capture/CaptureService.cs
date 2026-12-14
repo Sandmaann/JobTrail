@@ -249,8 +249,9 @@ internal sealed class CaptureService(
 
         var normalized = CompanyName.Normalize(name);
         return await db.Companies.IncludeArchived()
-            .Where(c => c.NormalizedName == normalized)
-            .OrderBy(c => c.ArchivedAt != null)
+            .Where(c => c.NormalizedName == normalized || c.Aliases.Contains(normalized))
+            .OrderBy(c => c.NormalizedName != normalized)
+            .ThenBy(c => c.ArchivedAt != null)
             .FirstOrDefaultAsync(cancellationToken);
     }
 

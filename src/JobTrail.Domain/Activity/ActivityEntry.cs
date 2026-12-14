@@ -15,6 +15,8 @@ public enum ActivityAction
     LoggedIn,
     LoginFailed,
     Revoked,
+    Merged,
+    Moved,
 }
 
 public enum ActivityArea

@@ -105,4 +105,25 @@ public class CompanyTests
 
         Assert.Equal(DomainErrorCodes.InvalidUrl, error.Code);
     }
+
+    [Fact]
+    public void Aliases_skip_the_own_name_and_duplicates()
+    {
+        var company = new Company("Muster GmbH", CompanyKind.Employer);
+
+        company.AddAliases(["muster", "muster group", "muster group", ""]);
+
+        Assert.Equal(["muster group"], company.Aliases);
+    }
+
+    [Fact]
+    public void Renaming_to_an_alias_removes_it_from_the_aliases()
+    {
+        var company = new Company("Muster GmbH", CompanyKind.Employer);
+        company.AddAliases(["muster group"]);
+
+        company.Rename("Muster Group");
+
+        Assert.Empty(company.Aliases);
+    }
 }

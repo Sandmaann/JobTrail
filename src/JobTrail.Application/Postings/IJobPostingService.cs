@@ -22,5 +22,8 @@ public interface IJobPostingService
     /// <summary>Moves the posting in the inbox: new, interesting or dismissed.</summary>
     Task<JobPostingResponse> ChangeStatusAsync(Guid id, PostingStatus status, CancellationToken cancellationToken);
 
+    /// <summary>Assigns the posting and its applications to another company.</summary>
+    Task<MovePostingResult> MoveAsync(Guid id, MovePostingInput input, CancellationToken cancellationToken);
+
     Task<JobPostingResponse> AddSightingAsync(Guid id, SightingInput input, CancellationToken cancellationToken);
 }

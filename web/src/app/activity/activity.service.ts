@@ -34,6 +34,8 @@ export const activityActions: readonly ActivityAction[] = [
   'LoggedIn',
   'LoginFailed',
   'Revoked',
+  'Merged',
+  'Moved',
 ];
 
 export interface ActivityFilter {

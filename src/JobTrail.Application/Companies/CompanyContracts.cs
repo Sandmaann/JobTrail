@@ -42,6 +42,12 @@ public sealed record CompanyInput(
     string? Notes = null,
     int? Rating = null);
 
+/// <summary>
+/// Merges the company <c>SourceId</c> into the company of the route. <c>Result</c> holds the field values chosen in the
+/// comparison; contacts, postings and applications move over and the source company is deleted.
+/// </summary>
+public sealed record MergeCompaniesInput(Guid SourceId, CompanyInput Result);
+
 public sealed record ContactInput(
     string Name,
     string? Role = null,

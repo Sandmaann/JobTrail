@@ -16,6 +16,9 @@
           {{ t.common.archive }}
         </button>
       }
+      <a mat-button class="merge" [routerLink]="['/companies', c.id, 'merge']">
+        {{ t.companyDetail.merge }}
+      </a>
       @if (canDelete()) {
         <button mat-button type="button" class="delete" (click)="remove()">
           {{ t.common.delete }}

@@ -24,6 +24,15 @@
       <button
         mat-button
         type="button"
+        class="start-move"
+        [disabled]="busy()"
+        (click)="startMove(p)"
+      >
+        {{ t.postingDetail.move }}
+      </button>
+      <button
+        mat-button
+        type="button"
         class="archive"
         [disabled]="busy()"
         (click)="toggleArchive(p)"
@@ -35,6 +44,32 @@
 
   @if (error(); as message) {
     <p class="error" role="alert">{{ message }}</p>
+  }
+
+  @if (moveTargets(); as targets) {
+    <section class="move-panel">
+      <mat-form-field>
+        <mat-label>{{ t.postingDetail.moveTo }}</mat-label>
+        <mat-select [formControl]="moveTo">
+          @for (c of targets; track c.id) {
+            <mat-option [value]="c.id">{{ c.name }}</mat-option>
+          }
+        </mat-select>
+        <mat-hint>{{ t.postingDetail.moveHint }}</mat-hint>
+      </mat-form-field>
+      <button
+        mat-flat-button
+        type="button"
+        class="move"
+        [disabled]="busy() || !moveTo.value"
+        (click)="move(p)"
+      >
+        {{ t.postingDetail.moveConfirm }}
+      </button>
+      <button mat-button type="button" class="cancel-move" (click)="cancelMove()">
+        {{ t.common.cancel }}
+      </button>
+    </section>
   }
 
   <app-posting-card [posting]="p" (changed)="posting.set($event)" />

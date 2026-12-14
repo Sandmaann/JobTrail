@@ -70,6 +70,10 @@ export const routes: Routes = [
     canActivate: [authGuard],
   },
   {
+    path: 'companies/:id/merge',
+    loadComponent: () => import('./companies/merge-company-page').then((m) => m.MergeCompanyPage),
+  },
+  {
     path: 'companies/:id',
     loadComponent: () => import('./companies/company-detail-page').then((m) => m.CompanyDetailPage),
     canActivate: [authGuard],

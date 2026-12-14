@@ -22,7 +22,7 @@ This page describes JobTrail's security model and the results of the security re
 | AI input and output | ok, residual risk described |
 | Alert mails and web research | ok, residual risk described |
 | Secrets and logs | ok |
-| HTTP headers | missing → #134 |
+| HTTP headers | ok (added in #134) |
 | HTTPS behind a reverse proxy | not supported yet, see below |
 | Docker | can be hardened → #136 |
 | Dependencies | ok, no known vulnerabilities |
@@ -91,7 +91,14 @@ Posting texts, web pages and alert mails come from others and can contain instru
 
 ### HTTP headers
 
-**Gap → #134:** the app sends no Content-Security-Policy, no `frame-ancestors` (clickjacking), no `X-Content-Type-Options` and no `Referrer-Policy`. Without them, a hostile page could show the app in a frame and trick a click, and an injected script would have no second barrier.
+Every response carries:
+
+- `Content-Security-Policy`: everything only from the app's own origin. Scripts come only from files; the production build turns off critical CSS inlining, so `index.html` has no inline script. Inline styles are allowed, because Angular and Angular Material add them at runtime. `frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'self'` and `form-action 'self'` are set too.
+- `X-Frame-Options: DENY`, for older browsers: no page may show the app in a frame (clickjacking).
+- `X-Content-Type-Options: nosniff`
+- `Referrer-Policy: no-referrer`: links to postings do not tell the employer's site where you came from.
+
+(Added in #134; before, none of these headers were sent.)
 
 ### HTTPS behind a reverse proxy
 

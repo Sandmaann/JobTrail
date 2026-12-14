@@ -1,9 +1,10 @@
 using JobTrail.Domain.Activity;
 using JobTrail.Domain.Ai;
 using JobTrail.Domain.Applications;
+using JobTrail.Domain.Budgets;
 using JobTrail.Domain.Companies;
+using JobTrail.Domain.Mail;
 using JobTrail.Domain.Postings;
-using JobTrail.Domain.Scoring;
 using JobTrail.Domain.Search;
 using JobTrail.Domain.Sources;
 using JobTrail.Domain.Tokens;
@@ -35,7 +36,13 @@ public interface IJobTrailDbContext
 
     DbSet<FetchRun> FetchRuns { get; }
 
-    DbSet<ScoringDay> ScoringDays { get; }
+    DbSet<AiBudgetDay> AiBudgetDays { get; }
+
+    DbSet<MailRun> MailRuns { get; }
+
+    DbSet<ProcessedMail> ProcessedMails { get; }
+
+    DbSet<MailSettings> MailSettings { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

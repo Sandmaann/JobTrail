@@ -75,6 +75,28 @@ public sealed class DatabaseMigrationTests : IDisposable
         Assert.Equal(["Interesting"], await QueryAsync("SELECT Status FROM JobPostings"));
     }
 
+    [Fact]
+    public async Task Scoring_counts_move_to_the_ai_budgets()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var options = new DbContextOptionsBuilder<JobTrailDbContext>()
+            .UseSqlite(SqliteConnectionStrings.ForDataDirectory(_data.Path))
+            .Options;
+        await using (var db = new JobTrailDbContext(options))
+        {
+            await db.GetService<IMigrator>().MigrateAsync("20261214101519_AddScoringDays", ct);
+        }
+
+        await ExecuteAsync("INSERT INTO ScoringDays (Day, Used, \"Limit\") VALUES ('2026-12-14', 12, 60);");
+
+        await using (var db = new JobTrailDbContext(options))
+        {
+            await db.Database.MigrateAsync(ct);
+        }
+
+        Assert.Equal(["2026-12-14|Scoring|12|60"], await QueryAsync("SELECT Day || '|' || Kind || '|' || Used || '|' || \"Limit\" FROM AiBudgetDays"));
+    }
+
     private async Task ExecuteAsync(string sql)
     {
         await using var connection = new SqliteConnection($"Data Source={_data.DatabaseFile}");

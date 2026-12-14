@@ -1,25 +1,17 @@
 using System.Text.Json;
 using JobTrail.Application.Ai;
+using JobTrail.Application.Budgets;
 using JobTrail.Application.Persistence;
+using JobTrail.Domain.Budgets;
 using JobTrail.Domain.Postings;
-using JobTrail.Domain.Scoring;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 
 namespace JobTrail.Application.Scoring;
 
-/// <summary>AI scoring of new postings against the search profile, within a daily limit.</summary>
+/// <summary>AI scoring of new postings against the search profile, within the daily scoring limit.</summary>
 public interface IScoringService
 {
-    Task<ScoringStatus> GetStatusAsync(CancellationToken cancellationToken);
-
-    /// <summary>Allows <see cref="ScoreMoreInput.Count"/> more scoring calls today; the worker picks them up on its next run.</summary>
-    Task<ScoringStatus> ScoreMoreAsync(ScoreMoreInput input, CancellationToken cancellationToken);
-
-    /// <summary>Sets the limit for today only.</summary>
-    Task<ScoringStatus> SetTodayLimitAsync(TodayLimitInput input, CancellationToken cancellationToken);
-
     /// <summary>
     /// Scores unscored new postings, newest first, as far as today's limit allows. Does nothing without AI. Stops at the
     /// first failed call; the posting is tried again on the next run. Returns the number of scored postings.
@@ -30,38 +22,11 @@ public interface IScoringService
 internal sealed partial class ScoringService(
     IJobTrailDbContext db,
     IAiClient ai,
-    IOptions<ScoringOptions> options,
+    IAiBudgets budgets,
     TimeProvider time,
     ILogger<ScoringService> logger) : IScoringService
 {
-    /// <summary>Days kept for the record of used calls.</summary>
-    private const int KeepDays = 30;
-
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
-    private readonly int _dailyLimit = options.Value.DailyLimit;
-
-    public async Task<ScoringStatus> GetStatusAsync(CancellationToken cancellationToken)
-    {
-        var today = Today();
-        var day = await db.ScoringDays.FindAsync([today], cancellationToken) ?? new ScoringDay(today);
-        return await StatusAsync(day, cancellationToken);
-    }
-
-    public async Task<ScoringStatus> ScoreMoreAsync(ScoreMoreInput input, CancellationToken cancellationToken)
-    {
-        var day = await TodayAsync(cancellationToken);
-        day.Allow(input.Count, _dailyLimit);
-        await db.SaveChangesAsync(cancellationToken);
-        return await StatusAsync(day, cancellationToken);
-    }
-
-    public async Task<ScoringStatus> SetTodayLimitAsync(TodayLimitInput input, CancellationToken cancellationToken)
-    {
-        var day = await TodayAsync(cancellationToken);
-        day.SetLimit(input.Limit);
-        await db.SaveChangesAsync(cancellationToken);
-        return await StatusAsync(day, cancellationToken);
-    }
 
     public async Task<int> ScoreDueAsync(CancellationToken cancellationToken)
     {
@@ -70,9 +35,10 @@ internal sealed partial class ScoringService(
             return 0;
         }
 
-        var day = await TodayAsync(cancellationToken);
-        await db.ScoringDays.Where(d => d.Day < day.Day.AddDays(-KeepDays)).ExecuteDeleteAsync(cancellationToken);
-        var remaining = day.Remaining(_dailyLimit);
+        await budgets.PruneAsync(cancellationToken);
+        var day = await budgets.TodayAsync(AiBudgetKind.Scoring, cancellationToken);
+        var dailyLimit = budgets.DailyLimit(AiBudgetKind.Scoring);
+        var remaining = day.Remaining(dailyLimit);
         var profile = await db.SearchProfiles.AsNoTracking().FirstOrDefaultAsync(cancellationToken);
         if (remaining == 0 || profile is null)
         {
@@ -105,7 +71,7 @@ internal sealed partial class ScoringService(
             await db.SaveChangesAsync(cancellationToken);
         }
 
-        var left = day.Remaining(_dailyLimit);
+        var left = day.Remaining(dailyLimit);
         if (scored > 0)
         {
             LogScored(scored, left);
@@ -153,24 +119,6 @@ internal sealed partial class ScoringService(
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     private IQueryable<JobPosting> Unscored() => db.JobPostings.Where(p => p.Status == PostingStatus.New && p.ScoredAt == null);
-
-    private async Task<ScoringDay> TodayAsync(CancellationToken cancellationToken)
-    {
-        var today = Today();
-        if (await db.ScoringDays.FindAsync([today], cancellationToken) is { } day)
-        {
-            return day;
-        }
-
-        day = new ScoringDay(today);
-        db.ScoringDays.Add(day);
-        return day;
-    }
-
-    private async Task<ScoringStatus> StatusAsync(ScoringDay day, CancellationToken cancellationToken) =>
-        new(day.Day, day.EffectiveLimit(_dailyLimit), _dailyLimit, day.Used, await Unscored().CountAsync(cancellationToken), ai.GetStatus().Available);
-
-    private DateOnly Today() => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(time.GetUtcNow(), time.LocalTimeZone).DateTime);
 
     private sealed record Answer(int? Score, string? Reasoning, string? Gaps);
 

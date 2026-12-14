@@ -4,7 +4,9 @@ import type { components } from '../api/schema';
 import { apiCall, type ApiResult } from '../shared/api-result';
 
 export type InboxPosting = components['schemas']['InboxPosting'];
-export type ScoringStatus = components['schemas']['ScoringStatus'];
+export type AiBudgets = components['schemas']['AiBudgetsResponse'];
+export type AiBudgetStatus = components['schemas']['AiBudgetStatus'];
+export type AiBudgetKind = AiBudgetStatus['kind'];
 export type PostingStatus = InboxPosting['status'];
 
 /** Postings fetched by the worker, their status, the AI scoring budget, and the count for the navigation. */
@@ -37,15 +39,22 @@ export class InboxService {
     );
   }
 
-  scoring(): Promise<ApiResult<ScoringStatus>> {
-    return apiCall(() => this.api.GET('/api/scoring'));
+  budgets(): Promise<ApiResult<AiBudgets>> {
+    return apiCall(() => this.api.GET('/api/ai-budgets'));
   }
 
-  scoreMore(count: number): Promise<ApiResult<ScoringStatus>> {
-    return apiCall(() => this.api.POST('/api/scoring/more', { body: { count } }));
+  allowMore(kind: AiBudgetKind, count: number): Promise<ApiResult<AiBudgets>> {
+    return apiCall(() =>
+      this.api.POST('/api/ai-budgets/{kind}/more', { params: { path: { kind } }, body: { count } }),
+    );
   }
 
-  setTodayLimit(limit: number): Promise<ApiResult<ScoringStatus>> {
-    return apiCall(() => this.api.PUT('/api/scoring/today-limit', { body: { limit } }));
+  setTodayLimit(kind: AiBudgetKind, limit: number): Promise<ApiResult<AiBudgets>> {
+    return apiCall(() =>
+      this.api.PUT('/api/ai-budgets/{kind}/today-limit', {
+        params: { path: { kind } },
+        body: { limit },
+      }),
+    );
   }
 }

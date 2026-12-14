@@ -1,16 +1,16 @@
+using JobTrail.Domain.Budgets;
 using JobTrail.Domain.Common;
-using JobTrail.Domain.Scoring;
 
-namespace JobTrail.Domain.Tests.Scoring;
+namespace JobTrail.Domain.Tests.Budgets;
 
-public class ScoringDayTests
+public class AiBudgetDayTests
 {
     private static readonly DateOnly Today = new(2026, 12, 14);
 
     [Fact]
     public void Remaining_uses_the_daily_limit_until_one_is_set_for_the_day()
     {
-        var day = new ScoringDay(Today);
+        var day = new AiBudgetDay(Today, AiBudgetKind.Scoring);
         day.CountCall();
         day.CountCall();
 
@@ -27,7 +27,7 @@ public class ScoringDayTests
     [InlineData(5, 7, 10, 17)]
     public void Allow_adds_calls_to_what_is_left_now(int dailyLimit, int used, int count, int expectedLimit)
     {
-        var day = new ScoringDay(Today);
+        var day = new AiBudgetDay(Today, AiBudgetKind.Scoring);
         for (var i = 0; i < used; i++)
         {
             day.CountCall();
@@ -43,12 +43,12 @@ public class ScoringDayTests
     [InlineData(1001)]
     public void Limit_must_be_in_range(int limit)
     {
-        Assert.Equal(DomainErrorCodes.OutOfRange, Assert.Throws<DomainException>(() => new ScoringDay(Today).SetLimit(limit)).Code);
+        Assert.Equal(DomainErrorCodes.OutOfRange, Assert.Throws<DomainException>(() => new AiBudgetDay(Today, AiBudgetKind.Scoring).SetLimit(limit)).Code);
     }
 
     [Fact]
     public void Allow_needs_at_least_one()
     {
-        Assert.Throws<DomainException>(() => new ScoringDay(Today).Allow(0, 50));
+        Assert.Throws<DomainException>(() => new AiBudgetDay(Today, AiBudgetKind.Scoring).Allow(0, 50));
     }
 }

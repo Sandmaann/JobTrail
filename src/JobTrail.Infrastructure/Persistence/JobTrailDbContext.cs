@@ -3,9 +3,10 @@ using JobTrail.Application.Persistence;
 using JobTrail.Domain.Activity;
 using JobTrail.Domain.Ai;
 using JobTrail.Domain.Applications;
+using JobTrail.Domain.Budgets;
 using JobTrail.Domain.Companies;
+using JobTrail.Domain.Mail;
 using JobTrail.Domain.Postings;
-using JobTrail.Domain.Scoring;
 using JobTrail.Domain.Search;
 using JobTrail.Domain.Sources;
 using JobTrail.Domain.Tokens;
@@ -40,7 +41,13 @@ public sealed class JobTrailDbContext(DbContextOptions<JobTrailDbContext> option
 
     public DbSet<FetchRun> FetchRuns => Set<FetchRun>();
 
-    public DbSet<ScoringDay> ScoringDays => Set<ScoringDay>();
+    public DbSet<AiBudgetDay> AiBudgetDays => Set<AiBudgetDay>();
+
+    public DbSet<MailRun> MailRuns => Set<MailRun>();
+
+    public DbSet<ProcessedMail> ProcessedMails => Set<ProcessedMail>();
+
+    public DbSet<MailSettings> MailSettings => Set<MailSettings>();
 
     public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {

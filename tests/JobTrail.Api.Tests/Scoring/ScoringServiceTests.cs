@@ -1,7 +1,9 @@
 using System.Text.Json;
 using JobTrail.Api.Tests.Ai;
 using JobTrail.Application.Ai;
+using JobTrail.Application.Budgets;
 using JobTrail.Application.Scoring;
+using JobTrail.Domain.Budgets;
 using JobTrail.Domain.Companies;
 using JobTrail.Domain.Postings;
 using JobTrail.Domain.Search;
@@ -84,7 +86,7 @@ public sealed class ScoringServiceTests : IAsyncLifetime
 
         await using (var db = _database.CreateContext())
         {
-            var status = await Service(db, provider, 1).ScoreMoreAsync(new ScoreMoreInput(2), Ct);
+            var status = Scoring(await Budgets(db, provider, 1).AllowMoreAsync(AiBudgetKind.Scoring, new AllowMoreInput(2), Ct));
             Assert.Equal((3, 1, 1), (status.Limit, status.Used, status.DailyLimit));
         }
 
@@ -92,7 +94,7 @@ public sealed class ScoringServiceTests : IAsyncLifetime
 
         await using (var db = _database.CreateContext())
         {
-            await Service(db, provider, 1).SetTodayLimitAsync(new TodayLimitInput(4), Ct);
+            await Budgets(db, provider, 1).SetTodayLimitAsync(AiBudgetKind.Scoring, new TodayLimitInput(4), Ct);
         }
 
         Assert.Equal(1, await ScoreAsync(provider, dailyLimit: 1));
@@ -113,8 +115,8 @@ public sealed class ScoringServiceTests : IAsyncLifetime
 
         Assert.Empty(provider.Requests);
         await using var db = _database.CreateContext();
-        var status = await Service(db, provider).GetStatusAsync(Ct);
-        Assert.Equal((false, 1, 0), (status.AiAvailable, status.Waiting, status.Used));
+        var response = await Budgets(db, provider).GetAsync(Ct);
+        Assert.Equal((false, 1, 0), (response.AiAvailable, Scoring(response).Waiting, Scoring(response).Used));
     }
 
     [Fact]
@@ -194,15 +196,18 @@ public sealed class ScoringServiceTests : IAsyncLifetime
     private async Task<(int Limit, int Used, int Waiting)> StatusAsync(int dailyLimit = 50)
     {
         await using var db = _database.CreateContext();
-        var status = await Service(db, new FakeAiProvider(), dailyLimit).GetStatusAsync(Ct);
+        var status = Scoring(await Budgets(db, new FakeAiProvider(), dailyLimit).GetAsync(Ct));
         return (status.Limit, status.Used, status.Waiting);
     }
 
-    private ScoringService Service(JobTrailDbContext db, IAiProvider provider, int dailyLimit = 50) =>
-        new(
-            db,
-            new AiClient(provider, db, _time, NullLogger<AiClient>.Instance),
-            Options.Create(new ScoringOptions { DailyLimit = dailyLimit }),
-            _time,
-            NullLogger<ScoringService>.Instance);
+    private static AiBudgetStatus Scoring(AiBudgetsResponse response) => response.Budgets.Single(b => b.Kind == AiBudgetKind.Scoring);
+
+    private AiBudgetService Budgets(JobTrailDbContext db, IAiProvider provider, int dailyLimit = 50) =>
+        new(db, new AiClient(provider, db, _time, NullLogger<AiClient>.Instance), Options.Create(new AiBudgetOptions { Scoring = dailyLimit }), _time);
+
+    private ScoringService Service(JobTrailDbContext db, IAiProvider provider, int dailyLimit = 50)
+    {
+        var ai = new AiClient(provider, db, _time, NullLogger<AiClient>.Instance);
+        return new(db, ai, Budgets(db, provider, dailyLimit), _time, NullLogger<ScoringService>.Instance);
+    }
 }

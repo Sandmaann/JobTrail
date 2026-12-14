@@ -12,7 +12,8 @@ x-dotnet-env: &dotnet-env
   Ai__Claude__Model: ${JOBTRAIL_AI_CLAUDE_MODEL:-claude-haiku-5-5}
   # The app uses the key for capture, the worker for scoring new postings.
   Ai__Claude__ApiKey: ${JOBTRAIL_AI_CLAUDE_API_KEY:-}
-  Scoring__DailyLimit: ${JOBTRAIL_SCORING_DAILY_LIMIT:-50}
+  AiBudgets__Scoring: ${JOBTRAIL_SCORING_DAILY_LIMIT:-50}
+  AiBudgets__MailExtraction: ${JOBTRAIL_MAIL_DAILY_LIMIT:-20}
 
 services:
   app:
@@ -49,6 +50,7 @@ services:
       <<: *dotnet-env
       Worker__Jobs__FetchPostings__Cron: "${JOBTRAIL_FETCH_CRON:-0 7,12,17 * * *}"
       Worker__Jobs__ScorePostings__Cron: "${JOBTRAIL_SCORING_CRON:-*/10 * * * *}"
+      Worker__Jobs__FetchAlertMails__Cron: "${JOBTRAIL_MAIL_CRON:-*/30 * * * *}"
       Mail__Imap__Host: ${JOBTRAIL_MAIL_IMAP_HOST:-}
       Mail__Imap__Port: ${JOBTRAIL_MAIL_IMAP_PORT:-993}
       Mail__Imap__Security: ${JOBTRAIL_MAIL_IMAP_SECURITY:-Tls}

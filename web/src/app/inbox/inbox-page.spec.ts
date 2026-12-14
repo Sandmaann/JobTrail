@@ -4,7 +4,7 @@ import { API_CLIENT } from '../api/api-client';
 import { de } from '../i18n/de';
 import { FakeApiClient } from '../testing/fake-api-client';
 import { InboxPage } from './inbox-page';
-import type { InboxPosting, ScoringStatus } from './inbox.service';
+import type { AiBudgets, InboxPosting } from './inbox.service';
 
 const scored: InboxPosting = {
   id: 'posting-1',
@@ -43,14 +43,23 @@ const dismissed: InboxPosting = {
   filter: { reason: 'ExcludedWord', detail: 'Praktikum' },
 };
 
-const status: ScoringStatus = {
-  day: '2026-12-14',
-  limit: 50,
-  dailyLimit: 50,
-  used: 12,
-  waiting: 3,
-  aiAvailable: true,
-};
+function budgets(scoringLimit = 50, aiAvailable = true): AiBudgets {
+  return {
+    aiAvailable,
+    budgets: [
+      {
+        kind: 'Scoring',
+        day: '2026-12-14',
+        limit: scoringLimit,
+        dailyLimit: 50,
+        used: 12,
+        waiting: 3,
+      },
+      { kind: 'MailExtraction', day: '2026-12-14', limit: 20, dailyLimit: 20, used: 0, waiting: 0 },
+      { kind: 'Research', day: '2026-12-14', limit: 20, dailyLimit: 20, used: 0, waiting: 0 },
+    ],
+  };
+}
 
 function api(items: () => InboxPosting[] = () => [scored, unscored]): FakeApiClient {
   return new FakeApiClient()
@@ -59,7 +68,7 @@ function api(items: () => InboxPosting[] = () => [scored, unscored]): FakeApiCli
       data: init.params?.query?.['dismissed'] ? [dismissed] : items(),
     }))
     .on('GET', '/api/postings/inbox/count', { status: 200, data: { new: 2 } })
-    .on('GET', '/api/scoring', { status: 200, data: status })
+    .on('GET', '/api/ai-budgets', { status: 200, data: budgets() })
     .on('GET', '/api/sources/runs', {
       status: 200,
       data: [
@@ -200,13 +209,14 @@ describe('InboxPage', () => {
 
   it('asks the worker to score more or raises today’s limit', async () => {
     const fake = api()
-      .on('POST', '/api/scoring/more', { status: 200, data: { ...status, limit: 60 } })
-      .on('PUT', '/api/scoring/today-limit', { status: 200, data: { ...status, limit: 80 } });
+      .on('POST', '/api/ai-budgets/{kind}/more', { status: 200, data: budgets(60) })
+      .on('PUT', '/api/ai-budgets/{kind}/today-limit', { status: 200, data: budgets(80) });
     const { element, settle } = await render(fake);
 
     click(element, 'button.score-more');
     await settle();
-    expect(fake.calls.find((c) => c.path === '/api/scoring/more')!.body).toEqual({ count: 10 });
+    const more = fake.calls.find((c) => c.path === '/api/ai-budgets/{kind}/more')!;
+    expect([more.params?.path?.['kind'], more.body]).toEqual(['Scoring', { count: 10 }]);
     expect(element.textContent).toContain('Heute 12 von 60 Bewertungen genutzt');
     expect(element.textContent).toContain(de.inbox.scoring.saved);
 
@@ -216,17 +226,14 @@ describe('InboxPage', () => {
     await settle();
     click(element, 'button.set-limit');
     await settle();
-    expect(fake.calls.find((c) => c.path === '/api/scoring/today-limit')!.body).toEqual({
+    expect(fake.calls.find((c) => c.path === '/api/ai-budgets/{kind}/today-limit')!.body).toEqual({
       limit: 80,
     });
     expect(element.textContent).toContain('Tageslimit für heute angepasst (sonst 50).');
   });
 
   it('explains that postings stay unscored without AI', async () => {
-    const fake = api().on('GET', '/api/scoring', {
-      status: 200,
-      data: { ...status, aiAvailable: false },
-    });
+    const fake = api().on('GET', '/api/ai-budgets', { status: 200, data: budgets(50, false) });
     const { element } = await render(fake);
 
     expect(element.textContent).toContain(de.inbox.scoring.noAi);

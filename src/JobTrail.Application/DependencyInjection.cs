@@ -1,9 +1,11 @@
 using JobTrail.Application.Activity;
 using JobTrail.Application.Ai;
 using JobTrail.Application.Applications;
+using JobTrail.Application.Budgets;
 using JobTrail.Application.Capture;
 using JobTrail.Application.Companies;
 using JobTrail.Application.Import;
+using JobTrail.Application.Mail;
 using JobTrail.Application.Postings;
 using JobTrail.Application.Scoring;
 using JobTrail.Application.Search;
@@ -41,6 +43,12 @@ public static class DependencyInjection
         services.AddScoped<IPostingIntake, PostingIntake>();
         services.AddScoped<IPostingFetcher, PostingFetcher>();
         services.AddScoped<IScoringService, ScoringService>();
+        services.AddScoped<AiBudgetService>();
+        services.AddScoped<IAiBudgetService>(sp => sp.GetRequiredService<AiBudgetService>());
+        services.AddScoped<IAiBudgets>(sp => sp.GetRequiredService<AiBudgetService>());
+        services.AddScoped<IMailSettingsService, MailSettingsService>();
+        services.AddScoped<IAlertMailFetcher, AlertMailFetcher>();
+        services.AddScoped<IAlertMailProcessor, PendingAlertMailProcessor>();
         return services;
     }
 }

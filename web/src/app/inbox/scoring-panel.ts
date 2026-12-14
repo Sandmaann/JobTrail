@@ -1,11 +1,19 @@
-import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { de } from '../i18n/de';
 import { problemMessage } from '../shared/problems';
-import { InboxService, type ScoringStatus } from './inbox.service';
+import { InboxService, type AiBudgets } from './inbox.service';
 
 const maxLimit = 1000;
 
@@ -20,8 +28,21 @@ const maxLimit = 1000;
 export class ScoringPanel {
   private readonly service = inject(InboxService);
 
-  readonly status = input.required<ScoringStatus>();
-  readonly changed = output<ScoringStatus>();
+  readonly budgets = input.required<AiBudgets>();
+  readonly changed = output<AiBudgets>();
+
+  /** Only scoring for now; mail extraction and research follow with the alert mails. */
+  protected readonly status = computed(() => {
+    const budgets = this.budgets();
+    const scoring = budgets.budgets.find((b) => b.kind === 'Scoring');
+    return {
+      aiAvailable: budgets.aiAvailable,
+      limit: scoring?.limit ?? 0,
+      dailyLimit: scoring?.dailyLimit ?? 0,
+      used: scoring?.used ?? 0,
+      waiting: scoring?.waiting ?? 0,
+    };
+  });
 
   protected readonly t = de;
   protected readonly busy = signal(false);
@@ -47,18 +68,18 @@ export class ScoringPanel {
 
   protected async scoreMore(): Promise<void> {
     if (this.more.valid) {
-      await this.run(() => this.service.scoreMore(this.more.value));
+      await this.run(() => this.service.allowMore('Scoring', this.more.value));
     }
   }
 
   protected async setLimit(): Promise<void> {
     if (this.limit.valid && this.limit.value !== null) {
       const value = this.limit.value;
-      await this.run(() => this.service.setTodayLimit(value));
+      await this.run(() => this.service.setTodayLimit('Scoring', value));
     }
   }
 
-  private async run(action: () => ReturnType<InboxService['scoring']>): Promise<void> {
+  private async run(action: () => ReturnType<InboxService['budgets']>): Promise<void> {
     if (this.busy()) {
       return;
     }

@@ -24,11 +24,5 @@ public class ScorePostingsJobTests
             Runs++;
             return Task.FromResult(0);
         }
-
-        public Task<ScoringStatus> GetStatusAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
-
-        public Task<ScoringStatus> ScoreMoreAsync(ScoreMoreInput input, CancellationToken cancellationToken) => throw new NotSupportedException();
-
-        public Task<ScoringStatus> SetTodayLimitAsync(TodayLimitInput input, CancellationToken cancellationToken) => throw new NotSupportedException();
     }
 }

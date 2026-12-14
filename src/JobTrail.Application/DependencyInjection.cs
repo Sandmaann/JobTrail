@@ -48,7 +48,7 @@ public static class DependencyInjection
         services.AddScoped<IAiBudgets>(sp => sp.GetRequiredService<AiBudgetService>());
         services.AddScoped<IMailSettingsService, MailSettingsService>();
         services.AddScoped<IAlertMailFetcher, AlertMailFetcher>();
-        services.AddScoped<IAlertMailProcessor, PendingAlertMailProcessor>();
+        services.AddScoped<IAlertMailProcessor, AlertMailProcessor>();
         return services;
     }
 }

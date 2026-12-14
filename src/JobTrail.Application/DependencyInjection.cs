@@ -10,6 +10,7 @@ using JobTrail.Application.Postings;
 using JobTrail.Application.Research;
 using JobTrail.Application.Scoring;
 using JobTrail.Application.Search;
+using JobTrail.Application.ServerLogs;
 using JobTrail.Application.Sources;
 using JobTrail.Application.Tokens;
 using Microsoft.Extensions.DependencyInjection;
@@ -33,6 +34,7 @@ public static class DependencyInjection
         services.AddScoped<ITrackerImportService, TrackerImportService>();
         services.AddScoped<IAiClient, AiClient>();
         services.AddScoped<IAiLogService, AiLogService>();
+        services.AddScoped<IServerLogService, ServerLogService>();
         services.AddScoped<IPostingExtractor, PostingExtractor>();
         services.AddScoped<IPostingPageLoader, PostingPageLoader>();
         services.AddScoped<ICaptureService, CaptureService>();

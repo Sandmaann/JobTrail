@@ -13,11 +13,14 @@ using JobTrail.Api.Import;
 using JobTrail.Api.Mail;
 using JobTrail.Api.Search;
 using JobTrail.Api.Security;
+using JobTrail.Api.ServerLogs;
 using JobTrail.Api.Sources;
 using JobTrail.Api.Spa;
 using JobTrail.Api.Tokens;
 using JobTrail.Application;
+using JobTrail.Domain.ServerLogs;
 using JobTrail.Infrastructure;
+using JobTrail.Infrastructure.Logging;
 using JobTrail.Infrastructure.Persistence;
 using JobTrail.Infrastructure.Storage;
 using Microsoft.OpenApi;
@@ -37,6 +40,7 @@ if (isGeneratingOpenApiDocument)
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddApplication();
 builder.Services.AddAuth();
+builder.Services.AddServerLog(builder.Configuration, ServerLogSource.App);
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ServiceExceptionHandler>();
 
@@ -98,6 +102,7 @@ app.MapSearchProfileEndpoints();
 app.MapSourceEndpoints();
 app.MapBudgetEndpoints();
 app.MapMailEndpoints();
+app.MapServerLogEndpoints();
 app.MapSpaFallback();
 
 if (!isGeneratingOpenApiDocument)

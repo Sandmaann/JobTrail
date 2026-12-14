@@ -8,6 +8,7 @@ using JobTrail.Domain.Companies;
 using JobTrail.Domain.Mail;
 using JobTrail.Domain.Postings;
 using JobTrail.Domain.Search;
+using JobTrail.Domain.ServerLogs;
 using JobTrail.Domain.Sources;
 using JobTrail.Domain.Tokens;
 using Microsoft.AspNetCore.Identity;
@@ -48,6 +49,8 @@ public sealed class JobTrailDbContext(DbContextOptions<JobTrailDbContext> option
     public DbSet<ProcessedMail> ProcessedMails => Set<ProcessedMail>();
 
     public DbSet<MailSettings> MailSettings => Set<MailSettings>();
+
+    public DbSet<ServerLogEntry> ServerLogEntries => Set<ServerLogEntry>();
 
     public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {

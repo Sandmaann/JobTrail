@@ -828,6 +828,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/server-log": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Entries, newest first; filter by minimum level, source and category. */
+        get: operations["ListServerLog"];
+        put?: never;
+        post?: never;
+        /** Deletes all server log entries. */
+        delete: operations["DeleteServerLog"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1663,6 +1681,50 @@ export interface components {
             excludedWords: string[];
             profile: null | string;
         };
+        /** @description One warning or error of the app or the worker. */
+        ServerLogItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            createdAt: string;
+            level: components["schemas"]["ServerLogLevel"];
+            source: components["schemas"]["ServerLogSource"];
+            category: string;
+            message: string;
+            template: null | string;
+            properties: null | {
+                [key: string]: string;
+            };
+            exception: null | string;
+        };
+        /**
+         * @description How serious a server log entry is. Only warnings and worse are kept.
+         * @enum {unknown}
+         */
+        ServerLogLevel: "Warning" | "Error" | "Critical";
+        /**
+         * @description One page of the server log, newest first. `Categories` are all categories in the log (for the filter);
+         *     `RetentionDays` and `MaxEntries` say how much is kept.
+         */
+        ServerLogPage: {
+            items: components["schemas"]["ServerLogItem"][];
+            /** Format: int32 */
+            totalCount: number;
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            categories: string[];
+            /** Format: int32 */
+            retentionDays: number;
+            /** Format: int32 */
+            maxEntries: number;
+        };
+        /**
+         * @description Which process wrote a server log entry.
+         * @enum {unknown}
+         */
+        ServerLogSource: "App" | "Worker";
         SetupRequest: {
             email: string;
             password: string;
@@ -4095,6 +4157,59 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["MailStatus"];
                 };
+            };
+        };
+    };
+    ListServerLog: {
+        parameters: {
+            query?: {
+                minLevel?: components["schemas"]["ServerLogLevel"];
+                source?: components["schemas"]["ServerLogSource"];
+                category?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServerLogPage"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    DeleteServerLog: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

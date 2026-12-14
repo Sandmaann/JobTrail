@@ -9,6 +9,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { de } from '../i18n/de';
 import { SearchProfileSection } from './search-profile-section';
+import { RouterLink } from '@angular/router';
 import { MailSection } from './mail-section';
 import { SourceRunsSection } from './source-runs-section';
 import { confirm } from '../shared/confirm-dialog';
@@ -33,6 +34,7 @@ import {
     MatInputModule,
     MatSelectModule,
     MailSection,
+    RouterLink,
     SearchProfileSection,
     SourceRunsSection,
   ],

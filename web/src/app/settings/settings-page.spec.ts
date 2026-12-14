@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Clipboard } from '@angular/cdk/clipboard';
 import { MatDialog } from '@angular/material/dialog';
+import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { API_CLIENT } from '../api/api-client';
 import { de } from '../i18n/de';
@@ -33,7 +34,7 @@ const revoked: ApiTokenSummary = {
 async function render(fake: FakeApiClient, confirmed = true) {
   TestBed.configureTestingModule({
     imports: [SettingsPage],
-    providers: [{ provide: API_CLIENT, useValue: fake.asClient() }],
+    providers: [provideRouter([]), { provide: API_CLIENT, useValue: fake.asClient() }],
   });
   const open = vi
     .spyOn(TestBed.inject(MatDialog), 'open')
@@ -61,6 +62,16 @@ async function render(fake: FakeApiClient, confirmed = true) {
 }
 
 describe('SettingsPage', () => {
+  it('links to the server log', async () => {
+    const { element } = await render(
+      new FakeApiClient().on('GET', '/api/tokens', { status: 200, data: [] }),
+    );
+
+    const link = element.querySelector<HTMLAnchorElement>('section.server-log a')!;
+    expect(link.getAttribute('href')).toBe('/server-log');
+    expect(link.textContent).toContain(de.settings.serverLog.open);
+  });
+
   it('lists tokens with scope, dates and status', async () => {
     const fake = new FakeApiClient().on('GET', '/api/tokens', {
       status: 200,

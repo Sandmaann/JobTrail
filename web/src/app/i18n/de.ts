@@ -400,6 +400,39 @@ export const de = {
       created: 'Gemerkt am',
     },
   },
+  serverLog: {
+    title: 'Server-Protokoll',
+    intro:
+      'Warnungen und Fehler von App und Worker. Einträge werden nach {days} Tagen gelöscht, höchstens {max} werden behalten.',
+    empty: 'Keine Einträge für diese Auswahl.',
+    deleteAll: 'Protokoll leeren',
+    deleteAllTitle: 'Server-Protokoll leeren?',
+    deleteAllMessage: 'Alle Einträge des Server-Protokolls werden endgültig gelöscht.',
+    previous: 'Zurück',
+    next: 'Weiter',
+    details: 'Details',
+    hideDetails: 'Details ausblenden',
+    template: 'Vorlage',
+    properties: 'Werte',
+    exception: 'Ausnahme',
+    levels: { Warning: 'Warnung', Error: 'Fehler', Critical: 'Kritisch' },
+    sources: { App: 'App', Worker: 'Worker' },
+    filters: {
+      minLevel: 'Stufe',
+      allLevels: 'Warnungen und Fehler',
+      errorsOnly: 'Nur Fehler',
+      source: 'Quelle',
+      category: 'Kategorie',
+      all: 'Alle',
+    },
+    columns: {
+      time: 'Zeitpunkt',
+      level: 'Stufe',
+      source: 'Quelle',
+      category: 'Kategorie',
+      message: 'Meldung',
+    },
+  },
   aiLog: {
     title: 'KI-Protokoll',
     retention:
@@ -475,6 +508,11 @@ export const de = {
       counts: '{fetched} gefunden, {new} neu, {filtered} aussortiert',
       running: 'läuft …',
       failed: 'Fehler: {error}',
+    },
+    serverLog: {
+      title: 'Server-Protokoll',
+      intro: 'Warnungen und Fehler von App und Worker, ohne docker logs.',
+      open: 'Server-Protokoll öffnen',
     },
     mail: {
       title: 'Alert-Mails',

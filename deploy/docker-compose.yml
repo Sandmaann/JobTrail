@@ -16,6 +16,7 @@ x-dotnet-env: &dotnet-env
   AiBudgets__MailExtraction: ${JOBTRAIL_MAIL_DAILY_LIMIT:-20}
   # The worker researches postings in the background, the app on "research now".
   AiBudgets__Research: ${JOBTRAIL_RESEARCH_DAILY_LIMIT:-20}
+  Research__MaxSearches: ${JOBTRAIL_RESEARCH_MAX_SEARCHES:-5}
 
 services:
   app:

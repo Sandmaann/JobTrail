@@ -28,7 +28,7 @@ Off until you add a key:
 2. Copy the *Application ID* and *Application Key* from your account.
 3. Set `JOBTRAIL_SOURCES_ADZUNA_APP_ID` and `JOBTRAIL_SOURCES_ADZUNA_APP_KEY` in `.env` and restart the worker (`docker compose up -d`).
 
-Adzuna delivers only the start of each description; the link leads to the full posting. Because of that, the AI score for Adzuna postings is based on less text, and a required word may be missed.
+Adzuna delivers only the start of each description; the link leads to the full posting. New Adzuna postings are therefore looked up on the employer's website first ([web research](alert-mails.md#web-research)); until then, and if nothing is found, the score is based on less text and a required word may be missed.
 
 ### Switching sources on and off
 
@@ -63,6 +63,8 @@ In the inbox you can, for the current day only:
 The worker picks the change up within 10 minutes. The next day the configured limit applies again.
 
 Costs depend on the model (`JOBTRAIL_AI_CLAUDE_MODEL`) and its prices. The *KI-Protokoll* lists every call with its tokens and estimated cost, so you can see what scoring costs you per day. Without an AI key, postings land in the inbox unscored and nothing fails.
+
+Postings from job alert mails go through the same steps; see [docs/alert-mails.md](alert-mails.md).
 
 ## Terms of use and scraping
 

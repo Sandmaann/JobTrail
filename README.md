@@ -2,20 +2,21 @@
 
 Shukatsu (就活, Japanese for "job hunting") is a self-hosted tool for finding job postings and tracking job applications. It runs as a small Docker Compose setup on a home server or NAS. Your data stays with you: no hosted backend, your own AI API key, your criteria as configuration.
 
-> **Status:** early development (roadmap step 1, foundation). Not usable yet.
+> **Status:** in development. Application tracking, capture with AI, the browser extension and the job inbox work; see the roadmap for what comes next.
 
-## Features (planned)
+## Features
 
 - Track applications, companies, contacts and history (replaces the spreadsheet)
-- Collect job postings from several sources and rank them against your own criteria
-- Keep the right documents with the right application
+- Capture postings from any page with AI, by URL, text or the browser extension
+- Fetch postings from the Bundesagentur für Arbeit and Adzuna, filter them and score them with AI against your search profile, in one inbox ([how it works](docs/job-sources.md))
+- Planned: job alert emails, documents per application, reply drafts
 - Runs on low-end hardware (target: NAS with 2 GB RAM, x86-64)
 
 See [docs/plan.md](docs/plan.md) for the roadmap and architecture.
 
 ## A note on job portals
 
-JobTrail does not scrape job portals. The [browser extension](extension/README.md) reads only the page you are looking at, and only when you click it. Some portals' terms of use forbid extensions that read their content; check the terms of the portals you use.
+JobTrail does not scrape job portals. The worker only uses the interfaces the job sources offer for this, at a low rate, for your own search ([details](docs/job-sources.md#terms-of-use-and-scraping)). The [browser extension](extension/README.md) reads only the page you are looking at, and only when you click it. Some portals' terms of use forbid extensions that read their content; check the terms of the portals you use.
 
 ## Development
 
@@ -52,8 +53,9 @@ The OpenAPI document `openapi/jobtrail.json` is the API contract. It is regenera
 Requirements: Docker with Compose, x86-64, about 650 MB RAM for both containers.
 
 1. Copy `deploy/docker-compose.yml` and `deploy/.env.example` (as `.env`) into a folder on the NAS.
-2. Edit `.env`: port, data folder, and the user/group IDs that own the data folder. For capture with AI, set `JOBTRAIL_AI_CLAUDE_API_KEY` (an Anthropic API key); without it the AI features are off.
+2. Edit `.env`: port, data folder, and the user/group IDs that own the data folder. For capture and scoring with AI, set `JOBTRAIL_AI_CLAUDE_API_KEY` (an Anthropic API key); without it the AI features are off.
 3. `docker compose up -d`, then open `http://<nas>:8080` and create the user.
+4. For the job inbox: set your search profile under *Einstellungen*. Sources, schedules and the scoring limit are explained in [docs/job-sources.md](docs/job-sources.md).
 
 The app is meant for your home network. Do not expose it to the internet; use a VPN (for example Tailscale) for remote access.
 

@@ -47,6 +47,8 @@ services:
     user: "${JOBTRAIL_UID:-1654}:${JOBTRAIL_GID:-1654}"
     environment:
       <<: *dotnet-env
+      Worker__Jobs__FetchPostings__Cron: "${JOBTRAIL_FETCH_CRON:-0 7,12,17 * * *}"
+      Worker__Jobs__ScorePostings__Cron: "${JOBTRAIL_SCORING_CRON:-*/10 * * * *}"
       Sources__Bundesagentur__Enabled: ${JOBTRAIL_SOURCES_BUNDESAGENTUR_ENABLED:-true}
       Sources__Bundesagentur__MaxResultsPerTerm: ${JOBTRAIL_SOURCES_BUNDESAGENTUR_MAX_RESULTS:-100}
       Sources__Adzuna__Enabled: ${JOBTRAIL_SOURCES_ADZUNA_ENABLED:-true}

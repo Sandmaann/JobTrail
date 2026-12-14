@@ -12,6 +12,7 @@ using JobTrail.Api.Health;
 using JobTrail.Api.Import;
 using JobTrail.Api.Mail;
 using JobTrail.Api.Search;
+using JobTrail.Api.Security;
 using JobTrail.Api.Sources;
 using JobTrail.Api.Spa;
 using JobTrail.Api.Tokens;
@@ -64,6 +65,8 @@ builder.Services.AddOpenApi("v1", options =>
 });
 
 var app = builder.Build();
+
+app.UseSecurityHeaders();
 
 app.UseExceptionHandler(new ExceptionHandlerOptions
 {

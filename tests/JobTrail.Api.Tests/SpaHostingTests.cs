@@ -1,4 +1,5 @@
 using System.Net;
+using JobTrail.Api.Security;
 using JobTrail.Api.Tests.Infrastructure;
 using Microsoft.AspNetCore.Hosting;
 
@@ -64,6 +65,24 @@ public sealed class SpaHostingTests : IDisposable
         var response = await GetAsync(path);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("/")]
+    [InlineData("/main-ABCD1234.js")]
+    [InlineData("/api/auth/me")]
+    [InlineData("/api/does-not-exist")]
+    [InlineData("/health/live")]
+    public async Task Every_response_has_the_security_headers(string path)
+    {
+        var response = await GetAsync(path);
+
+        Assert.Equal(SecurityHeaders.ContentSecurityPolicy, string.Join(";", response.Headers.GetValues("Content-Security-Policy")));
+        Assert.Contains("frame-ancestors 'none'", SecurityHeaders.ContentSecurityPolicy, StringComparison.Ordinal);
+        Assert.Contains("script-src 'self';", SecurityHeaders.ContentSecurityPolicy, StringComparison.Ordinal);
+        Assert.Equal("nosniff", Assert.Single(response.Headers.GetValues("X-Content-Type-Options")));
+        Assert.Equal("DENY", Assert.Single(response.Headers.GetValues("X-Frame-Options")));
+        Assert.Equal("no-referrer", Assert.Single(response.Headers.GetValues("Referrer-Policy")));
     }
 
     private Task<HttpResponseMessage> GetAsync(string path) =>

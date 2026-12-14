@@ -94,10 +94,10 @@ Emails, extension and manual input share one AI extraction step instead of per-p
 ## Worker pipeline
 
 1. Fetch from all active providers
-2. Match company (normalized name plus location; uncertain matches become suggestions)
+2. Match company (normalized name or an alias from a merge; duplicates are merged by hand)
 3. Match posting (same URL, or same company with similar title and location → new sighting)
 4. Hard filters without AI (radius, required keywords, exclusions, already seen)
-5. AI scoring for the rest (0–100, reasoning, gaps)
+5. AI scoring for the rest (0–100, reasoning, gaps), within a daily limit
 6. Results go to the inbox
 
 ## Browser extension

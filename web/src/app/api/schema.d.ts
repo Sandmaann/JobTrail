@@ -812,14 +812,14 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/mail/runs/latest": {
+    "/api/mail/status": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["GetLatestMailRun"];
+        get: operations["GetMailStatus"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1546,6 +1546,16 @@ export interface components {
         /** @description Senders whose mails go to the AI; addresses or domains. */
         MailSendersDto: {
             allowedSenders: string[];
+        };
+        /**
+         * @description State of the alert mail source for the settings page. `LatestRun` is null until the worker has read the mailbox
+         *     once (it does not run without IMAP settings); `UnrecognizedTotal` counts the mails moved to the "not recognized"
+         *     folder in the runs kept (90 days).
+         */
+        MailStatus: {
+            latestRun: null | components["schemas"]["MailRunSummary"];
+            /** Format: int32 */
+            unrecognizedTotal: number;
         };
         /**
          * @description Merges the company `SourceId` into the company of the route. `Result` holds the field values chosen in the
@@ -4068,7 +4078,7 @@ export interface operations {
             };
         };
     };
-    GetLatestMailRun: {
+    GetMailStatus: {
         parameters: {
             query?: never;
             header?: never;
@@ -4083,15 +4093,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MailRunSummary"];
+                    "application/json": components["schemas"]["MailStatus"];
                 };
-            };
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };

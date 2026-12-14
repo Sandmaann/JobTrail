@@ -58,8 +58,25 @@ export const de = {
     ai_provider_error: 'Der KI-Anbieter hat einen Fehler gemeldet. Bitte später erneut versuchen.',
     ai_refused: 'Die KI hat die Anfrage abgelehnt.',
     ai_invalid_response: 'Die Antwort der KI war unvollständig. Bitte erneut versuchen.',
+    budget_exhausted:
+      'Das Tageslimit für die Web-Recherche ist aufgebraucht. Du kannst es in der Inbox für heute erhöhen.',
     network: 'Der Server ist nicht erreichbar.',
     unknown: 'Etwas ist schiefgelaufen. Bitte erneut versuchen.',
+  },
+  postingData: {
+    Pending: 'Recherche ausstehend',
+    Found: 'Details gefunden',
+    NotFound: 'Nur Quell-Infos',
+    Contradictory: 'Angaben widersprüchlich',
+    hint: {
+      Pending:
+        'Nur ein kurzer Text aus der Quelle; die KI hat noch nicht nach dem Original gesucht.',
+      Found: 'Das Original wurde gefunden und der volle Text übernommen.',
+      NotFound: 'Kein Original gefunden; die Angaben aus der Quelle wirken plausibel.',
+      Contradictory: 'Die Angaben passen nicht zusammen oder nicht zur gefundenen Seite.',
+    },
+    researchedAt: 'Recherchiert am {date}',
+    researchNow: 'Jetzt recherchieren',
   },
   applicationStatus: {
     Preparing: 'In Vorbereitung',
@@ -344,16 +361,31 @@ export const de = {
       MissingRequiredWord: 'Aussortiert: keines der Pflichtwörter',
       OutsideRadius: 'Aussortiert: {detail} km entfernt',
     },
-    scoring: {
-      title: 'KI-Bewertung',
-      usage: 'Heute {used} von {limit} Bewertungen genutzt · {waiting} Stellen ohne Bewertung',
+    budgets: {
+      title: 'KI-Tageslimits',
+      noAi: 'Keine KI eingerichtet: Alert-Mails bleiben im Postfach, neue Stellen bleiben ohne Recherche und Bewertung.',
       raised: 'Tageslimit für heute angepasst (sonst {daily}).',
-      noAi: 'Keine KI eingerichtet: neue Stellen bleiben ohne Bewertung.',
       moreLabel: 'Anzahl',
-      more: 'Jetzt weitere bewerten',
       limitLabel: 'Limit für heute',
       setLimit: 'Limit setzen',
-      saved: 'Gespeichert. Der Worker bewertet innerhalb von 10 Minuten.',
+      saved: 'Gespeichert. Der Worker übernimmt das bei seinem nächsten Lauf.',
+      kinds: {
+        MailExtraction: {
+          title: 'Alert-Mails lesen',
+          usage: 'Heute {used} von {limit} Mails gelesen · {waiting} warten im Postfach',
+          more: 'Weitere Mails lesen',
+        },
+        Research: {
+          title: 'Web-Recherche',
+          usage: 'Heute {used} von {limit} Recherchen · {waiting} Stellen warten auf Recherche',
+          more: 'Weitere recherchieren',
+        },
+        Scoring: {
+          title: 'Bewertung',
+          usage: 'Heute {used} von {limit} Bewertungen genutzt · {waiting} Stellen ohne Bewertung',
+          more: 'Jetzt weitere bewerten',
+        },
+      },
     },
   },
   savedPostings: {
@@ -443,6 +475,25 @@ export const de = {
       counts: '{fetched} gefunden, {new} neu, {filtered} aussortiert',
       running: 'läuft …',
       failed: 'Fehler: {error}',
+    },
+    mail: {
+      title: 'Alert-Mails',
+      intro:
+        'Der Worker liest ein eigenes Postfach nur für JobTrail. Nur Mails dieser Absender gehen an die KI; alle anderen landen im Ordner „JobTrail/Nicht erkannt“.',
+      noRun:
+        'Noch kein Abruf. Das Postfach wird im Worker eingerichtet (JOBTRAIL_MAIL_IMAP_* in der .env); ohne diese Angaben ist die Quelle aus.',
+      lastRun: 'Letzter Abruf: {date}',
+      running: 'Abruf läuft …',
+      counts:
+        '{read} Mails gefunden, {extracted} von der KI gelesen, {unrecognized} nicht erkannt, {postings} Stellen, davon {new} neu · {waiting} warten auf das Tageslimit',
+      failed: 'Fehler: {error}',
+      unrecognized:
+        'Nicht erkannt in den letzten 90 Tagen: {count} Mails (Ordner „JobTrail/Nicht erkannt“)',
+      senders: 'Erlaubte Absender',
+      sendersHint:
+        'Eine Adresse oder Domain pro Zeile, z. B. „stepstone.de“ oder „jobs@example.com“. Bei weitergeleiteten Mails zählt der ursprüngliche Absender.',
+      save: 'Absender speichern',
+      saved: 'Gespeichert.',
     },
     tokens: {
       title: 'API-Tokens',

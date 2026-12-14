@@ -1,0 +1,76 @@
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { de } from '../i18n/de';
+import { problemMessage } from '../shared/problems';
+import { MailService, type MailRunSummary, type MailStatus } from './mail.service';
+import { lines } from './search-profile.service';
+
+/** Settings section: state of the alert mailbox (last run, unrecognized mails) and the sender allowlist. */
+@Component({
+  selector: 'app-mail-section',
+  imports: [DatePipe, MatButtonModule, MatFormFieldModule, MatInputModule, ReactiveFormsModule],
+  templateUrl: './mail-section.html',
+  styleUrl: './source-runs-section.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class MailSection implements OnInit {
+  private readonly service = inject(MailService);
+
+  protected readonly t = de;
+  protected readonly status = signal<MailStatus | null>(null);
+  protected readonly busy = signal(false);
+  protected readonly saved = signal(false);
+  protected readonly error = signal<string | null>(null);
+  protected readonly senders = new FormControl('', { nonNullable: true });
+
+  async ngOnInit(): Promise<void> {
+    const [status, senders] = await Promise.all([this.service.status(), this.service.senders()]);
+    if (status.ok) {
+      this.status.set(status.data);
+    }
+    if (senders.ok) {
+      this.senders.setValue(senders.data.allowedSenders.join('\n'));
+    }
+    const failed = !status.ok ? status : !senders.ok ? senders : null;
+    if (failed) {
+      this.error.set(problemMessage(failed.error));
+    }
+  }
+
+  protected result(run: MailRunSummary): string {
+    if (run.error) {
+      return this.t.settings.mail.failed.replace('{error}', run.error);
+    }
+    if (!run.finishedAt) {
+      return this.t.settings.mail.running;
+    }
+    return this.t.settings.mail.counts
+      .replace('{read}', run.read.toString())
+      .replace('{extracted}', run.extracted.toString())
+      .replace('{unrecognized}', run.unrecognized.toString())
+      .replace('{postings}', run.postings.toString())
+      .replace('{new}', run.new.toString())
+      .replace('{waiting}', run.waiting.toString());
+  }
+
+  protected async save(): Promise<void> {
+    if (this.busy()) {
+      return;
+    }
+    this.busy.set(true);
+    this.saved.set(false);
+    const result = await this.service.updateSenders(lines(this.senders.value));
+    this.busy.set(false);
+    if (result.ok) {
+      this.error.set(null);
+      this.saved.set(true);
+      this.senders.setValue(result.data.allowedSenders.join('\n'));
+    } else {
+      this.error.set(problemMessage(result.error));
+    }
+  }
+}

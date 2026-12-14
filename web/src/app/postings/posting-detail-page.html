@@ -46,6 +46,23 @@
     <p class="error" role="alert">{{ message }}</p>
   }
 
+  @if (p.data.state !== 'NotRequired') {
+    <section class="data-panel">
+      <app-posting-data-badge [data]="p.data" [detailed]="true" />
+      @if (p.data.state !== 'Found') {
+        <button
+          mat-stroked-button
+          type="button"
+          class="research"
+          [disabled]="busy()"
+          (click)="research(p)"
+        >
+          {{ t.postingData.researchNow }}
+        </button>
+      }
+    </section>
+  }
+
   @if (moveTargets(); as targets) {
     <section class="move-panel">
       <mat-form-field>

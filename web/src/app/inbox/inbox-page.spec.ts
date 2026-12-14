@@ -33,6 +33,7 @@ const unscored: InboxPosting = {
   url: null,
   sources: ['Adzuna'],
   score: null,
+  data: { state: 'Pending', note: null, researchedAt: null },
 };
 
 const dismissed: InboxPosting = {
@@ -57,8 +58,8 @@ function budgets(scoringLimit = 50, aiAvailable = true): AiBudgets {
         used: 12,
         waiting: 3,
       },
-      { kind: 'MailExtraction', day: '2026-12-14', limit: 20, dailyLimit: 20, used: 0, waiting: 0 },
-      { kind: 'Research', day: '2026-12-14', limit: 20, dailyLimit: 20, used: 0, waiting: 0 },
+      { kind: 'MailExtraction', day: '2026-12-14', limit: 20, dailyLimit: 20, used: 4, waiting: 2 },
+      { kind: 'Research', day: '2026-12-14', limit: 20, dailyLimit: 20, used: 7, waiting: 5 },
     ],
   };
 }
@@ -133,13 +134,90 @@ describe('InboxPage', () => {
     expect(element.querySelector('a[href="https://jobs.example.com/1"]')).not.toBeNull();
   });
 
-  it('shows the scoring budget and the last fetch runs', async () => {
+  it('shows the three AI limits in order and the last fetch runs', async () => {
     const { element } = await render(api());
 
+    const titles = Array.from(element.querySelectorAll('.budget h3')).map((h) =>
+      h.textContent?.trim(),
+    );
+    expect(titles).toEqual(['Alert-Mails lesen', 'Web-Recherche', 'Bewertung']);
+    expect(element.textContent).toContain('Heute 4 von 20 Mails gelesen · 2 warten im Postfach');
+    expect(element.textContent).toContain(
+      'Heute 7 von 20 Recherchen · 5 Stellen warten auf Recherche',
+    );
     expect(element.textContent).toContain(
       'Heute 12 von 50 Bewertungen genutzt · 3 Stellen ohne Bewertung',
     );
     expect(element.textContent).toContain('40 gefunden, 3 neu, 5 aussortiert');
+  });
+
+  it('shows the data state only for postings that need research, with distinct labels', async () => {
+    const found: InboxPosting = {
+      ...scored,
+      id: 'posting-4',
+      data: {
+        state: 'Found',
+        note: 'Auf der Karriereseite gefunden.',
+        researchedAt: '2026-12-14T08:00:00Z',
+      },
+    };
+    const notFound: InboxPosting = {
+      ...scored,
+      id: 'posting-5',
+      data: { state: 'NotFound', note: null, researchedAt: '2026-12-14T08:00:00Z' },
+    };
+    const contradictory: InboxPosting = {
+      ...scored,
+      id: 'posting-6',
+      data: { state: 'Contradictory', note: 'Anderer Ort.', researchedAt: '2026-12-14T08:00:00Z' },
+    };
+    const { element } = await render(api(() => [scored, unscored, found, notFound, contradictory]));
+
+    const items = element.querySelectorAll('li.posting');
+    expect(items[0].querySelector('.data-state')).toBeNull();
+    expect(items[1].querySelector('.data-state-Pending')?.textContent).toContain(
+      'Recherche ausstehend',
+    );
+    expect(items[2].querySelector('.data-state-Found')?.textContent).toContain('Details gefunden');
+    expect(items[2].textContent).toContain('Auf der Karriereseite gefunden.');
+    expect(items[3].querySelector('.data-state-NotFound')?.textContent).toContain(
+      'Nur Quell-Infos',
+    );
+    expect(items[4].querySelector('.data-state-Contradictory')?.textContent).toContain(
+      'Angaben widersprüchlich',
+    );
+    expect([...items].map((i) => i.querySelector('button.research') !== null)).toEqual([
+      false,
+      true,
+      false,
+      true,
+      true,
+    ]);
+  });
+
+  it('researches a posting now and reloads the list and limits', async () => {
+    const fake = api().on('POST', '/api/postings/{id}/research', { status: 200, data: {} });
+    const { element, settle } = await render(fake);
+
+    click(element, 'button.research');
+    await settle();
+
+    const call = fake.calls.find((c) => c.path === '/api/postings/{id}/research')!;
+    expect(call.params?.path?.['id']).toBe('posting-2');
+    expect(fake.calls.filter((c) => c.path === '/api/ai-budgets').length).toBe(2);
+  });
+
+  it('explains when today’s research limit is used up', async () => {
+    const fake = api().on('POST', '/api/postings/{id}/research', {
+      status: 409,
+      error: { code: 'budget_exhausted' },
+    });
+    const { element, settle } = await render(fake);
+
+    click(element, 'button.research');
+    await settle();
+
+    expect(element.textContent).toContain(de.errors.budget_exhausted);
   });
 
   it('marks a posting interesting or dismisses it and reloads', async () => {
@@ -209,36 +287,35 @@ describe('InboxPage', () => {
     expect(last.params?.query).toEqual({ dismissed: false, source: 'Adzuna' });
   });
 
-  it('asks the worker to score more or raises today’s limit', async () => {
+  it('allows more of one kind or raises today’s limit for it', async () => {
     const fake = api()
       .on('POST', '/api/ai-budgets/{kind}/more', { status: 200, data: budgets(60) })
       .on('PUT', '/api/ai-budgets/{kind}/today-limit', { status: 200, data: budgets(80) });
     const { element, settle } = await render(fake);
 
-    click(element, 'button.score-more');
+    click(element, '.budget-Scoring button.allow-more');
     await settle();
     const more = fake.calls.find((c) => c.path === '/api/ai-budgets/{kind}/more')!;
     expect([more.params?.path?.['kind'], more.body]).toEqual(['Scoring', { count: 10 }]);
     expect(element.textContent).toContain('Heute 12 von 60 Bewertungen genutzt');
-    expect(element.textContent).toContain(de.inbox.scoring.saved);
+    expect(element.querySelector('.budget-Scoring')!.textContent).toContain(de.inbox.budgets.saved);
 
-    const limit = element.querySelectorAll<HTMLInputElement>('.override input')[1];
+    const limit = element.querySelector<HTMLInputElement>('.budget-Research input.limit-input')!;
     limit.value = '80';
     limit.dispatchEvent(new Event('input'));
     await settle();
-    click(element, 'button.set-limit');
+    click(element, '.budget-Research button.set-limit');
     await settle();
-    expect(fake.calls.find((c) => c.path === '/api/ai-budgets/{kind}/today-limit')!.body).toEqual({
-      limit: 80,
-    });
+    const set = fake.calls.find((c) => c.path === '/api/ai-budgets/{kind}/today-limit')!;
+    expect([set.params?.path?.['kind'], set.body]).toEqual(['Research', { limit: 80 }]);
     expect(element.textContent).toContain('Tageslimit für heute angepasst (sonst 50).');
   });
 
-  it('explains that postings stay unscored without AI', async () => {
+  it('explains what waits without AI', async () => {
     const fake = api().on('GET', '/api/ai-budgets', { status: 200, data: budgets(50, false) });
     const { element } = await render(fake);
 
-    expect(element.textContent).toContain(de.inbox.scoring.noAi);
-    expect(element.querySelector('button.score-more')).toBeNull();
+    expect(element.textContent).toContain(de.inbox.budgets.noAi);
+    expect(element.querySelector('button.allow-more')).toBeNull();
   });
 });

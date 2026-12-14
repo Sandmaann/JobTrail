@@ -11,6 +11,7 @@ import { PostingCard } from '../applications/posting-card';
 import type { JobPostingResponse } from '../applications/applications.service';
 import { CompaniesService, type CompanySummary } from '../companies/companies.service';
 import { confirm } from '../shared/confirm-dialog';
+import { PostingDataBadge } from './posting-data-badge';
 import { PostingsService } from './postings.service';
 
 /**
@@ -24,6 +25,7 @@ import { PostingsService } from './postings.service';
     MatFormFieldModule,
     MatSelectModule,
     PostingCard,
+    PostingDataBadge,
     ReactiveFormsModule,
     RouterLink,
   ],
@@ -66,6 +68,16 @@ export class PostingDetailPage implements OnInit {
       const result = await this.service.createApplication(posting);
       if (result.ok) {
         await this.router.navigate(['/applications', result.data.id]);
+      }
+      return result;
+    });
+  }
+
+  protected async research(posting: JobPostingResponse): Promise<void> {
+    await this.run(async () => {
+      const result = await this.service.research(posting.id);
+      if (result.ok) {
+        this.posting.set(result.data);
       }
       return result;
     });

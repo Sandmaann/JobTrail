@@ -3056,25 +3056,22 @@
         }
       }
     },
-    "/api/mail/runs/latest": {
+    "/api/mail/status": {
       "get": {
         "tags": [
           "Mail"
         ],
-        "operationId": "GetLatestMailRun",
+        "operationId": "GetMailStatus",
         "responses": {
           "200": {
             "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MailRunSummary"
+                  "$ref": "#/components/schemas/MailStatus"
                 }
               }
             }
-          },
-          "204": {
-            "description": "No Content"
           }
         }
       }
@@ -5725,6 +5722,30 @@
           }
         },
         "description": "Senders whose mails go to the AI; addresses or domains."
+      },
+      "MailStatus": {
+        "required": [
+          "latestRun",
+          "unrecognizedTotal"
+        ],
+        "type": "object",
+        "properties": {
+          "latestRun": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MailRunSummary"
+              }
+            ]
+          },
+          "unrecognizedTotal": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "State of the alert mail source for the settings page. `LatestRun` is null until the worker has read the mailbox\nonce (it does not run without IMAP settings); `UnrecognizedTotal` counts the mails moved to the \"not recognized\"\nfolder in the runs kept (90 days)."
       },
       "MergeCompaniesInput": {
         "required": [

@@ -111,6 +111,61 @@ describe('PostingDetailPage', () => {
     expect(element.querySelector('button.archive')?.textContent).toContain(de.common.restore);
   });
 
+  it('shows no data state for postings with their full text', async () => {
+    const { element } = await render(api());
+
+    expect(element.querySelector('.data-panel')).toBeNull();
+  });
+
+  it('shows the research result with note and date', async () => {
+    const fake = api().on('GET', '/api/postings/{id}', {
+      status: 200,
+      data: {
+        ...posting,
+        data: {
+          state: 'Contradictory',
+          note: 'Anderer Ort auf der Karriereseite.',
+          researchedAt: '2026-12-14T08:30:00Z',
+        },
+      },
+    });
+    const { element } = await render(fake);
+
+    const panel = element.querySelector('.data-panel')!;
+    expect(panel.querySelector('.data-state-Contradictory')?.textContent).toContain(
+      'Angaben widersprüchlich',
+    );
+    expect(panel.textContent).toContain(de.postingData.hint.Contradictory);
+    expect(panel.textContent).toContain('Anderer Ort auf der Karriereseite.');
+    expect(panel.textContent).toContain('Recherchiert am 14.12.2026');
+  });
+
+  it('researches a pending posting now and shows the result', async () => {
+    const fake = api()
+      .on('GET', '/api/postings/{id}', {
+        status: 200,
+        data: { ...posting, data: { state: 'Pending', note: null, researchedAt: null } },
+      })
+      .on('POST', '/api/postings/{id}/research', {
+        status: 200,
+        data: {
+          ...posting,
+          description: 'Voller Text der Anzeige.',
+          data: { state: 'Found', note: 'Gefunden.', researchedAt: '2026-12-14T09:00:00Z' },
+        },
+      });
+    const { element, settle } = await render(fake);
+    expect(element.textContent).toContain('Recherche ausstehend');
+
+    element.querySelector<HTMLButtonElement>('button.research')!.click();
+    await settle();
+
+    expect(fake.calls.some((c) => c.path === '/api/postings/{id}/research')).toBe(true);
+    expect(element.textContent).toContain('Details gefunden');
+    expect(element.textContent).toContain('Voller Text der Anzeige.');
+    expect(element.querySelector('button.research')).toBeNull();
+  });
+
   it('shows an error when the posting does not exist', async () => {
     const fake = new FakeApiClient().on('GET', '/api/postings/{id}', {
       status: 404,

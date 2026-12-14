@@ -1,0 +1,38 @@
+<section class="mail">
+  <h2>{{ t.settings.mail.title }}</h2>
+  <p class="muted">{{ t.settings.mail.intro }}</p>
+  @if (status(); as s) {
+    @if (s.latestRun; as run) {
+      <p class="last-run">
+        {{
+          t.settings.mail.lastRun.replace(
+            '{date}',
+            (run.startedAt | date: 'dd.MM.yyyy HH:mm') ?? ''
+          )
+        }}
+      </p>
+      <p class="run-result" [class.failed]="run.error">{{ result(run) }}</p>
+    } @else {
+      <p class="empty">{{ t.settings.mail.noRun }}</p>
+    }
+    <p class="unrecognized">
+      {{ t.settings.mail.unrecognized.replace('{count}', s.unrecognizedTotal.toString()) }}
+    </p>
+  }
+  <mat-form-field class="senders">
+    <mat-label>{{ t.settings.mail.senders }}</mat-label>
+    <textarea matInput rows="6" [formControl]="senders"></textarea>
+    <mat-hint>{{ t.settings.mail.sendersHint }}</mat-hint>
+  </mat-form-field>
+  <div class="actions">
+    <button mat-flat-button type="button" class="save-senders" [disabled]="busy()" (click)="save()">
+      {{ t.settings.mail.save }}
+    </button>
+    @if (saved()) {
+      <span class="muted" role="status">{{ t.settings.mail.saved }}</span>
+    }
+  </div>
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+</section>

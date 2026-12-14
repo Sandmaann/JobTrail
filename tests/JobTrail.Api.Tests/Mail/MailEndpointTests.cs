@@ -3,6 +3,8 @@ using System.Net.Http.Json;
 using JobTrail.Api.Tests.Infrastructure;
 using JobTrail.Application.Mail;
 using JobTrail.Domain.Mail;
+using JobTrail.Infrastructure.Persistence;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace JobTrail.Api.Tests.Mail;
 
@@ -38,7 +40,28 @@ public sealed class MailEndpointTests : IAsyncLifetime
     [Fact]
     public async Task No_run_before_the_first_mail_fetch()
     {
-        Assert.Equal(HttpStatusCode.NoContent, (await _api.Client.GetAsync("/api/mail/runs/latest", Ct)).StatusCode);
+        Assert.Equal(new MailStatus(null, 0), await GetStatusAsync());
+    }
+
+    [Fact]
+    public async Task Status_shows_the_latest_run_and_all_unrecognized_mails()
+    {
+        var start = new DateTimeOffset(2026, 12, 14, 8, 0, 0, TimeSpan.Zero);
+        using (var scope = _api.Factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<JobTrailDbContext>();
+            var older = new MailRun(start);
+            older.Finish(new MailRunCounts(Read: 3, Extracted: 1, Unrecognized: 2, Postings: 4, New: 4), start.AddMinutes(1));
+            var latest = new MailRun(start.AddMinutes(30));
+            latest.Finish(new MailRunCounts(Read: 1, Unrecognized: 1), start.AddMinutes(31), "Login failed");
+            db.MailRuns.AddRange(older, latest);
+            await db.SaveChangesAsync(Ct);
+        }
+
+        var status = await GetStatusAsync();
+
+        Assert.Equal(3, status.UnrecognizedTotal);
+        Assert.Equal((start.AddMinutes(30), 1, "Login failed"), (status.LatestRun!.StartedAt, status.LatestRun.Read, status.LatestRun.Error));
     }
 
     [Fact]
@@ -46,6 +69,9 @@ public sealed class MailEndpointTests : IAsyncLifetime
     {
         Assert.Equal(HttpStatusCode.Unauthorized, (await _api.Anonymous.GetAsync("/api/mail/senders", Ct)).StatusCode);
     }
+
+    private async Task<MailStatus> GetStatusAsync() =>
+        (await _api.Client.GetFromJsonAsync<MailStatus>("/api/mail/status", SignedInApi.Json, Ct))!;
 
     private async Task<MailSendersDto> GetSendersAsync() =>
         (await _api.Client.GetFromJsonAsync<MailSendersDto>("/api/mail/senders", SignedInApi.Json, Ct))!;

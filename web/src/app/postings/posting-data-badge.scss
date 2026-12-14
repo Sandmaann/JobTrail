@@ -1,0 +1,51 @@
+:host {
+  display: inline;
+}
+
+.data-state {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  border: 1px solid transparent;
+}
+
+// "Not researched yet" is dashed and grey, so it never looks like a result.
+.data-state-Pending {
+  color: rgba(0, 0, 0, 0.6);
+  border: 1px dashed rgba(0, 0, 0, 0.4);
+}
+
+.data-state-Found {
+  color: #1b5e20;
+  background: #e8f5e9;
+}
+
+.data-state-NotFound {
+  color: #5d4037;
+  background: #fff3e0;
+}
+
+.data-state-Contradictory {
+  color: #b71c1c;
+  background: #ffebee;
+}
+
+.data-note {
+  margin-left: 8px;
+  color: rgba(0, 0, 0, 0.6);
+  font-size: 0.85rem;
+}
+
+p.data-note,
+.data-hint,
+.data-date {
+  margin: 4px 0 0;
+  color: rgba(0, 0, 0, 0.6);
+}
+
+p.data-note {
+  margin-left: 0;
+  color: inherit;
+}

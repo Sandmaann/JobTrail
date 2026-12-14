@@ -49,6 +49,12 @@ services:
       <<: *dotnet-env
       Worker__Jobs__FetchPostings__Cron: "${JOBTRAIL_FETCH_CRON:-0 7,12,17 * * *}"
       Worker__Jobs__ScorePostings__Cron: "${JOBTRAIL_SCORING_CRON:-*/10 * * * *}"
+      Mail__Imap__Host: ${JOBTRAIL_MAIL_IMAP_HOST:-}
+      Mail__Imap__Port: ${JOBTRAIL_MAIL_IMAP_PORT:-993}
+      Mail__Imap__Security: ${JOBTRAIL_MAIL_IMAP_SECURITY:-Tls}
+      Mail__Imap__User: ${JOBTRAIL_MAIL_IMAP_USER:-}
+      Mail__Imap__Password: ${JOBTRAIL_MAIL_IMAP_PASSWORD:-}
+      Mail__Imap__SourceFolder: ${JOBTRAIL_MAIL_IMAP_FOLDER:-INBOX}
       Sources__Bundesagentur__Enabled: ${JOBTRAIL_SOURCES_BUNDESAGENTUR_ENABLED:-true}
       Sources__Bundesagentur__MaxResultsPerTerm: ${JOBTRAIL_SOURCES_BUNDESAGENTUR_MAX_RESULTS:-100}
       Sources__Adzuna__Enabled: ${JOBTRAIL_SOURCES_ADZUNA_ENABLED:-true}

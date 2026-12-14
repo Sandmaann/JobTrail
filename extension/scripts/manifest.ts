@@ -24,8 +24,9 @@ export function buildManifest(browser: Browser, version: string): chrome.runtime
       default_popup: 'popup.html',
     },
     options_ui: { page: 'options.html', open_in_tab: true },
-    // storage for the settings; the host permission for the user's own server is requested at runtime
-    permissions: ['activeTab', 'storage'],
+    // activeTab + scripting: read the active tab on click only; storage for the settings. The host permission for
+    // the user's own server is requested at runtime.
+    permissions: ['activeTab', 'scripting', 'storage'],
     optional_host_permissions: ['https://*/*', 'http://*/*'],
   };
   if (browser === 'firefox') {

@@ -6,6 +6,7 @@ using JobTrail.Application.Companies;
 using JobTrail.Application.Import;
 using JobTrail.Application.Postings;
 using JobTrail.Application.Search;
+using JobTrail.Application.Sources;
 using JobTrail.Application.Tokens;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -36,6 +37,8 @@ public static class DependencyInjection
         services.AddScoped<IActivityService, ActivityService>();
         services.AddScoped<IApiTokenService, ApiTokenService>();
         services.AddScoped<ISearchProfileService, SearchProfileService>();
+        services.AddScoped<IPostingIntake, PostingIntake>();
+        services.AddScoped<IPostingFetcher, PostingFetcher>();
         return services;
     }
 }

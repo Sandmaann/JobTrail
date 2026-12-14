@@ -1,4 +1,5 @@
 using JobTrail.Api.Tests.Infrastructure;
+using JobTrail.Application.Activity;
 using JobTrail.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -17,8 +18,8 @@ internal sealed class AiTestDatabase : IDisposable
         return database;
     }
 
-    public JobTrailDbContext CreateContext() =>
-        new(new DbContextOptionsBuilder<JobTrailDbContext>().UseSqlite($"Data Source={_data.DatabaseFile}").Options);
+    public JobTrailDbContext CreateContext(IActivityRecorder? activityRecorder = null) =>
+        new(new DbContextOptionsBuilder<JobTrailDbContext>().UseSqlite($"Data Source={_data.DatabaseFile}").Options, activityRecorder);
 
     public void Dispose() => _data.Dispose();
 }

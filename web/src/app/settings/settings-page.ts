@@ -9,6 +9,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { de } from '../i18n/de';
 import { SearchProfileSection } from './search-profile-section';
+import { SourceRunsSection } from './source-runs-section';
 import { confirm } from '../shared/confirm-dialog';
 import { problemMessage } from '../shared/problems';
 import {
@@ -20,7 +21,7 @@ import {
   type ExpiryChoice,
 } from './api-tokens.service';
 
-/** Settings: search profile and personal API tokens. */
+/** Settings: search profile, job source status and personal API tokens. */
 @Component({
   selector: 'app-settings-page',
   imports: [
@@ -31,6 +32,7 @@ import {
     MatInputModule,
     MatSelectModule,
     SearchProfileSection,
+    SourceRunsSection,
   ],
   templateUrl: './settings-page.html',
   styleUrl: './settings-page.scss',

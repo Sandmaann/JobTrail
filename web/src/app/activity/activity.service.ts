@@ -36,6 +36,7 @@ export const activityActions: readonly ActivityAction[] = [
   'Revoked',
   'Merged',
   'Moved',
+  'Fetched',
 ];
 
 export interface ActivityFilter {

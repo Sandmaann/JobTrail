@@ -81,6 +81,55 @@ jobs:
       - name: Build
         run: npm run build
 
+  extension:
+    name: Extension (lint, format, test, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: extension
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: extension/.nvmrc
+          cache: npm
+          cache-dependency-path: extension/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Generated API client is up to date
+        run: |
+          npm run generate:api
+          git diff --exit-code -- src/api || { echo "::error::The generated API client is out of date. Run 'npm run generate:api' in extension/ and commit the result."; exit 1; }
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Format check
+        run: npm run format:check
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Upload Firefox build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: jobtrail-extension-firefox
+          path: extension/dist/firefox
+          if-no-files-found: error
+
+      - name: Upload Chrome build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: jobtrail-extension-chrome
+          path: extension/dist/chrome
+          if-no-files-found: error
+
   secrets:
     name: Secret scan (gitleaks)
     runs-on: ubuntu-latest

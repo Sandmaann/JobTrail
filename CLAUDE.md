@@ -29,6 +29,7 @@ Run from the repository root unless noted.
 - Add migration: `dotnet tool restore`, then `dotnet ef migrations add <Name> -p src/JobTrail.Infrastructure -s src/JobTrail.Infrastructure -o Persistence/Migrations`
 - OpenAPI document: written to `openapi/jobtrail.json` by `dotnet build`; commit it
 - Web (in `web/`): `npm ci`, `npm start` (dev server, proxies `/api` and `/health` to the Api), `npm test`, `npm run lint`, `npm run format:check` / `npm run format`, `npm run build` (output to `src/JobTrail.Api/wwwroot`)
+- Extension (in `extension/`): `npm ci`, `npm run build` (Firefox and Chrome into `dist/<browser>`), `npm run watch`, `npm test`, `npm run lint`, `npm run format:check` / `npm run format`, `npm run generate:api` after the OpenAPI document changed
 - Generate API client (in `web/`, after the OpenAPI document changed): `npm run generate:api`
 - Secret scan hook (once per clone): `git config core.hooksPath .githooks`
 - Docker (in `deploy/`): local build and run `docker compose -f docker-compose.yml -f docker-compose.build.yml up --build`; NAS `docker compose up -d` with `.env` from `.env.example`

@@ -27,6 +27,7 @@ public enum ActivityArea
     Import,
     Account,
     ApiToken,
+    SearchProfile,
 }
 
 /// <summary>One changed field: old and new value as text (null when empty).</summary>

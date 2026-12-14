@@ -2482,6 +2482,74 @@
           }
         }
       }
+    },
+    "/api/search-profile": {
+      "get": {
+        "tags": [
+          "SearchProfile"
+        ],
+        "operationId": "GetSearchProfile",
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchProfileDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "SearchProfile"
+        ],
+        "operationId": "UpdateSearchProfile",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchProfileDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchProfileDto"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2510,7 +2578,8 @@
           "Posting",
           "Import",
           "Account",
-          "ApiToken"
+          "ApiToken",
+          "SearchProfile"
         ]
       },
       "ActivityChange": {
@@ -4996,6 +5065,56 @@
         },
         "description": "An interesting posting without any application (archived applications count too). `Url` is the link of the first\nsighting that has one."
       },
+      "SearchProfileDto": {
+        "required": [
+          "searchTerms",
+          "location",
+          "radiusKm",
+          "requiredWords",
+          "excludedWords",
+          "profile"
+        ],
+        "type": "object",
+        "properties": {
+          "searchTerms": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "location": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "radiusKm": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "requiredWords": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "excludedWords": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "profile": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "SetupRequest": {
         "required": [
           "email",
@@ -5099,6 +5218,9 @@
     },
     {
       "name": "ApiTokens"
+    },
+    {
+      "name": "SearchProfile"
     }
   ]
 }

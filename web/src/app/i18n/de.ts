@@ -358,6 +358,27 @@ export const de = {
   },
   settings: {
     title: 'Einstellungen',
+    searchProfile: {
+      title: 'Suchprofil',
+      intro:
+        'Danach sucht JobTrail regelmäßig bei den Jobquellen, filtert die Treffer und lässt sie von der KI bewerten.',
+      searchTerms: 'Suchbegriffe',
+      searchTermsHint: 'Einer pro Zeile, z. B. „Backend Developer“. Jeder Begriff ist eine Suche.',
+      location: 'Ort oder PLZ',
+      locationHint: 'Von hier aus wird der Umkreis gemessen.',
+      radiusKm: 'Umkreis (km)',
+      radiusError: 'Bitte 0 bis 200 km.',
+      requiredWords: 'Pflichtwörter',
+      requiredWordsHint: 'Einer pro Zeile. Mindestens eines muss in der Anzeige vorkommen.',
+      excludedWords: 'Ausschlusswörter',
+      excludedWordsHint: 'Einer pro Zeile. Anzeigen mit einem dieser Wörter werden aussortiert.',
+      profile: 'Profil für die KI',
+      profileHint:
+        'Was du suchst, was du kannst, was du nicht willst. Grundlage für die Bewertung.',
+      profileTooLong: 'Höchstens 5000 Zeichen.',
+      save: 'Speichern',
+      saved: 'Gespeichert',
+    },
     tokens: {
       title: 'API-Tokens',
       intro:
@@ -429,6 +450,7 @@ export const de = {
       Import: 'Import',
       Account: 'Konto',
       ApiToken: 'API-Token',
+      SearchProfile: 'Suchprofil',
     },
     fields: {
       Name: 'Name',
@@ -471,6 +493,11 @@ export const de = {
       Companies: 'Firmen',
       Contacts: 'Kontakte',
       Postings: 'Stellen',
+      SearchTerms: 'Suchbegriffe',
+      RadiusKm: 'Umkreis (km)',
+      RequiredWords: 'Pflichtwörter',
+      ExcludedWords: 'Ausschlusswörter',
+      Profile: 'Profil',
     },
     filters: {
       search: 'Suche',

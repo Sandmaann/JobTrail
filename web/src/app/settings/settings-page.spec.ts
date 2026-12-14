@@ -54,7 +54,7 @@ async function render(fake: FakeApiClient, confirmed = true) {
     await fixture.whenStable();
   };
   const submit = async () => {
-    element.querySelector('form')!.dispatchEvent(new Event('submit'));
+    element.querySelector('form.create')!.dispatchEvent(new Event('submit'));
     await settle();
   };
   return { element, settle, type, submit, open, copy };

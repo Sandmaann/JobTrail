@@ -35,6 +35,11 @@ export const routes: Routes = [
     canActivate: [authGuard],
   },
   {
+    path: 'inbox',
+    loadComponent: () => import('./inbox/inbox-page').then((m) => m.InboxPage),
+    canActivate: [authGuard],
+  },
+  {
     path: 'postings',
     loadComponent: () => import('./postings/saved-postings-page').then((m) => m.SavedPostingsPage),
     canActivate: [authGuard],

@@ -33,4 +33,17 @@ describe('App', () => {
     TestBed.resetTestingModule();
     expect((await render(configuredInstallation(true))).textContent).toContain(de.auth.logout);
   });
+
+  it('shows the number of new postings next to the inbox link', async () => {
+    const api = configuredInstallation(true).on('GET', '/api/postings/inbox/count', {
+      status: 200,
+      data: { new: 7 },
+    });
+    const element = await render(api);
+    await new Promise((resolve) => setTimeout(resolve));
+
+    const link = element.querySelector('a.inbox-link');
+    expect(link?.textContent).toContain(de.nav.inbox);
+    expect(link?.querySelector('.badge')?.textContent?.trim()).toBe('7');
+  });
 });

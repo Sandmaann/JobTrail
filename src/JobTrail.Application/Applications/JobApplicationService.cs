@@ -174,8 +174,15 @@ internal sealed class JobApplicationService(IJobTrailDbContext db, TimeProvider 
         switch (input)
         {
             case { JobPostingId: { } postingId, NewPosting: null }:
-                var exists = await db.JobPostings.IncludeArchived().AnyAsync(p => p.Id == postingId && p.CompanyId == companyId, cancellationToken);
-                return exists ? postingId : throw InvalidReference("Job posting of this company");
+                var linked = await db.JobPostings.IncludeArchived().FirstOrDefaultAsync(p => p.Id == postingId && p.CompanyId == companyId, cancellationToken)
+                    ?? throw InvalidReference("Job posting of this company");
+                // applying to a posting from the inbox means it is interesting
+                if (linked.Status != PostingStatus.Interesting)
+                {
+                    linked.ChangeStatus(PostingStatus.Interesting);
+                }
+
+                return postingId;
             case { JobPostingId: null, NewPosting: { } newPosting }:
                 var posting = new JobPosting(
                     companyId,

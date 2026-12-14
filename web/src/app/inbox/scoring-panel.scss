@@ -1,0 +1,27 @@
+.scoring {
+  margin-bottom: 16px;
+
+  h2 {
+    font-size: 1.1rem;
+    margin: 0 0 4px;
+  }
+
+  .override {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 12px;
+  }
+
+  .number {
+    width: 180px;
+  }
+}
+
+.muted {
+  color: rgba(0, 0, 0, 0.6);
+}
+
+.error {
+  color: #b00020;
+}

@@ -15,6 +15,14 @@ public interface IJobPostingService
 
     Task RestoreAsync(Guid id, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// New postings, best score first and unscored last; or, with <paramref name="dismissed"/>, the latest dismissed
+    /// postings. Optionally only those found by <paramref name="source"/>. Archived postings are left out.
+    /// </summary>
+    Task<IReadOnlyList<InboxPosting>> ListInboxAsync(bool dismissed, string? source, CancellationToken cancellationToken);
+
+    Task<InboxCount> CountInboxAsync(CancellationToken cancellationToken);
+
     Task<JobPostingResponse> GetAsync(Guid id, CancellationToken cancellationToken);
 
     Task<JobPostingResponse> UpdateAsync(Guid id, JobPostingInput input, CancellationToken cancellationToken);

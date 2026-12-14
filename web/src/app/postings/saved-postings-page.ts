@@ -7,7 +7,7 @@ import { de } from '../i18n/de';
 import { problemMessage } from '../shared/problems';
 import { PostingsService, type SavedPostingSummary } from './postings.service';
 
-/** Postings saved without an application, until the inbox of step 5 exists. */
+/** Interesting postings without an application. */
 @Component({
   selector: 'app-saved-postings-page',
   imports: [DatePipe, MatButtonModule, MatSlideToggleModule, RouterLink],

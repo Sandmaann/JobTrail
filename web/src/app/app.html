@@ -10,6 +10,12 @@
       >
         {{ t.nav.applications }}
       </a>
+      <a mat-button routerLink="/inbox" routerLinkActive="active" class="inbox-link">
+        {{ t.nav.inbox }}
+        @if (inbox.newCount(); as count) {
+          <span class="badge">{{ count }}</span>
+        }
+      </a>
       <a mat-button routerLink="/capture" routerLinkActive="active">{{ t.nav.capture }}</a>
       <a mat-button routerLink="/postings" routerLinkActive="active">{{ t.nav.savedPostings }}</a>
       <a mat-button routerLink="/companies" routerLinkActive="active">{{ t.nav.companies }}</a>

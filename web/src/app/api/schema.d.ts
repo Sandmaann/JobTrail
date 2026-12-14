@@ -388,6 +388,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/postings/inbox": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListInboxPostings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/postings/inbox/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CountInboxPostings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/postings/{id}": {
         parameters: {
             query?: never;
@@ -1310,6 +1342,31 @@ export interface components {
             skippedApplications: number;
             /** Format: int32 */
             skippedHistoryEntries: number;
+        };
+        /** @description Number of new postings in the inbox, for the navigation. */
+        InboxCount: {
+            /** Format: int32 */
+            new: number;
+        };
+        /**
+         * @description A posting in the inbox: new postings from the job sources, or dismissed ones. `Url` is the link of the first
+         *     sighting that has one; `Sources` lists every source that found the posting.
+         */
+        InboxPosting: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            /** Format: uuid */
+            companyId: string;
+            companyName: string;
+            location: null | string;
+            url: null | string;
+            sources: string[];
+            /** Format: date-time */
+            createdAt: string;
+            status: components["schemas"]["PostingStatus"];
+            score: null | components["schemas"]["PostingScore"];
+            filter: null | components["schemas"]["PostingFilter"];
         };
         JobPostingInput: {
             title: string;
@@ -2749,6 +2806,85 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SavedPostingSummary"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListInboxPostings: {
+        parameters: {
+            query?: {
+                dismissed?: boolean;
+                source?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InboxPosting"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    CountInboxPostings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InboxCount"];
                 };
             };
             /** @description Bad Request */

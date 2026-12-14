@@ -80,4 +80,54 @@ public class JobPostingTests
 
         Assert.Equal("10000-1234567890-S", sighting.ExternalId);
     }
+
+    [Fact]
+    public void Postings_need_no_research_unless_marked()
+    {
+        var posting = new JobPosting(Guid.NewGuid(), new JobPostingDetails("Software Developer"), Now, PostingStatus.New);
+        Assert.Equal(PostingDataState.NotRequired, posting.DataState);
+
+        posting.MarkForResearch();
+
+        Assert.Equal(PostingDataState.Pending, posting.DataState);
+        Assert.Null(posting.ResearchedAt);
+    }
+
+    [Fact]
+    public void Research_of_a_new_posting_clears_its_score_so_it_is_scored_again()
+    {
+        var posting = new JobPosting(Guid.NewGuid(), new JobPostingDetails("Software Developer"), Now, PostingStatus.New);
+        posting.MarkForResearch();
+        posting.SetScore(60, "Teilweise.", null, Now);
+
+        posting.RecordResearch(PostingDataState.Found, " Gefunden. ", Now.AddHours(1));
+
+        Assert.Equal((PostingDataState.Found, "Gefunden.", Now.AddHours(1)), (posting.DataState, posting.DataNote, posting.ResearchedAt));
+        Assert.Null(posting.Score);
+        Assert.Null(posting.ScoredAt);
+    }
+
+    [Fact]
+    public void Research_of_a_posting_sorted_by_hand_keeps_its_score()
+    {
+        var posting = new JobPosting(Guid.NewGuid(), new JobPostingDetails("Software Developer"), Now, PostingStatus.Interesting);
+        posting.SetScore(60, "Teilweise.", null, Now);
+
+        posting.RecordResearch(PostingDataState.NotFound, null, Now);
+
+        Assert.Equal(60, posting.Score);
+    }
+
+    [Theory]
+    [InlineData(PostingDataState.NotRequired)]
+    [InlineData(PostingDataState.Pending)]
+    [InlineData((PostingDataState)99)]
+    public void Research_ends_as_found_not_found_or_contradictory(PostingDataState state)
+    {
+        var posting = new JobPosting(Guid.NewGuid(), new JobPostingDetails("Software Developer"), Now, PostingStatus.New);
+
+        var error = Assert.Throws<DomainException>(() => posting.RecordResearch(state, null, Now));
+
+        Assert.Equal(DomainErrorCodes.OutOfRange, error.Code);
+    }
 }

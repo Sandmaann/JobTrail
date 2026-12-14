@@ -1,6 +1,7 @@
 using JobTrail.Application.Activity;
 using JobTrail.Application.Budgets;
 using JobTrail.Application.Persistence;
+using JobTrail.Application.Research;
 using JobTrail.Infrastructure.Ai;
 using JobTrail.Infrastructure.Mail;
 using JobTrail.Infrastructure.Persistence;
@@ -30,6 +31,10 @@ public static class DependencyInjection
 
         services.AddOptions<AiBudgetOptions>()
             .Bind(configuration.GetSection(AiBudgetOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+        services.AddOptions<ResearchOptions>()
+            .Bind(configuration.GetSection(ResearchOptions.SectionName))
             .ValidateDataAnnotations()
             .ValidateOnStart();
 

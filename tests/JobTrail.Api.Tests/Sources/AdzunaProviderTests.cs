@@ -35,6 +35,7 @@ public sealed class AdzunaProviderTests
             ("4711", "Backend Developer (m/w/d)", "Muster GmbH", "https://www.adzuna.de/land/ad/4711", "Example City", "55.000 € – 65.000 €", "Build useful things …"),
             (posting.ExternalId, posting.Title, posting.CompanyName, posting.Url, posting.Location, posting.Salary, posting.Description));
         Assert.Contains("\"redirect_url\"", posting.RawData);
+        Assert.True(posting.NeedsResearch);
     }
 
     [Theory]

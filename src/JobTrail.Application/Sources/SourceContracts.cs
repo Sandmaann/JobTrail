@@ -5,6 +5,8 @@ namespace JobTrail.Application.Sources;
 /// <summary>
 /// A posting as a job source delivers it, mapped to the internal fields. <c>RawData</c> is the source's own JSON for the
 /// posting; <c>DistanceKm</c> is the distance from the search location when the source reports one.
+/// <c>NeedsResearch</c> is true when the source delivers only part of the posting (e.g. a shortened description), so new
+/// postings wait for the web research.
 /// </summary>
 public sealed record SourcePosting(
     string ExternalId,
@@ -16,7 +18,8 @@ public sealed record SourcePosting(
     string? Salary = null,
     string? Description = null,
     double? DistanceKm = null,
-    string? RawData = null);
+    string? RawData = null,
+    bool NeedsResearch = false);
 
 /// <summary>
 /// A job source (one per API). Implementations search with the profile, keep within the source's terms of use (page size,

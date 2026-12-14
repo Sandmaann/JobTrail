@@ -31,6 +31,8 @@ public sealed class InboxEndpointTests : IAsyncLifetime
             Add(db, "Fair", 3, "Bundesagentur").SetScore(55, "Teilweise.", null, Start);
             Add(db, "Kept", 4, "Bundesagentur", PostingStatus.Interesting);
             Add(db, "Praktikum", 5, "Adzuna").DismissByFilter(new PostingFilter(FilterReason.ExcludedWord, "Praktikum"));
+            Add(db, "Researched", 6, "Bundesagentur", PostingStatus.Interesting)
+                .RecordResearch(PostingDataState.Contradictory, "Anderer Ort auf der Karriereseite.", Start);
         });
     }
 
@@ -89,6 +91,35 @@ public sealed class InboxEndpointTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Unauthorized, (await _api.Anonymous.GetAsync("/api/postings/inbox", Ct)).StatusCode);
     }
 
+    [Fact]
+    public async Task Postings_show_their_data_state()
+    {
+        var inbox = await InboxAsync("/api/postings/inbox");
+        Assert.All(inbox, p => Assert.Equal(new PostingData(PostingDataState.NotRequired, null, null), p.Data));
+
+        var researched = WithDb(db => db.JobPostings.Single(p => p.Title == "Researched").Id);
+        var posting = await _api.Client.GetFromJsonAsync<JobPostingResponse>($"/api/postings/{researched}", SignedInApi.Json, Ct);
+
+        Assert.Equal(new PostingData(PostingDataState.Contradictory, "Anderer Ort auf der Karriereseite.", Start), posting!.Data);
+    }
+
+    [Fact]
+    public async Task Research_now_needs_ai_and_research_left_today()
+    {
+        var id = WithDb(db => db.JobPostings.Single(p => p.Title == "Good").Id);
+
+        var withoutAi = await _api.Client.PostAsync($"/api/postings/{id}/research", null, Ct);
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, withoutAi.StatusCode);
+
+        (await _api.Client.PutAsJsonAsync("/api/ai-budgets/Research/today-limit", new { limit = 0 }, Ct)).EnsureSuccessStatusCode();
+        var usedUp = await _api.Client.PostAsync($"/api/postings/{id}/research", null, Ct);
+        Assert.Equal(HttpStatusCode.Conflict, usedUp.StatusCode);
+        Assert.Contains("budget_exhausted", await usedUp.Content.ReadAsStringAsync(Ct));
+
+        var unknown = await _api.Client.PostAsync($"/api/postings/{Guid.NewGuid()}/research", null, Ct);
+        Assert.Equal(HttpStatusCode.NotFound, unknown.StatusCode);
+    }
+
     private JobPosting Add(JobTrailDbContext db, string title, int minutes, string source, PostingStatus status = PostingStatus.New)
     {
         var posting = new JobPosting(_companyId, new JobPostingDetails(title, "Example City"), Start.AddMinutes(minutes), status);
@@ -99,6 +130,12 @@ public sealed class InboxEndpointTests : IAsyncLifetime
 
     private async Task<List<InboxPosting>> InboxAsync(string url) =>
         (await _api.Client.GetFromJsonAsync<List<InboxPosting>>(url, SignedInApi.Json, Ct))!;
+
+    private T WithDb<T>(Func<JobTrailDbContext, T> read)
+    {
+        using var scope = _api.Factory.Services.CreateScope();
+        return read(scope.ServiceProvider.GetRequiredService<JobTrailDbContext>());
+    }
 
     private async Task WithDbAsync(Action<JobTrailDbContext> change)
     {

@@ -53,6 +53,11 @@ internal sealed class PostingIntake(IJobTrailDbContext db, TimeProvider time) : 
             now,
             PostingStatus.New);
         added.AddSighting(source, url, now, posting.RawData, posting.ExternalId);
+        if (posting.NeedsResearch)
+        {
+            added.MarkForResearch();
+        }
+
         db.JobPostings.Add(added);
         if (filter is not null)
         {

@@ -23,6 +23,7 @@ const scored: InboxPosting = {
     scoredAt: '2026-12-14T07:10:00Z',
   },
   filter: null,
+  data: { state: 'NotRequired', note: null, researchedAt: null },
 };
 
 const unscored: InboxPosting = {
@@ -41,6 +42,7 @@ const dismissed: InboxPosting = {
   status: 'Dismissed',
   score: null,
   filter: { reason: 'ExcludedWord', detail: 'Praktikum' },
+  data: { state: 'NotRequired', note: null, researchedAt: null },
 };
 
 function budgets(scoringLimit = 50, aiAvailable = true): AiBudgets {

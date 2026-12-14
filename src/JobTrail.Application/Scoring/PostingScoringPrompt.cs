@@ -24,6 +24,9 @@ internal static class PostingScoringPrompt
         - gaps: what the posting asks for that the profile does not show, or what the profile wants that the
           posting does not offer, as a short list in one line separated by "; ". null if there are none.
         - Judge only from the given text. Do not invent requirements. A shortened description is not a gap.
+        - "Data" says how complete the posting is. With only a short text, judge what is there and do not count missing
+          details against the posting; say in the reasoning that the information is incomplete. If the information is
+          contradictory, score lower and say why.
         """;
 
     public static readonly JsonElement Schema = JsonDocument.Parse("""
@@ -57,6 +60,7 @@ internal static class PostingScoringPrompt
         Line(text, "Place", posting.Location);
         Line(text, "Remote", posting.Remote);
         Line(text, "Salary", posting.Salary);
+        Line(text, "Data", DataLine(posting));
         if (!string.IsNullOrWhiteSpace(posting.Description))
         {
             var description = posting.Description.Trim();
@@ -66,6 +70,19 @@ internal static class PostingScoringPrompt
         }
 
         return text.ToString().TrimEnd();
+    }
+
+    private static string DataLine(JobPosting posting)
+    {
+        var state = posting.DataState switch
+        {
+            PostingDataState.Pending => "only a short text from the source; not researched yet",
+            PostingDataState.Found => "full text of the original posting",
+            PostingDataState.NotFound => "only a short text from the source; the original was not found",
+            PostingDataState.Contradictory => "contradictory information",
+            _ => "full text",
+        };
+        return posting.DataNote is { } note ? $"{state} ({note})" : state;
     }
 
     private static void Line(StringBuilder text, string label, string? value)

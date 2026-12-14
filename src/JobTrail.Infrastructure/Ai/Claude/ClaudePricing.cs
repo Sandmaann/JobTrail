@@ -16,7 +16,10 @@ internal static class ClaudePricing
         ["claude-opus-5-5"] = new(4m, 20m),
     };
 
-    public static decimal? Estimate(string model, int? inputTokens, int? outputTokens)
+    /// <summary>Price of one web search; reading pages costs only tokens.</summary>
+    public const decimal WebSearch = 0.01m;
+
+    public static decimal? Estimate(string model, int? inputTokens, int? outputTokens, int webSearches = 0)
     {
         if (!Prices.TryGetValue(model, out var price) || inputTokens is not { } input || outputTokens is not { } output)
         {
@@ -26,6 +29,6 @@ internal static class ClaudePricing
         var (inputPrice, outputPrice) = price.TierTokens is { } tier && input > tier
             ? (price.TierInput, price.TierOutput)
             : (price.Input, price.Output);
-        return ((input * inputPrice) + (output * outputPrice)) / 1_000_000m;
+        return (((input * inputPrice) + (output * outputPrice)) / 1_000_000m) + (webSearches * WebSearch);
     }
 }

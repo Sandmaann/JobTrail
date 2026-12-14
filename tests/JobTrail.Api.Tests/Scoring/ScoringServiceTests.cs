@@ -139,6 +139,62 @@ public sealed class ScoringServiceTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Pending_postings_wait_for_the_research_while_research_is_left_today()
+    {
+        await AddPostingsAsync("Complete");
+        await AddPostingsAsync(pending: true, "Short");
+        var provider = new FakeAiProvider((_, _) => Respond(Answer));
+
+        Assert.Equal(1, await ScoreAsync(provider));
+
+        Assert.Contains("Title: Complete", Assert.Single(provider.Requests).Input);
+        Assert.Equal(1, (await StatusAsync()).Waiting);
+    }
+
+    [Fact]
+    public async Task Pending_postings_are_scored_when_no_research_is_left_today()
+    {
+        await AddPostingsAsync(pending: true, "Short");
+        var provider = new FakeAiProvider((_, _) => Respond(Answer));
+
+        Assert.Equal(1, await ScoreAsync(provider, researchLimit: 0));
+
+        Assert.Contains("Data: only a short text from the source; not researched yet", provider.Requests[0].Input);
+        await using var db = _database.CreateContext();
+        Assert.Equal(PostingDataState.Pending, (await db.JobPostings.SingleAsync(Ct)).DataState);
+    }
+
+    [Fact]
+    public async Task Pending_postings_are_scored_after_waiting_a_day()
+    {
+        await AddPostingsAsync(pending: true, "Short");
+        var provider = new FakeAiProvider((_, _) => Respond(Answer));
+        Assert.Equal(0, await ScoreAsync(provider));
+
+        _time.Advance(ScoringService.MaxResearchWait);
+
+        Assert.Equal(1, await ScoreAsync(provider));
+    }
+
+    [Fact]
+    public async Task A_researched_new_posting_is_scored_again_with_its_data_state()
+    {
+        await AddPostingsAsync(pending: true, "Short");
+        var provider = new FakeAiProvider((_, _) => Respond(Answer));
+        await ScoreAsync(provider, researchLimit: 0);
+        await using (var db = _database.CreateContext())
+        {
+            var posting = await db.JobPostings.SingleAsync(Ct);
+            posting.RecordResearch(PostingDataState.Contradictory, "Der Text beschreibt eine andere Stelle.", _time.GetUtcNow());
+            await db.SaveChangesAsync(Ct);
+        }
+
+        Assert.Equal(1, await ScoreAsync(provider));
+
+        Assert.Contains("Data: contradictory information (Der Text beschreibt eine andere Stelle.)", provider.Requests[1].Input);
+    }
+
+    [Fact]
     public async Task A_failed_call_counts_and_stops_the_run()
     {
         await AddPostingsAsync("A", "B");
@@ -175,22 +231,30 @@ public sealed class ScoringServiceTests : IAsyncLifetime
 
     private static Task<AiProviderResponse> Respond(string json) => Task.FromResult(new AiProviderResponse(json, "fake-model", 100, 20, 0.001m));
 
-    private async Task AddPostingsAsync(params string[] titles)
+    private Task AddPostingsAsync(params string[] titles) => AddPostingsAsync(false, titles);
+
+    private async Task AddPostingsAsync(bool pending, params string[] titles)
     {
         await using var db = _database.CreateContext();
         foreach (var title in titles)
         {
-            db.JobPostings.Add(new JobPosting(_companyId, new JobPostingDetails(title, Description: $"About {title}"), _time.GetUtcNow(), PostingStatus.New));
+            var posting = new JobPosting(_companyId, new JobPostingDetails(title, Description: $"About {title}"), _time.GetUtcNow(), PostingStatus.New);
+            if (pending)
+            {
+                posting.MarkForResearch();
+            }
+
+            db.JobPostings.Add(posting);
             _time.Advance(TimeSpan.FromMinutes(1));
         }
 
         await db.SaveChangesAsync(Ct);
     }
 
-    private async Task<int> ScoreAsync(FakeAiProvider provider, int dailyLimit = 50)
+    private async Task<int> ScoreAsync(FakeAiProvider provider, int dailyLimit = 50, int researchLimit = 20)
     {
         await using var db = _database.CreateContext();
-        return await Service(db, provider, dailyLimit).ScoreDueAsync(Ct);
+        return await Service(db, provider, dailyLimit, researchLimit).ScoreDueAsync(Ct);
     }
 
     private async Task<(int Limit, int Used, int Waiting)> StatusAsync(int dailyLimit = 50)
@@ -202,12 +266,16 @@ public sealed class ScoringServiceTests : IAsyncLifetime
 
     private static AiBudgetStatus Scoring(AiBudgetsResponse response) => response.Budgets.Single(b => b.Kind == AiBudgetKind.Scoring);
 
-    private AiBudgetService Budgets(JobTrailDbContext db, IAiProvider provider, int dailyLimit = 50) =>
-        new(db, new AiClient(provider, db, _time, NullLogger<AiClient>.Instance), Options.Create(new AiBudgetOptions { Scoring = dailyLimit }), _time);
+    private AiBudgetService Budgets(JobTrailDbContext db, IAiProvider provider, int dailyLimit = 50, int researchLimit = 20) =>
+        new(
+            db,
+            new AiClient(provider, db, _time, NullLogger<AiClient>.Instance),
+            Options.Create(new AiBudgetOptions { Scoring = dailyLimit, Research = researchLimit }),
+            _time);
 
-    private ScoringService Service(JobTrailDbContext db, IAiProvider provider, int dailyLimit = 50)
+    private ScoringService Service(JobTrailDbContext db, IAiProvider provider, int dailyLimit = 50, int researchLimit = 20)
     {
         var ai = new AiClient(provider, db, _time, NullLogger<AiClient>.Instance);
-        return new(db, ai, Budgets(db, provider, dailyLimit), _time, NullLogger<ScoringService>.Instance);
+        return new(db, ai, Budgets(db, provider, dailyLimit, researchLimit), _time, NullLogger<ScoringService>.Instance);
     }
 }

@@ -17,6 +17,10 @@ public sealed class AiOptions
     [Range(5, 600)]
     public int TimeoutSeconds { get; set; } = 60;
 
+    /// <summary>Time limit for one provider call with web search, which reads several pages.</summary>
+    [Range(5, 600)]
+    public int WebSearchTimeoutSeconds { get; set; } = 300;
+
     /// <summary>AI log entries older than this are deleted.</summary>
     [Range(1, 3650)]
     public int LogRetentionDays { get; set; } = 90;

@@ -47,6 +47,18 @@ public sealed class PostingFetcherTests : IAsyncLifetime
         var sighting = Assert.Single(posting.Sightings);
         Assert.Equal(("Bundesagentur", "1", "https://jobs.example.com/1", "{\"id\":1}"), (sighting.Source, sighting.ExternalId, sighting.Url, sighting.RawData));
         Assert.Equal("Muster GmbH", (await db.Companies.SingleAsync(Ct)).Name);
+        Assert.Equal(PostingDataState.NotRequired, posting.DataState);
+    }
+
+    [Fact]
+    public async Task New_postings_from_sources_with_short_texts_wait_for_the_research()
+    {
+        var provider = new FakeProvider("Adzuna", Posting("1", "Muster GmbH", "https://jobs.example.com/1") with { NeedsResearch = true });
+
+        await FetchAsync(provider);
+
+        await using var db = _database.CreateContext();
+        Assert.Equal(PostingDataState.Pending, (await db.JobPostings.SingleAsync(Ct)).DataState);
     }
 
     [Fact]

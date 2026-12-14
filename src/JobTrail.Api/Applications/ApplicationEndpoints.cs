@@ -1,5 +1,6 @@
 using JobTrail.Application.Applications;
 using JobTrail.Application.Postings;
+using JobTrail.Application.Research;
 using JobTrail.Domain.Applications;
 using Microsoft.AspNetCore.Http.HttpResults;
 
@@ -38,6 +39,13 @@ public static class ApplicationEndpoints
         postings.MapGet("/inbox/count", CountInboxAsync).WithName("CountInboxPostings");
         postings.MapGet("/{id:guid}", GetPostingAsync).WithName("GetPosting");
         postings.MapPost("/{id:guid}/archive", ArchivePostingAsync).WithName("ArchivePosting");
+        postings.MapPost("/{id:guid}/research", ResearchPostingAsync).WithName("ResearchPosting")
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status422UnprocessableEntity)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests)
+            .ProducesProblem(StatusCodes.Status502BadGateway)
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable)
+            .ProducesProblem(StatusCodes.Status504GatewayTimeout);
         postings.MapPost("/{id:guid}/restore", RestorePostingAsync).WithName("RestorePosting");
         postings.MapPut("/{id:guid}", UpdatePostingAsync).WithName("UpdatePosting");
         postings.MapPost("/{id:guid}/sightings", AddSightingAsync).WithName("AddSighting");
@@ -143,6 +151,11 @@ public static class ApplicationEndpoints
 
     internal static async Task<Ok<JobPostingResponse>> GetPostingAsync(Guid id, IJobPostingService service, CancellationToken cancellationToken) =>
         TypedResults.Ok(await service.GetAsync(id, cancellationToken));
+
+    /// <summary>Researches the posting on the web right away; counts against today's research limit (409 when used up).</summary>
+    internal static async Task<Ok<JobPostingResponse>> ResearchPostingAsync(
+        Guid id, IPostingResearchService service, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.ResearchNowAsync(id, cancellationToken));
 
     internal static async Task<Ok<JobPostingResponse>> UpdatePostingAsync(
         Guid id, JobPostingInput input, IJobPostingService service, CancellationToken cancellationToken) =>

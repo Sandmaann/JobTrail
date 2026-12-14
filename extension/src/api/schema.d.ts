@@ -452,6 +452,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/postings/{id}/research": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Researches the posting on the web right away; counts against today's research limit (409 when used up). */
+        post: operations["ResearchPosting"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/postings/{id}/restore": {
         parameters: {
             query?: never;
@@ -1444,6 +1461,7 @@ export interface components {
             status: components["schemas"]["PostingStatus"];
             score: null | components["schemas"]["PostingScore"];
             filter: null | components["schemas"]["PostingFilter"];
+            data: components["schemas"]["PostingData"];
         };
         JobPostingInput: {
             title: string;
@@ -1469,6 +1487,7 @@ export interface components {
             status: components["schemas"]["PostingStatus"];
             score: null | components["schemas"]["PostingScore"];
             filter: null | components["schemas"]["PostingFilter"];
+            data: components["schemas"]["PostingData"];
             sightings: components["schemas"]["SightingResponse"][];
         };
         /**
@@ -1566,6 +1585,19 @@ export interface components {
             url?: null | string;
             source?: null | string;
         };
+        /** @description How complete the posting's information is, with the note of the web research and when it ran (null until then). */
+        PostingData: {
+            state: components["schemas"]["PostingDataState"];
+            note: null | string;
+            /** Format: date-time */
+            researchedAt: null | string;
+        };
+        /**
+         * @description How complete the information of a posting is. Sources that deliver only part of a posting (alert mails, Adzuna) start as
+         *     PostingDataState.Pending until the web research has run; "not researched yet" is never shown as "nothing found".
+         * @enum {unknown}
+         */
+        PostingDataState: "NotRequired" | "Pending" | "Found" | "NotFound" | "Contradictory";
         /** @description A filter decision: the reason and, depending on it, the word or distance. */
         PostingFilter: {
             reason: components["schemas"]["FilterReason"];
@@ -3086,6 +3118,100 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ResearchPosting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobPostingResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Gateway Timeout */
+            504: {
                 headers: {
                     [name: string]: unknown;
                 };

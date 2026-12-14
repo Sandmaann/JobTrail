@@ -32,7 +32,7 @@ internal sealed partial class AiClient(
         try
         {
             response = await provider.GenerateJsonAsync(
-                new AiProviderRequest(request.Instructions, request.Input, request.Schema, request.MaxOutputTokens), cancellationToken);
+                new AiProviderRequest(request.Instructions, request.Input, request.Schema, request.MaxOutputTokens, request.WebSearch), cancellationToken);
         }
         catch (AiException e)
         {

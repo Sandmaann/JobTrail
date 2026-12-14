@@ -113,7 +113,8 @@ internal sealed class AlertMailProcessor(IJobTrailDbContext db, IAiClient ai, IP
                 Url: url is null ? null : link,
                 Location: location,
                 Description: Clean(item.Snippet),
-                RawData: raw));
+                RawData: raw,
+                NeedsResearch: true));
         }
 
         return result;

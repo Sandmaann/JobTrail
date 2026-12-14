@@ -60,6 +60,17 @@ Requirements: Docker with Compose, x86-64, about 650 MB RAM for both containers.
 
 The app is meant for your home network. Do not expose it to the internet; use a VPN (for example Tailscale) for remote access.
 
+## Security
+
+JobTrail is built for one person on a home network:
+
+- There is one account, created right after the first start.
+- It is reachable only from the home network or through a VPN.
+- Secrets live only in `.env` on your server.
+- Data goes out only to the services you configure: Anthropic, the job sources and your alert mailbox.
+
+What was checked and what the results are: [docs/security.md](docs/security.md).
+
 ## License
 
 [GNU Affero General Public License v3.0](LICENSE)

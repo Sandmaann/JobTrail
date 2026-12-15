@@ -20,6 +20,7 @@ export const activityAreas: readonly ActivityArea[] = [
   'Account',
   'ApiToken',
   'SearchProfile',
+  'CoverLetterProfile',
 ];
 
 export const activityActions: readonly ActivityAction[] = [

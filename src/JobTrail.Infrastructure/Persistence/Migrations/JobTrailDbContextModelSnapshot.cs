@@ -211,6 +211,12 @@ namespace JobTrail.Infrastructure.Persistence.Migrations
                     b.Property<Guid?>("ContactPersonId")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("CoverLetter")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("CoverLetterUpdatedAt")
+                        .HasColumnType("INTEGER");
+
                     b.Property<long>("CreatedAt")
                         .HasColumnType("INTEGER");
 
@@ -362,6 +368,25 @@ namespace JobTrail.Infrastructure.Persistence.Migrations
                     b.ToTable("Contacts", (string)null);
                 });
 
+            modelBuilder.Entity("JobTrail.Domain.CoverLetters.CoverLetterProfile", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Cv")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Guidance")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("SampleLetter")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("CoverLetterProfiles", (string)null);
+                });
+
             modelBuilder.Entity("JobTrail.Domain.Mail.MailRun", b =>
                 {
                     b.Property<Guid>("Id")
@@ -461,6 +486,12 @@ namespace JobTrail.Infrastructure.Persistence.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("EstimatedSalaryMax")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("EstimatedSalaryMin")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("FilterDetail")
                         .HasColumnType("TEXT");
 
@@ -478,6 +509,16 @@ namespace JobTrail.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("Salary")
                         .HasColumnType("TEXT");
+
+                    b.Property<string>("SalaryEstimateReasoning")
+                        .HasColumnType("TEXT");
+
+                    b.PrimitiveCollection<string>("SalaryEstimateSources")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("SalaryEstimatedAt")
+                        .HasColumnType("INTEGER");
 
                     b.Property<int?>("Score")
                         .HasColumnType("INTEGER");

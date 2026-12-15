@@ -1935,6 +1935,108 @@
         }
       }
     },
+    "/api/postings/{id}/salary-estimate": {
+      "post": {
+        "tags": [
+          "Postings"
+        ],
+        "summary": "Estimates the posting's salary with the AI and web search and stores it on the posting.",
+        "operationId": "EstimatePostingSalary",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobPostingResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Gateway Timeout",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/postings/{id}/restore": {
       "post": {
         "tags": [
@@ -2989,6 +3091,306 @@
         }
       }
     },
+    "/api/cover-letter-profile": {
+      "get": {
+        "tags": [
+          "CoverLetterProfile"
+        ],
+        "operationId": "GetCoverLetterProfile",
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoverLetterProfileDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "CoverLetterProfile"
+        ],
+        "operationId": "UpdateCoverLetterProfile",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoverLetterProfileDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoverLetterProfileDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/applications/{id}/cover-letter": {
+      "get": {
+        "tags": [
+          "CoverLetters"
+        ],
+        "operationId": "GetCoverLetter",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoverLetterResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "CoverLetters"
+        ],
+        "operationId": "UpdateCoverLetter",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoverLetterInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoverLetterResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/applications/{id}/cover-letter/draft": {
+      "post": {
+        "tags": [
+          "CoverLetters"
+        ],
+        "summary": "Writes a new draft with the AI, replacing the current text (409 without a CV in the settings).",
+        "operationId": "DraftCoverLetter",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoverLetterDraftInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoverLetterResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Gateway Timeout",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/sources/runs": {
       "get": {
         "tags": [
@@ -3295,7 +3697,8 @@
           "Import",
           "Account",
           "ApiToken",
-          "SearchProfile"
+          "SearchProfile",
+          "CoverLetterProfile"
         ]
       },
       "ActivityChange": {
@@ -4813,6 +5216,88 @@
         },
         "description": "A contact person named in the posting."
       },
+      "CoverLetterDraftInput": {
+        "required": [
+          "instructions"
+        ],
+        "type": "object",
+        "properties": {
+          "instructions": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "Optional instructions for one draft, e.g. \"mention the move to Leipzig\"."
+      },
+      "CoverLetterInput": {
+        "required": [
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "Text of a cover letter edited by hand; empty removes it."
+      },
+      "CoverLetterProfileDto": {
+        "required": [
+          "cv",
+          "guidance",
+          "sampleLetter"
+        ],
+        "type": "object",
+        "properties": {
+          "cv": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "guidance": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sampleLetter": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "CV, guidance and sample letter for cover letters; each null when empty."
+      },
+      "CoverLetterResponse": {
+        "required": [
+          "text",
+          "updatedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "updatedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        },
+        "description": "The cover letter of an application; null text and date while there is none."
+      },
       "CreateApiTokenInput": {
         "required": [
           "name",
@@ -5655,6 +6140,7 @@
           "score",
           "filter",
           "data",
+          "salaryEstimate",
           "sightings"
         ],
         "type": "object",
@@ -5730,6 +6216,16 @@
           },
           "data": {
             "$ref": "#/components/schemas/PostingData"
+          },
+          "salaryEstimate": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PostingSalaryEstimate"
+              }
+            ]
           },
           "sightings": {
             "type": "array",
@@ -6143,8 +6639,7 @@
             ],
             "format": "date-time"
           }
-        },
-        "description": "How complete the posting's information is, with the note of the web research and when it ran (null until then)."
+        }
       },
       "PostingDataState": {
         "enum": [
@@ -6173,6 +6668,43 @@
           }
         },
         "description": "A filter decision: the reason and, depending on it, the word or distance."
+      },
+      "PostingSalaryEstimate": {
+        "required": [
+          "min",
+          "max",
+          "reasoning",
+          "sources",
+          "estimatedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "min": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "max": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reasoning": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "estimatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "How complete the posting's information is, with the note of the web research and when it ran (null until then)."
       },
       "PostingScore": {
         "required": [
@@ -6592,6 +7124,12 @@
     },
     {
       "name": "SearchProfile"
+    },
+    {
+      "name": "CoverLetterProfile"
+    },
+    {
+      "name": "CoverLetters"
     },
     {
       "name": "Sources"

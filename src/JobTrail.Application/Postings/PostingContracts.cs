@@ -16,6 +16,7 @@ public sealed record JobPostingResponse(
     PostingScore? Score,
     PostingFilter? Filter,
     PostingData Data,
+    PostingSalaryEstimate? SalaryEstimate,
     IReadOnlyList<SightingResponse> Sightings);
 
 /// <summary>How well a posting fits the search profile (0–100), with the reasons.</summary>
@@ -24,6 +25,10 @@ public sealed record PostingScore(int Value, string? Reasoning, string? Gaps, Da
 /// <summary>
 /// How complete the posting's information is, with the note of the web research and when it ran (null until then).
 /// </summary>
+/// <summary>AI estimate of the yearly gross salary in euros, with reasoning and the pages used.</summary>
+public sealed record PostingSalaryEstimate(
+    int Min, int Max, string? Reasoning, IReadOnlyList<string> Sources, DateTimeOffset EstimatedAt);
+
 public sealed record PostingData(PostingDataState State, string? Note, DateTimeOffset? ResearchedAt);
 
 public sealed record ChangePostingStatusInput(PostingStatus Status);

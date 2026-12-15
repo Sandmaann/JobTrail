@@ -74,6 +74,23 @@ public sealed class JobPosting : ArchivableEntity
 
     public DateTimeOffset? ResearchedAt { get; private set; }
 
+    /// <summary>Lower end of the AI salary estimate (yearly gross, EUR); null until estimated.</summary>
+    public int? EstimatedSalaryMin { get; private set; }
+
+    public int? EstimatedSalaryMax { get; private set; }
+
+    public string? SalaryEstimateReasoning { get; private set; }
+
+    public IReadOnlyList<string> SalaryEstimateSources { get; private set; } = [];
+
+    public DateTimeOffset? SalaryEstimatedAt { get; private set; }
+
+    /// <summary>The latest AI salary estimate; null until estimated.</summary>
+    public SalaryEstimate? SalaryEstimate =>
+        this is { EstimatedSalaryMin: { } min, EstimatedSalaryMax: { } max, SalaryEstimatedAt: { } at }
+            ? new SalaryEstimate(min, max, SalaryEstimateReasoning, SalaryEstimateSources, at)
+            : null;
+
     public PostingFilter? Filter => FilterReason is { } reason ? new PostingFilter(reason, FilterDetail) : null;
 
     public IReadOnlyList<Sighting> Sightings => _sightings;
@@ -146,6 +163,17 @@ public sealed class JobPosting : ArchivableEntity
             ScoreGaps = null;
             ScoredAt = null;
         }
+    }
+
+    /// <summary>Replaces the salary estimate. The advertised <see cref="Salary"/> stays as it is.</summary>
+    public void RecordSalaryEstimate(SalaryEstimate estimate)
+    {
+        ArgumentNullException.ThrowIfNull(estimate);
+        EstimatedSalaryMin = estimate.Min;
+        EstimatedSalaryMax = estimate.Max;
+        SalaryEstimateReasoning = estimate.Reasoning;
+        SalaryEstimateSources = estimate.Sources;
+        SalaryEstimatedAt = estimate.EstimatedAt;
     }
 
     public Sighting AddSighting(

@@ -120,6 +120,18 @@ public sealed class InboxEndpointTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.NotFound, unknown.StatusCode);
     }
 
+    [Fact]
+    public async Task Salary_estimate_needs_ai_and_a_known_posting()
+    {
+        var id = WithDb(db => db.JobPostings.Single(p => p.Title == "Good").Id);
+
+        var withoutAi = await _api.Client.PostAsync($"/api/postings/{id}/salary-estimate", null, Ct);
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, withoutAi.StatusCode);
+
+        var unknown = await _api.Client.PostAsync($"/api/postings/{Guid.NewGuid()}/salary-estimate", null, Ct);
+        Assert.Equal(HttpStatusCode.NotFound, unknown.StatusCode);
+    }
+
     private JobPosting Add(JobTrailDbContext db, string title, int minutes, string source, PostingStatus status = PostingStatus.New)
     {
         var posting = new JobPosting(_companyId, new JobPostingDetails(title, "Example City"), Start.AddMinutes(minutes), status);

@@ -1935,6 +1935,108 @@
         }
       }
     },
+    "/api/postings/{id}/salary-estimate": {
+      "post": {
+        "tags": [
+          "Postings"
+        ],
+        "summary": "Estimates the posting's salary with the AI and web search and stores it on the posting.",
+        "operationId": "EstimatePostingSalary",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobPostingResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Gateway Timeout",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/postings/{id}/restore": {
       "post": {
         "tags": [
@@ -5535,6 +5637,7 @@
           "score",
           "filter",
           "data",
+          "salaryEstimate",
           "sightings"
         ],
         "type": "object",
@@ -5610,6 +5713,16 @@
           },
           "data": {
             "$ref": "#/components/schemas/PostingData"
+          },
+          "salaryEstimate": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PostingSalaryEstimate"
+              }
+            ]
           },
           "sightings": {
             "type": "array",
@@ -5968,8 +6081,7 @@
             ],
             "format": "date-time"
           }
-        },
-        "description": "How complete the posting's information is, with the note of the web research and when it ran (null until then)."
+        }
       },
       "PostingDataState": {
         "enum": [
@@ -5998,6 +6110,43 @@
           }
         },
         "description": "A filter decision: the reason and, depending on it, the word or distance."
+      },
+      "PostingSalaryEstimate": {
+        "required": [
+          "min",
+          "max",
+          "reasoning",
+          "sources",
+          "estimatedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "min": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "max": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reasoning": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "estimatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "How complete the posting's information is, with the note of the web research and when it ran (null until then)."
       },
       "PostingScore": {
         "required": [

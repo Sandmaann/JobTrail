@@ -24,6 +24,7 @@ public static partial class McpServerSetup
         services.AddMcpServer(options => options.ServerInfo = new Implementation { Name = "JobTrail", Version = "1.0" })
             .WithHttpTransport(options => options.Stateless = true)
             .WithTools<McpReadTools>()
+            .WithTools<McpWriteTools>()
             .WithRequestFilters(filters =>
             {
                 filters.AddListToolsFilter(next => async (context, cancellationToken) =>

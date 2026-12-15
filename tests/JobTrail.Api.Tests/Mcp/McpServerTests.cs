@@ -5,6 +5,7 @@ using System.Text.Json;
 using JobTrail.Api.Mcp;
 using JobTrail.Api.Tests.Infrastructure;
 using JobTrail.Application.Tokens;
+using JobTrail.Domain.Activity;
 using JobTrail.Domain.Applications;
 using JobTrail.Domain.Companies;
 using JobTrail.Domain.Postings;
@@ -22,6 +23,11 @@ public sealed class McpServerTests : IAsyncLifetime
     [
         McpFunction.SearchPostings, McpFunction.GetPosting, McpFunction.ListInbox, McpFunction.SearchCompanies,
         McpFunction.GetCompany, McpFunction.ListApplications, McpFunction.GetApplication, McpFunction.GetSearchProfile,
+    ];
+
+    private static readonly McpFunction[] Writing =
+    [
+        McpFunction.AddHistoryEntry, McpFunction.ChangeApplicationStatus, McpFunction.ChangePostingStatus, McpFunction.CapturePosting,
     ];
 
     private SignedInApi _api = null!;
@@ -131,8 +137,77 @@ public sealed class McpServerTests : IAsyncLifetime
     public async Task Every_function_has_a_tool_name()
     {
         Assert.Equal(Enum.GetValues<McpFunction>().Order(), McpToolNames.Functions.Values.Order());
+        await using var client = await ConnectAsync([.. Reading, .. Writing]);
+        var tools = await client.ListToolsAsync(cancellationToken: Ct);
+        Assert.Equal(McpToolNames.Functions.Keys.Order(), tools.Select(t => t.Name).Order());
+    }
+
+    [Fact]
+    public async Task Writing_tools_need_their_own_permission()
+    {
         await using var client = await ConnectAsync(Reading);
-        Assert.Equal(Reading.Length, (await client.ListToolsAsync(cancellationToken: Ct)).Count);
+
+        var result = await client.CallToolAsync(
+            McpToolNames.ChangePostingStatus, new Dictionary<string, object?> { ["postingId"] = _postingId, ["status"] = "Dismissed" }, cancellationToken: Ct);
+
+        Assert.True(result.IsError);
+        Assert.Equal(PostingStatus.Interesting, WithDb(db => db.JobPostings.Single(p => p.Id == _postingId).Status));
+    }
+
+    [Fact]
+    public async Task Writing_tools_change_data_like_the_app_and_are_in_the_activity_log()
+    {
+        await using var client = await ConnectAsync(Writing);
+        var tools = (await client.ListToolsAsync(cancellationToken: Ct)).ToDictionary(t => t.Name);
+        Assert.Equal(Writing.Length, tools.Count);
+        Assert.False(tools[McpToolNames.AddHistoryEntry].JsonSchema.GetProperty("properties").TryGetProperty("time", out _));
+
+        var entry = Json(await CallAsync(client, McpToolNames.AddHistoryEntry, new()
+        {
+            ["applicationId"] = _applicationId,
+            ["type"] = "Mail",
+            ["direction"] = "Outgoing",
+            ["occurredOn"] = "2026-12-15",
+            ["content"] = "Nachgefragt",
+            ["nextStep"] = "Antwort abwarten",
+            ["nextStepDue"] = "2026-12-22",
+        }));
+        Assert.Equal("Antwort abwarten", entry.GetProperty("nextStep").GetString());
+
+        var status = Json(await CallAsync(client, McpToolNames.ChangeApplicationStatus, new() { ["applicationId"] = _applicationId, ["status"] = "Interview" }));
+        Assert.Equal("Interview", status.GetProperty("status").GetString());
+
+        var invalid = await client.CallToolAsync(
+            McpToolNames.ChangeApplicationStatus, new Dictionary<string, object?> { ["applicationId"] = _applicationId, ["status"] = "Preparing" }, cancellationToken: Ct);
+        Assert.True(invalid.IsError);
+        Assert.Contains("cannot change", Text(invalid));
+
+        var dismissed = Json(await CallAsync(client, McpToolNames.ChangePostingStatus, new() { ["postingId"] = _postingId, ["status"] = "Dismissed" }));
+        Assert.Equal("Dismissed", dismissed.GetProperty("status").GetString());
+
+        var captured = Json(await CallAsync(client, McpToolNames.CapturePosting, new()
+        {
+            ["companyName"] = "Muster GmbH",
+            ["title"] = "Data Engineer",
+            ["location"] = "Leipzig",
+            ["url"] = "https://karriere.muster.example/43",
+        }));
+        Assert.Equal(_companyId, captured.GetProperty("companyId").GetGuid());
+        Assert.True(captured.GetProperty("postingCreated").GetBoolean());
+
+        var application = WithDb(db => db.Applications.Single(a => a.Id == _applicationId));
+        Assert.Equal((ApplicationStatus.Interview, "Antwort abwarten"), (application.Status, application.NextStep));
+        var posting = WithDb(db => db.JobPostings.Single(p => p.Title == "Data Engineer"));
+        Assert.Equal((PostingStatus.Interesting, McpWriteTools.CaptureSource), (posting.Status, posting.Sightings.Single().Source));
+        var areas = WithDb(db => db.ActivityEntries.Select(e => e.Area).ToList());
+        Assert.Contains(ActivityArea.HistoryEntry, areas);
+        Assert.Contains(ActivityArea.Posting, areas);
+    }
+
+    private T WithDb<T>(Func<JobTrailDbContext, T> read)
+    {
+        using var scope = _api.Factory.Services.CreateScope();
+        return read(scope.ServiceProvider.GetRequiredService<JobTrailDbContext>());
     }
 
     private async Task<McpClient> ConnectAsync(McpFunction[] functions)

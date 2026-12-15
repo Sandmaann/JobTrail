@@ -3,6 +3,7 @@ using JobTrail.Domain.Ai;
 using JobTrail.Domain.Applications;
 using JobTrail.Domain.Budgets;
 using JobTrail.Domain.Companies;
+using JobTrail.Domain.CoverLetters;
 using JobTrail.Domain.Mail;
 using JobTrail.Domain.Postings;
 using JobTrail.Domain.Search;
@@ -34,6 +35,8 @@ public interface IJobTrailDbContext
     DbSet<ApiToken> ApiTokens { get; }
 
     DbSet<SearchProfile> SearchProfiles { get; }
+
+    DbSet<CoverLetterProfile> CoverLetterProfiles { get; }
 
     DbSet<FetchRun> FetchRuns { get; }
 

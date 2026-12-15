@@ -33,6 +33,13 @@ export class PostingsService {
     );
   }
 
+  /** Estimates the salary with the AI and web search and stores it on the posting. */
+  estimateSalary(id: string): Promise<ApiResult<JobPostingResponse>> {
+    return apiCall(() =>
+      this.api.POST('/api/postings/{id}/salary-estimate', { params: { path: { id } } }),
+    );
+  }
+
   get(id: string): Promise<ApiResult<JobPostingResponse>> {
     return apiCall(() => this.api.GET('/api/postings/{id}', { params: { path: { id } } }));
   }

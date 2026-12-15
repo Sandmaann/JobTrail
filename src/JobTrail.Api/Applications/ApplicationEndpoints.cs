@@ -1,6 +1,7 @@
 using JobTrail.Application.Applications;
 using JobTrail.Application.Postings;
 using JobTrail.Application.Research;
+using JobTrail.Application.Salary;
 using JobTrail.Domain.Applications;
 using Microsoft.AspNetCore.Http.HttpResults;
 
@@ -41,6 +42,12 @@ public static class ApplicationEndpoints
         postings.MapPost("/{id:guid}/archive", ArchivePostingAsync).WithName("ArchivePosting");
         postings.MapPost("/{id:guid}/research", ResearchPostingAsync).WithName("ResearchPosting")
             .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status422UnprocessableEntity)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests)
+            .ProducesProblem(StatusCodes.Status502BadGateway)
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable)
+            .ProducesProblem(StatusCodes.Status504GatewayTimeout);
+        postings.MapPost("/{id:guid}/salary-estimate", EstimateSalaryAsync).WithName("EstimatePostingSalary")
             .ProducesProblem(StatusCodes.Status422UnprocessableEntity)
             .ProducesProblem(StatusCodes.Status429TooManyRequests)
             .ProducesProblem(StatusCodes.Status502BadGateway)
@@ -156,6 +163,11 @@ public static class ApplicationEndpoints
     internal static async Task<Ok<JobPostingResponse>> ResearchPostingAsync(
         Guid id, IPostingResearchService service, CancellationToken cancellationToken) =>
         TypedResults.Ok(await service.ResearchNowAsync(id, cancellationToken));
+
+    /// <summary>Estimates the posting's salary with the AI and web search and stores it on the posting.</summary>
+    internal static async Task<Ok<JobPostingResponse>> EstimateSalaryAsync(
+        Guid id, ISalaryEstimateService service, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.EstimateAsync(id, cancellationToken));
 
     internal static async Task<Ok<JobPostingResponse>> UpdatePostingAsync(
         Guid id, JobPostingInput input, IJobPostingService service, CancellationToken cancellationToken) =>

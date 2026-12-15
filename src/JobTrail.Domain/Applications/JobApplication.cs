@@ -21,6 +21,8 @@ public sealed record ApplicationDetails(
 
 public sealed class JobApplication : ArchivableEntity
 {
+    public const int MaxCoverLetterLength = 20000;
+
     private readonly List<HistoryEntry> _history = [];
 
     /// <summary>Creates an application. Any initial status is allowed, so existing applications can be entered or imported.</summary>
@@ -71,6 +73,11 @@ public sealed class JobApplication : ArchivableEntity
 
     public DateTimeOffset CreatedAt { get; private set; }
 
+    /// <summary>Draft or final text of the cover letter, written by the AI and edited by hand.</summary>
+    public string? CoverLetter { get; private set; }
+
+    public DateTimeOffset? CoverLetterUpdatedAt { get; private set; }
+
     public IReadOnlyList<HistoryEntry> History => _history;
 
     /// <summary>Date of the latest contact with the company (history entries that are not internal).</summary>
@@ -101,6 +108,20 @@ public sealed class JobApplication : ArchivableEntity
         }
 
         Status = status;
+    }
+
+    /// <summary>Replaces the cover letter; an empty text removes it.</summary>
+    public void SetCoverLetter(string? text, DateTimeOffset updatedAt)
+    {
+        var letter = Guard.Optional(text);
+        if (letter is { Length: > MaxCoverLetterLength })
+        {
+            throw new DomainException(
+                DomainErrorCodes.OutOfRange, $"The cover letter must be at most {MaxCoverLetterLength} characters.");
+        }
+
+        CoverLetter = letter;
+        CoverLetterUpdatedAt = letter is null ? null : updatedAt;
     }
 
     public void SetInterest(int? interest) => Interest = Guard.Range(interest, 1, 5, "Interest");

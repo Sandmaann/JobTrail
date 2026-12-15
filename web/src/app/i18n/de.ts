@@ -718,6 +718,17 @@ export const de = {
     replaceMessage: 'Der neue Entwurf ersetzt den aktuellen Text, auch deine Änderungen daran.',
     replaceConfirm: 'Ersetzen',
   },
+  salaryEstimate: {
+    title: 'Gehalt',
+    advertised: 'In der Anzeige',
+    yearlyGross: 'Geschätztes Jahresbrutto (Vollzeit)',
+    none: 'Noch nicht geschätzt.',
+    estimate: 'Gehalt schätzen',
+    again: 'Neu schätzen',
+    running: 'Schätze …',
+    estimatedAt: 'Geschätzt am {date}',
+    aiOff: 'Für die Schätzung muss ein KI-Schlüssel eingerichtet sein.',
+  },
   postingDetail: {
     back: 'Zurück zu den gemerkten Stellen',
     move: 'Andere Firma zuordnen',

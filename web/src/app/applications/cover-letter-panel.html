@@ -1,0 +1,67 @@
+<section class="card cover-letter">
+  <h2>{{ t.coverLetter.title }}</h2>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  <div class="draft">
+    <mat-form-field class="instructions">
+      <mat-label>{{ t.coverLetter.instructions }}</mat-label>
+      <input matInput [formControl]="instructions" />
+      <mat-hint>{{ t.coverLetter.instructionsHint }}</mat-hint>
+      @if (instructions.hasError('maxlength')) {
+        <mat-error>{{ t.coverLetter.instructionsTooLong }}</mat-error>
+      }
+    </mat-form-field>
+    <button mat-flat-button type="button" class="create" [disabled]="!canDraft()" (click)="draft()">
+      {{
+        drafting()
+          ? t.coverLetter.drafting
+          : letter()?.text
+            ? t.coverLetter.again
+            : t.coverLetter.create
+      }}
+    </button>
+  </div>
+  @if (aiAvailable() === false) {
+    <p class="muted hint ai-off">{{ t.coverLetter.aiOff }}</p>
+  } @else if (hasCv() === false) {
+    <p class="muted hint no-cv">
+      {{ t.coverLetter.noCv }}
+      <a routerLink="/settings">{{ t.coverLetter.toSettings }}</a>
+    </p>
+  }
+
+  @if (letter(); as current) {
+    <mat-form-field class="text">
+      <mat-label>{{ t.coverLetter.text }}</mat-label>
+      <textarea matInput [formControl]="text" rows="16"></textarea>
+      @if (current.updatedAt; as at) {
+        <mat-hint>{{
+          t.coverLetter.updatedAt.replace('{date}', (at | date: 'dd.MM.yyyy HH:mm') ?? '')
+        }}</mat-hint>
+      }
+      @if (text.hasError('maxlength')) {
+        <mat-error>{{ t.coverLetter.tooLong }}</mat-error>
+      }
+    </mat-form-field>
+    <div class="actions">
+      <button mat-stroked-button type="button" class="save" [disabled]="busy()" (click)="save()">
+        {{ t.coverLetter.save }}
+      </button>
+      <button
+        mat-button
+        type="button"
+        class="copy"
+        [disabled]="!text.value.trim()"
+        (click)="copy()"
+      >
+        {{ copied() ? t.coverLetter.copied : t.coverLetter.copy }}
+      </button>
+      @if (saved()) {
+        <span class="saved" role="status">{{ t.coverLetter.saved }}</span>
+      }
+    </div>
+  }
+</section>

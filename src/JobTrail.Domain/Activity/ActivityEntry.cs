@@ -31,6 +31,7 @@ public enum ActivityArea
     Account,
     ApiToken,
     SearchProfile,
+    CoverLetterProfile,
 }
 
 /// <summary>One changed field: old and new value as text (null when empty).</summary>

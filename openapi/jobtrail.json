@@ -2817,6 +2817,110 @@
         }
       }
     },
+    "/api/tokens/{id}/mcp-functions": {
+      "put": {
+        "tags": [
+          "ApiTokens"
+        ],
+        "operationId": "SetApiTokenMcpFunctions",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/McpFunctionsInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiTokenSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tokens/mcp-functions": {
+      "get": {
+        "tags": [
+          "ApiTokens"
+        ],
+        "operationId": "ListMcpFunctions",
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/McpFunctionInfo"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/search-profile": {
       "get": {
         "tags": [
@@ -3695,7 +3799,8 @@
           "expiresAt",
           "lastUsedAt",
           "revokedAt",
-          "isActive"
+          "isActive",
+          "mcpFunctions"
         ],
         "type": "object",
         "properties": {
@@ -3736,6 +3841,12 @@
           },
           "isActive": {
             "type": "boolean"
+          },
+          "mcpFunctions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/McpFunction"
+            }
           }
         },
         "description": "A token as listed; never contains the token value."
@@ -4722,9 +4833,18 @@
               "string"
             ],
             "format": "date-time"
+          },
+          "mcpFunctions": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/McpFunction"
+            }
           }
         },
-        "description": "A new token. `ExpiresAt` null means the token does not expire."
+        "description": "A new token. `ExpiresAt` null means the token does not expire; `McpFunctions` null or empty means no\naccess to the MCP server."
       },
       "CreateApplicationInput": {
         "required": [
@@ -5830,6 +5950,61 @@
           }
         },
         "description": "State of the alert mail source for the settings page. `LatestRun` is null until the worker has read the mailbox\nonce (it does not run without IMAP settings); `UnrecognizedTotal` counts the mails moved to the \"not recognized\"\nfolder in the runs kept (90 days)."
+      },
+      "McpFunction": {
+        "enum": [
+          "SearchPostings",
+          "GetPosting",
+          "ListInbox",
+          "SearchCompanies",
+          "GetCompany",
+          "ListApplications",
+          "GetApplication",
+          "GetSearchProfile",
+          "AddHistoryEntry",
+          "ChangeApplicationStatus",
+          "ChangePostingStatus",
+          "CapturePosting"
+        ],
+        "description": "A function of the MCP server. Each one is allowed per API token; none is allowed by default."
+      },
+      "McpFunctionInfo": {
+        "required": [
+          "function",
+          "kind"
+        ],
+        "type": "object",
+        "properties": {
+          "function": {
+            "$ref": "#/components/schemas/McpFunction"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/McpFunctionKind"
+          }
+        },
+        "description": "An MCP function with its kind, for the permission checkboxes."
+      },
+      "McpFunctionKind": {
+        "enum": [
+          "Read",
+          "Write"
+        ],
+        "description": "Whether an MCP function only reads data or also changes it."
+      },
+      "McpFunctionsInput": {
+        "required": [
+          "mcpFunctions"
+        ],
+        "type": "object",
+        "properties": {
+          "mcpFunctions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/McpFunction"
+            }
+          }
+        },
+        "description": "The MCP functions a token may use; replaces the previous ones."
       },
       "MergeCompaniesInput": {
         "required": [

@@ -51,6 +51,42 @@ public sealed class ApiTokenTests
         Assert.Equal(Now.AddMinutes(1), token.LastUsedAt);
     }
 
+    [Fact]
+    public void Mcp_functions_are_none_by_default_and_kept_in_list_order()
+    {
+        var token = Create();
+        Assert.Empty(token.McpFunctions);
+        Assert.False(token.MayUse(McpFunction.GetPosting));
+
+        token.AllowMcpFunctions([McpFunction.CapturePosting, McpFunction.GetPosting, McpFunction.CapturePosting]);
+
+        Assert.Equal([McpFunction.GetPosting, McpFunction.CapturePosting], token.McpFunctions);
+        Assert.True(token.MayUse(McpFunction.GetPosting));
+        Assert.False(token.MayUse(McpFunction.SearchPostings));
+    }
+
+    [Fact]
+    public void Unknown_mcp_functions_and_functions_for_revoked_tokens_are_rejected()
+    {
+        var token = Create();
+        Assert.Throws<DomainException>(() => token.AllowMcpFunctions([(McpFunction)99]));
+
+        token.AllowMcpFunctions([McpFunction.GetPosting]);
+        token.Revoke(Now);
+
+        Assert.Throws<DomainException>(() => token.AllowMcpFunctions([McpFunction.GetPosting]));
+        token.AllowMcpFunctions([]);
+        Assert.Empty(token.McpFunctions);
+    }
+
+    [Fact]
+    public void Every_mcp_function_has_a_kind()
+    {
+        Assert.Equal(McpFunctionKind.Read, McpFunctionCatalog.KindOf(McpFunction.SearchPostings));
+        Assert.Equal(McpFunctionKind.Write, McpFunctionCatalog.KindOf(McpFunction.CapturePosting));
+        Assert.Equal(Enum.GetValues<McpFunction>(), McpFunctionCatalog.All);
+    }
+
     private static ApiToken Create(string name = "Firefox", DateTimeOffset? expiresAt = null) =>
         new(name, ApiTokenScope.Capture, new byte[32], Now, expiresAt);
 }

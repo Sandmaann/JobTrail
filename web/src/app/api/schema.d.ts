@@ -716,6 +716,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tokens/{id}/mcp-functions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["SetApiTokenMcpFunctions"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tokens/mcp-functions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListMcpFunctions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/search-profile": {
         parameters: {
             query?: never;
@@ -1030,6 +1062,7 @@ export interface components {
             /** Format: date-time */
             revokedAt: null | string;
             isActive: boolean;
+            mcpFunctions: components["schemas"]["McpFunction"][];
         };
         /** @description Editable fields of an application; salaries are yearly amounts in euros. */
         ApplicationInput: {
@@ -1263,12 +1296,16 @@ export interface components {
             email: null | string;
             phone: null | string;
         };
-        /** @description A new token. `ExpiresAt` null means the token does not expire. */
+        /**
+         * @description A new token. `ExpiresAt` null means the token does not expire; `McpFunctions` null or empty means no
+         *     access to the MCP server.
+         */
         CreateApiTokenInput: {
             name: string;
             scope: components["schemas"]["ApiTokenScope"];
             /** Format: date-time */
             expiresAt: null | string;
+            mcpFunctions?: null | components["schemas"]["McpFunction"][];
         };
         /**
          * @description A new application. Either `CompanyId` or `NewCompany` is given; optionally either an existing
@@ -1574,6 +1611,25 @@ export interface components {
             latestRun: null | components["schemas"]["MailRunSummary"];
             /** Format: int32 */
             unrecognizedTotal: number;
+        };
+        /**
+         * @description A function of the MCP server. Each one is allowed per API token; none is allowed by default.
+         * @enum {unknown}
+         */
+        McpFunction: "SearchPostings" | "GetPosting" | "ListInbox" | "SearchCompanies" | "GetCompany" | "ListApplications" | "GetApplication" | "GetSearchProfile" | "AddHistoryEntry" | "ChangeApplicationStatus" | "ChangePostingStatus" | "CapturePosting";
+        /** @description An MCP function with its kind, for the permission checkboxes. */
+        McpFunctionInfo: {
+            function: components["schemas"]["McpFunction"];
+            kind: components["schemas"]["McpFunctionKind"];
+        };
+        /**
+         * @description Whether an MCP function only reads data or also changes it.
+         * @enum {unknown}
+         */
+        McpFunctionKind: "Read" | "Write";
+        /** @description The MCP functions a token may use; replaces the previous ones. */
+        McpFunctionsInput: {
+            mcpFunctions: components["schemas"]["McpFunction"][];
         };
         /**
          * @description Merges the company `SourceId` into the company of the route. `Result` holds the field values chosen in the
@@ -3921,6 +3977,88 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SetApiTokenMcpFunctions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["McpFunctionsInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiTokenSummary"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListMcpFunctions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["McpFunctionInfo"][];
+                };
             };
             /** @description Bad Request */
             400: {

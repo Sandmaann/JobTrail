@@ -68,6 +68,13 @@
         <input matInput type="date" formControlName="customDate" />
       </mat-form-field>
     }
+    @if (mcpFunctions().length > 0) {
+      <app-mcp-function-picker
+        class="new-mcp"
+        [functions]="mcpFunctions()"
+        [(selected)]="newMcpFunctions"
+      />
+    }
     <button mat-flat-button type="submit" [disabled]="busy()">
       {{ t.settings.tokens.create }}
     </button>
@@ -86,6 +93,7 @@
             <th>{{ t.settings.tokens.columns.expires }}</th>
             <th>{{ t.settings.tokens.columns.lastUsed }}</th>
             <th>{{ t.settings.tokens.columns.status }}</th>
+            <th>{{ t.settings.tokens.columns.mcp }}</th>
             <th></th>
           </tr>
         </thead>
@@ -111,14 +119,48 @@
                   ({{ token.revokedAt | date: 'dd.MM.yyyy' }})
                 }
               </td>
+              <td class="mcp-count">{{ mcpCount(token) }}</td>
               <td>
                 @if (!token.revokedAt) {
+                  <button mat-button type="button" class="edit-mcp" (click)="editMcp(token)">
+                    {{ t.settings.tokens.mcp.edit }}
+                  </button>
                   <button mat-button type="button" class="revoke" (click)="revoke(token)">
                     {{ t.settings.tokens.revoke }}
                   </button>
                 }
               </td>
             </tr>
+            @if (editingMcp(); as editing) {
+              @if (editing.id === token.id) {
+                <tr class="mcp-editor">
+                  <td colspan="8">
+                    <app-mcp-function-picker
+                      [functions]="mcpFunctions()"
+                      [selected]="editing.functions"
+                      (selectedChange)="setEditingMcp($event)"
+                    />
+                    <button
+                      mat-flat-button
+                      type="button"
+                      class="save-mcp"
+                      [disabled]="busy()"
+                      (click)="saveMcp()"
+                    >
+                      {{ t.settings.tokens.mcp.save }}
+                    </button>
+                    <button
+                      mat-button
+                      type="button"
+                      class="cancel-mcp"
+                      (click)="editingMcp.set(null)"
+                    >
+                      {{ t.common.cancel }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            }
           }
         </tbody>
       </table>

@@ -181,6 +181,54 @@ public sealed class ApiTokenEndpointTests : IAsyncLifetime
         Assert.DoesNotContain(created.Value, await response.Content.ReadAsStringAsync(Ct), StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task Mcp_functions_are_off_by_default_and_can_be_set_and_changed()
+    {
+        var plain = await CreateAsync("Firefox", ApiTokenScope.Capture);
+        var withMcp = await (await _session.PostAsJsonAsync(
+            "/api/tokens",
+            new CreateApiTokenInput("Claude Code", ApiTokenScope.Full, null, [McpFunction.GetPosting, McpFunction.SearchPostings, McpFunction.GetPosting]),
+            SignedInApi.Json,
+            Ct)).ReadAsync<CreatedApiToken>(Ct);
+
+        Assert.Empty(plain.Token.McpFunctions);
+        Assert.Equal([McpFunction.SearchPostings, McpFunction.GetPosting], withMcp.Token.McpFunctions);
+
+        var changed = await (await _session.PutAsJsonAsync(
+            $"/api/tokens/{withMcp.Token.Id}/mcp-functions", new McpFunctionsInput([McpFunction.AddHistoryEntry]), SignedInApi.Json, Ct))
+            .ReadAsync<ApiTokenSummary>(Ct);
+
+        Assert.Equal([McpFunction.AddHistoryEntry], changed.McpFunctions);
+        Assert.Equal([McpFunction.AddHistoryEntry], (await ListAsync()).Single(t => t.Id == withMcp.Token.Id).McpFunctions);
+        var page = await (await _session.GetAsync("/api/activity?area=ApiToken", Ct)).ReadAsync<ActivityPage>(Ct);
+        var entry = page.Items.First(i => i.Action == ActivityAction.Changed);
+        Assert.Equal([new ActivityChange("McpFunctions", "SearchPostings, GetPosting", "AddHistoryEntry")], entry.Changes);
+    }
+
+    [Fact]
+    public async Task Mcp_function_list_has_reading_and_writing_functions()
+    {
+        var functions = await (await _session.GetAsync("/api/tokens/mcp-functions", Ct)).ReadAsync<List<McpFunctionInfo>>(Ct);
+
+        Assert.Equal(Enum.GetValues<McpFunction>(), functions.Select(f => f.Function));
+        Assert.Contains(new McpFunctionInfo(McpFunction.GetPosting, McpFunctionKind.Read), functions);
+        Assert.Contains(new McpFunctionInfo(McpFunction.AddHistoryEntry, McpFunctionKind.Write), functions);
+    }
+
+    [Fact]
+    public async Task Revoked_tokens_get_no_mcp_functions_and_tokens_cannot_change_their_own()
+    {
+        var created = await CreateAsync("Claude Code", ApiTokenScope.Full);
+        using var client = BearerClient(created.Value);
+        var url = $"/api/tokens/{created.Token.Id}/mcp-functions";
+        var input = new McpFunctionsInput([McpFunction.GetPosting]);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.PutAsJsonAsync(url, input, SignedInApi.Json, Ct)).StatusCode);
+        await _session.PostAsync($"/api/tokens/{created.Token.Id}/revoke", null, Ct);
+        Assert.Equal(HttpStatusCode.BadRequest, (await _session.PutAsJsonAsync(url, input, SignedInApi.Json, Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await _session.PutAsJsonAsync($"/api/tokens/{Guid.NewGuid()}/mcp-functions", input, SignedInApi.Json, Ct)).StatusCode);
+    }
+
     private HttpClient BearerClient(string token)
     {
         var client = _factory.CreateClient();

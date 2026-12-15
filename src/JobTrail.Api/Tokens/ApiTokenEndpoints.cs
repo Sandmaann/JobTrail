@@ -16,6 +16,8 @@ public static class ApiTokenEndpoints
         tokens.MapGet("/", ListAsync).WithName("ListApiTokens");
         tokens.MapPost("/", CreateAsync).WithName("CreateApiToken");
         tokens.MapPost("/{id:guid}/revoke", RevokeAsync).WithName("RevokeApiToken");
+        tokens.MapPut("/{id:guid}/mcp-functions", SetMcpFunctionsAsync).WithName("SetApiTokenMcpFunctions");
+        tokens.MapGet("/mcp-functions", ListMcpFunctions).WithName("ListMcpFunctions");
         return app;
     }
 
@@ -24,6 +26,13 @@ public static class ApiTokenEndpoints
 
     internal static async Task<Ok<CreatedApiToken>> CreateAsync(CreateApiTokenInput input, IApiTokenService service, CancellationToken cancellationToken) =>
         TypedResults.Ok(await service.CreateAsync(input, cancellationToken));
+
+    internal static async Task<Ok<ApiTokenSummary>> SetMcpFunctionsAsync(
+        Guid id, McpFunctionsInput input, IApiTokenService service, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.SetMcpFunctionsAsync(id, input, cancellationToken));
+
+    internal static Ok<IReadOnlyList<McpFunctionInfo>> ListMcpFunctions(IApiTokenService service) =>
+        TypedResults.Ok(service.ListMcpFunctions());
 
     internal static async Task<NoContent> RevokeAsync(Guid id, IApiTokenService service, CancellationToken cancellationToken)
     {

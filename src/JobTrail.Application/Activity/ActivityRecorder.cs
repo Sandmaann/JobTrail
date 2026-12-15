@@ -98,7 +98,7 @@ internal sealed class ActivityRecorder(ActivityScope scope, TimeProvider time) :
             case SearchProfile profile:
                 return Describe(entry, ActivityArea.SearchProfile, profile.Id, null, null, null);
             case ApiToken token:
-                // only creation and revocation; "last used" updates are not activity
+                // creation, revocation and changed MCP functions; "last used" updates are not activity
                 return entry.State switch
                 {
                     EntityState.Added => new Draft(ActivityArea.ApiToken, nameof(ApiToken), token.Id, token.Name, null, null)
@@ -109,6 +109,17 @@ internal sealed class ActivityRecorder(ActivityScope scope, TimeProvider time) :
                         => new Draft(ActivityArea.ApiToken, nameof(ApiToken), token.Id, token.Name, null, null)
                         {
                             Action = ActivityAction.Revoked,
+                        },
+                    EntityState.Modified when entry.Property(nameof(ApiToken.McpFunctions)) is { IsModified: true } functions
+                        && Format(functions.OriginalValue) != Format(functions.CurrentValue)
+                        => new Draft(ActivityArea.ApiToken, nameof(ApiToken), token.Id, token.Name, null, null)
+                        {
+                            Action = ActivityAction.Changed,
+                            Changes =
+                            {
+                                new ActivityChange(
+                                    nameof(ApiToken.McpFunctions), Format(functions.OriginalValue), Format(functions.CurrentValue)),
+                            },
                         },
                     _ => null,
                 };
@@ -181,6 +192,7 @@ internal sealed class ActivityRecorder(ActivityScope scope, TimeProvider time) :
         string s => string.IsNullOrEmpty(s) ? null : s,
         DateTimeOffset d => d.ToString("O", CultureInfo.InvariantCulture),
         IEnumerable<string> list => list.Any() ? string.Join(", ", list) : null,
+        IEnumerable<McpFunction> functions => functions.Any() ? string.Join(", ", functions) : null,
         DateOnly d => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
         bool b => b ? "true" : "false",
         IFormattable f => f.ToString(null, CultureInfo.InvariantCulture),

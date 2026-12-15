@@ -60,6 +60,9 @@ public sealed class ApiToken : Entity
 
     public DateTimeOffset? RevokedAt { get; private set; }
 
+    /// <summary>MCP functions this token may use; empty means no access to the MCP server.</summary>
+    public IReadOnlyList<McpFunction> McpFunctions { get; private set; } = [];
+
     public bool IsRevoked => RevokedAt is not null;
 
     public bool IsExpired(DateTimeOffset now) => ExpiresAt is { } expires && expires <= now;
@@ -67,6 +70,25 @@ public sealed class ApiToken : Entity
     public bool IsActive(DateTimeOffset now) => !IsRevoked && !IsExpired(now);
 
     public void Revoke(DateTimeOffset now) => RevokedAt ??= now;
+
+    /// <summary>Replaces the allowed MCP functions; duplicates are dropped, the order follows the function list.</summary>
+    public void AllowMcpFunctions(IEnumerable<McpFunction> functions)
+    {
+        var set = (functions ?? []).ToHashSet();
+        if (set.Any(f => !Enum.IsDefined(f)))
+        {
+            throw new DomainException(DomainErrorCodes.OutOfRange, "Unknown MCP function.");
+        }
+
+        if (IsRevoked && set.Count > 0)
+        {
+            throw new DomainException(DomainErrorCodes.OutOfRange, "A revoked token cannot get MCP functions.");
+        }
+
+        McpFunctions = [.. McpFunctionCatalog.All.Where(set.Contains)];
+    }
+
+    public bool MayUse(McpFunction function) => McpFunctions.Contains(function);
 
     /// <summary>Records a use; returns false when the last recorded use is recent enough to skip the update.</summary>
     public bool MarkUsed(DateTimeOffset now, TimeSpan resolution)

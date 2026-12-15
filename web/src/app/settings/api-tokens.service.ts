@@ -7,6 +7,8 @@ import { startOfDay } from '../ai-log/ai-log.service';
 export type ApiTokenSummary = components['schemas']['ApiTokenSummary'];
 export type ApiTokenScope = components['schemas']['ApiTokenScope'];
 export type CreatedApiToken = components['schemas']['CreatedApiToken'];
+export type McpFunction = components['schemas']['McpFunction'];
+export type McpFunctionInfo = components['schemas']['McpFunctionInfo'];
 
 export type ExpiryChoice = 'oneYear' | 'custom' | 'never';
 
@@ -42,8 +44,25 @@ export class ApiTokensService {
     name: string,
     scope: ApiTokenScope,
     expiresAt: string | null,
+    mcpFunctions: McpFunction[] = [],
   ): Promise<ApiResult<CreatedApiToken>> {
-    return apiCall(() => this.api.POST('/api/tokens', { body: { name, scope, expiresAt } }));
+    return apiCall(() =>
+      this.api.POST('/api/tokens', { body: { name, scope, expiresAt, mcpFunctions } }),
+    );
+  }
+
+  /** All MCP functions with their kind, in display order. */
+  mcpFunctions(): Promise<ApiResult<McpFunctionInfo[]>> {
+    return apiCall(() => this.api.GET('/api/tokens/mcp-functions'));
+  }
+
+  setMcpFunctions(id: string, mcpFunctions: McpFunction[]): Promise<ApiResult<ApiTokenSummary>> {
+    return apiCall(() =>
+      this.api.PUT('/api/tokens/{id}/mcp-functions', {
+        params: { path: { id } },
+        body: { mcpFunctions },
+      }),
+    );
   }
 
   revoke(id: string): Promise<ApiResult<unknown>> {

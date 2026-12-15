@@ -22,6 +22,7 @@ import {
 } from './applications.service';
 import { HistoryTimeline } from './history-timeline';
 import { numberOrNull, orNull } from './form-values';
+import { CoverLetterPanel } from './cover-letter-panel';
 import { PostingCard } from './posting-card';
 
 /** A contact to choose as contact person or recruiter, labelled with its company. */
@@ -44,6 +45,7 @@ interface ContactChoice {
     RouterLink,
     HistoryTimeline,
     PostingCard,
+    CoverLetterPanel,
   ],
   templateUrl: './application-detail-page.html',
   styleUrls: ['./detail-sections.scss', './application-detail-page.scss'],

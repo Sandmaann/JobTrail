@@ -35,6 +35,8 @@ internal sealed class ActivityRecorder(ActivityScope scope, TimeProvider time) :
         nameof(JobPosting.ScoredAt),
         nameof(JobPosting.FilterReason),
         nameof(JobPosting.FilterDetail),
+        nameof(JobApplication.CoverLetter),
+        nameof(JobApplication.CoverLetterUpdatedAt),
         nameof(JobPosting.EstimatedSalaryMin),
         nameof(JobPosting.EstimatedSalaryMax),
         nameof(JobPosting.SalaryEstimateReasoning),

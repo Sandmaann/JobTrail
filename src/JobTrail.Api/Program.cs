@@ -101,6 +101,7 @@ app.MapActivityEndpoints();
 app.MapApiTokenEndpoints();
 app.MapSearchProfileEndpoints();
 app.MapCoverLetterProfileEndpoints();
+app.MapCoverLetterEndpoints();
 app.MapSourceEndpoints();
 app.MapBudgetEndpoints();
 app.MapMailEndpoints();

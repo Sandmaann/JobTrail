@@ -211,6 +211,12 @@ namespace JobTrail.Infrastructure.Persistence.Migrations
                     b.Property<Guid?>("ContactPersonId")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("CoverLetter")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("CoverLetterUpdatedAt")
+                        .HasColumnType("INTEGER");
+
                     b.Property<long>("CreatedAt")
                         .HasColumnType("INTEGER");
 

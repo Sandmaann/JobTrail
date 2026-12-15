@@ -8,6 +8,7 @@ using JobTrail.Application.Import;
 using JobTrail.Application.Mail;
 using JobTrail.Application.Postings;
 using JobTrail.Application.Research;
+using JobTrail.Application.Salary;
 using JobTrail.Application.Scoring;
 using JobTrail.Application.Search;
 using JobTrail.Application.ServerLogs;
@@ -47,6 +48,7 @@ public static class DependencyInjection
         services.AddScoped<IPostingFetcher, PostingFetcher>();
         services.AddScoped<IScoringService, ScoringService>();
         services.AddScoped<IPostingResearchService, PostingResearchService>();
+        services.AddScoped<ISalaryEstimateService, SalaryEstimateService>();
         services.AddScoped<AiBudgetService>();
         services.AddScoped<IAiBudgetService>(sp => sp.GetRequiredService<AiBudgetService>());
         services.AddScoped<IAiBudgets>(sp => sp.GetRequiredService<AiBudgetService>());

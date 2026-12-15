@@ -13,6 +13,7 @@ import { CompaniesService, type CompanySummary } from '../companies/companies.se
 import { confirm } from '../shared/confirm-dialog';
 import { PostingDataBadge } from './posting-data-badge';
 import { PostingsService } from './postings.service';
+import { SalaryEstimatePanel } from './salary-estimate-panel';
 
 /**
  * One posting: company, details, description and links (editable), create application, archive, assign to another
@@ -28,6 +29,7 @@ import { PostingsService } from './postings.service';
     PostingDataBadge,
     ReactiveFormsModule,
     RouterLink,
+    SalaryEstimatePanel,
   ],
   templateUrl: './posting-detail-page.html',
   styleUrls: ['../applications/application-detail-page.scss', './posting-detail-page.scss'],

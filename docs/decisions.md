@@ -196,3 +196,18 @@ Short log of decisions: date, question, decision, reason. One entry per decision
 - **Question:** How can warnings and errors of app and worker be seen without `docker logs`?
 - **Decision:** Both processes write their warnings and errors (with message template and values) into a table in the SQLite database, through their own logger provider on `ILogger`. A page "Server-Protokoll" shows them with filters. Entries are kept 14 days, at most 5,000. No Serilog, no extra container.
 - **Reason:** The code already logs structured messages through `ILogger`. A table survives restarts, collects both processes in one place and fits the AI log and activity history; it needs no new package and little memory.
+
+## 2026-12-15 – Salary estimate
+- **Question:** When does the AI estimate the salary of a posting?
+- **Decision:** Only on click ("Gehalt schätzen" on the posting), no automatic estimate and no own daily limit. The model searches the web (job portals blocked, as in the research) and returns a yearly gross range in euros, a short reasoning and the pages used; the result is stored on the posting next to the advertised salary.
+- **Reason:** A call with web search costs more than scoring, and most postings are dismissed anyway. An automatic estimate for interesting postings can be added later without rework.
+
+## 2026-12-15 – Source of CV and guidance for cover letters
+- **Question:** Master documents (CV upload) come in step 9. Where does the cover letter take the CV and the template from in step 7?
+- **Decision:** Text fields in the settings: CV as text, guidance (salutation, length, tone, what to mention or avoid) and an optional sample letter. The draft is stored on the application, editable and copyable.
+- **Reason:** Small and needs no PDF library; a template file can follow with the master documents in step 9.
+
+## 2026-12-15 – MCP server
+- **Question:** How is the MCP server connected, and what may a client do?
+- **Decision:** HTTP endpoint `/mcp` in the Api (Streamable HTTP) with the official C# SDK `ModelContextProtocol` (Apache-2.0/MIT), authenticated with a personal API token. It offers reading and writing functions; every function, reading ones too, is switched on or off per token. New and existing tokens have none switched on.
+- **Reason:** The user keeps full control over what each client can see and change; writing is what makes the server worth having (e.g. a history entry after writing a cover letter). Cloud connectors cannot reach a JobTrail behind a VPN; local clients and Claude Code can.

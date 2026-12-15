@@ -89,6 +89,8 @@
     </section>
   }
 
+  <app-salary-estimate-panel [posting]="p" (changed)="posting.set($event)" />
+
   <app-posting-card [posting]="p" (changed)="posting.set($event)" />
 } @else if (error(); as message) {
   <p class="error" role="alert">{{ message }}</p>

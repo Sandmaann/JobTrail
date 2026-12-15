@@ -19,6 +19,7 @@ internal sealed class ApiTokenConfiguration : IEntityTypeConfiguration<ApiToken>
         builder.Property(t => t.ExpiresAt).AsSortableTimestamp();
         builder.Property(t => t.LastUsedAt).AsSortableTimestamp();
         builder.Property(t => t.RevokedAt).AsSortableTimestamp();
+        builder.PrimitiveCollection(t => t.McpFunctions).IsRequired().ElementType().HasConversion<string>();
         builder.Ignore(t => t.IsRevoked);
     }
 }

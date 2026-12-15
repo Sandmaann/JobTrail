@@ -708,6 +708,10 @@ namespace JobTrail.Infrastructure.Persistence.Migrations
                     b.Property<long?>("LastUsedAt")
                         .HasColumnType("INTEGER");
 
+                    b.PrimitiveCollection<string>("McpFunctions")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)

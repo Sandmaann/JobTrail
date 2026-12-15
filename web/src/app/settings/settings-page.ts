@@ -22,7 +22,10 @@ import {
   type ApiTokenSummary,
   type CreatedApiToken,
   type ExpiryChoice,
+  type McpFunction,
+  type McpFunctionInfo,
 } from './api-tokens.service';
+import { McpFunctionPicker } from './mcp-function-picker';
 
 /** Settings: search profile, job source status and personal API tokens. */
 @Component({
@@ -35,6 +38,7 @@ import {
     MatInputModule,
     MatSelectModule,
     MailSection,
+    McpFunctionPicker,
     RouterLink,
     SearchProfileSection,
     CoverLetterSection,
@@ -55,6 +59,11 @@ export class SettingsPage implements OnInit {
   protected readonly copied = signal(false);
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
+  protected readonly mcpFunctions = signal<McpFunctionInfo[]>([]);
+  /** MCP functions for the token being created. */
+  protected readonly newMcpFunctions = signal<McpFunction[]>([]);
+  /** Token whose MCP functions are being edited, with the current choice. */
+  protected readonly editingMcp = signal<{ id: string; functions: McpFunction[] } | null>(null);
 
   protected readonly form = new FormGroup({
     name: new FormControl('', {
@@ -67,7 +76,47 @@ export class SettingsPage implements OnInit {
   });
 
   async ngOnInit(): Promise<void> {
+    const functions = await this.service.mcpFunctions();
+    if (functions.ok) {
+      this.mcpFunctions.set(functions.data);
+    }
     await this.load();
+  }
+
+  protected mcpCount(token: ApiTokenSummary): string {
+    return token.mcpFunctions.length === 0
+      ? this.t.settings.tokens.mcp.none
+      : this.t.settings.tokens.mcp.count
+          .replace('{count}', String(token.mcpFunctions.length))
+          .replace('{total}', String(this.mcpFunctions().length));
+  }
+
+  protected editMcp(token: ApiTokenSummary): void {
+    this.editingMcp.set({ id: token.id, functions: [...token.mcpFunctions] });
+  }
+
+  protected setEditingMcp(functions: McpFunction[]): void {
+    const editing = this.editingMcp();
+    if (editing) {
+      this.editingMcp.set({ ...editing, functions });
+    }
+  }
+
+  protected async saveMcp(): Promise<void> {
+    const editing = this.editingMcp();
+    if (!editing || this.busy()) {
+      return;
+    }
+    this.busy.set(true);
+    const result = await this.service.setMcpFunctions(editing.id, editing.functions);
+    this.busy.set(false);
+    if (result.ok) {
+      this.error.set(null);
+      this.editingMcp.set(null);
+      await this.load();
+    } else {
+      this.error.set(problemMessage(result.error));
+    }
   }
 
   protected status(token: ApiTokenSummary): string {
@@ -90,6 +139,7 @@ export class SettingsPage implements OnInit {
       f.name.trim(),
       f.scope,
       expiresAt(f.expiry, f.customDate),
+      this.newMcpFunctions(),
     );
     this.busy.set(false);
     if (result.ok) {
@@ -97,6 +147,7 @@ export class SettingsPage implements OnInit {
       this.copied.set(false);
       this.created.set(result.data);
       this.form.reset();
+      this.newMcpFunctions.set([]);
       await this.load();
     } else {
       this.error.set(problemMessage(result.error));

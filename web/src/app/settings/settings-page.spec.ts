@@ -9,6 +9,13 @@ import { FakeApiClient } from '../testing/fake-api-client';
 import { SettingsPage } from './settings-page';
 import { expiresAt, type ApiTokenSummary } from './api-tokens.service';
 
+function checkbox(element: Element, label: string): HTMLInputElement {
+  const box = [...element.querySelectorAll('mat-checkbox')].find((c) =>
+    c.textContent?.includes(label),
+  )!;
+  return box.querySelector('input')!;
+}
+
 const active: ApiTokenSummary = {
   id: 'token-1',
   name: 'Firefox',
@@ -18,7 +25,14 @@ const active: ApiTokenSummary = {
   lastUsedAt: '2026-12-05T09:30:00Z',
   revokedAt: null,
   isActive: true,
+  mcpFunctions: [],
 };
+
+const mcpFunctions = [
+  { function: 'SearchPostings', kind: 'Read' },
+  { function: 'GetPosting', kind: 'Read' },
+  { function: 'AddHistoryEntry', kind: 'Write' },
+];
 
 const revoked: ApiTokenSummary = {
   ...active,
@@ -123,6 +137,56 @@ describe('SettingsPage', () => {
     element.querySelector<HTMLButtonElement>('.done')!.click();
     await settle();
     expect(element.querySelector('.value')).toBeNull();
+  });
+
+  it('creates a token with the chosen MCP functions', async () => {
+    const fake = new FakeApiClient()
+      .on('GET', '/api/tokens', { status: 200, data: [] })
+      .on('GET', '/api/tokens/mcp-functions', { status: 200, data: mcpFunctions })
+      .on('POST', '/api/tokens', { status: 200, data: { token: active, value: 'jt_x' } });
+    const { element, type, submit, settle } = await render(fake);
+    const picker = element.querySelector('.new-mcp')!;
+
+    expect(picker.textContent).toContain(de.settings.tokens.mcp.read);
+    expect(picker.textContent).toContain(de.settings.tokens.mcp.write);
+    picker.querySelector<HTMLButtonElement>('.all-read')!.click();
+    await settle();
+    checkbox(picker, de.settings.tokens.mcp.functions.AddHistoryEntry).click();
+    await settle();
+    checkbox(picker, de.settings.tokens.mcp.functions.SearchPostings).click();
+    await settle();
+    await type('name', 'Claude Code');
+    await submit();
+
+    const body = fake.calls.find((c) => c.method === 'POST')!.body as { mcpFunctions: string[] };
+    expect(body.mcpFunctions).toEqual(['GetPosting', 'AddHistoryEntry']);
+  });
+
+  it('changes the MCP functions of a token', async () => {
+    const withMcp: ApiTokenSummary = { ...active, mcpFunctions: ['GetPosting'] };
+    const fake = new FakeApiClient()
+      .on('GET', '/api/tokens', { status: 200, data: [withMcp] })
+      .on('GET', '/api/tokens/mcp-functions', { status: 200, data: mcpFunctions })
+      .on('PUT', '/api/tokens/{id}/mcp-functions', (body) => ({
+        status: 200,
+        data: { ...withMcp, ...(body as object) },
+      }));
+    const { element, settle } = await render(fake);
+
+    expect(element.querySelector('.mcp-count')?.textContent).toContain('1 von 3');
+    element.querySelector<HTMLButtonElement>('.edit-mcp')!.click();
+    await settle();
+    const editor = element.querySelector('.mcp-editor')!;
+    expect(checkbox(editor, de.settings.tokens.mcp.functions.GetPosting).checked).toBe(true);
+    editor.querySelector<HTMLButtonElement>('.none')!.click();
+    await settle();
+    element.querySelector<HTMLButtonElement>('.save-mcp')!.click();
+    await settle();
+
+    const put = fake.calls.find((c) => c.method === 'PUT')!;
+    expect(put.body).toEqual({ mcpFunctions: [] });
+    expect(put.params?.path).toEqual({ id: 'token-1' });
+    expect(element.querySelector('.mcp-editor')).toBeNull();
   });
 
   it('does not create a token without a name', async () => {

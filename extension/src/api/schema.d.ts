@@ -469,6 +469,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/postings/{id}/salary-estimate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Estimates the posting's salary with the AI and web search and stores it on the posting. */
+        post: operations["EstimatePostingSalary"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/postings/{id}/restore": {
         parameters: {
             query?: never;
@@ -1528,6 +1545,7 @@ export interface components {
             score: null | components["schemas"]["PostingScore"];
             filter: null | components["schemas"]["PostingFilter"];
             data: components["schemas"]["PostingData"];
+            salaryEstimate: null | components["schemas"]["PostingSalaryEstimate"];
             sightings: components["schemas"]["SightingResponse"][];
         };
         /**
@@ -1635,7 +1653,6 @@ export interface components {
             url?: null | string;
             source?: null | string;
         };
-        /** @description How complete the posting's information is, with the note of the web research and when it ran (null until then). */
         PostingData: {
             state: components["schemas"]["PostingDataState"];
             note: null | string;
@@ -1652,6 +1669,17 @@ export interface components {
         PostingFilter: {
             reason: components["schemas"]["FilterReason"];
             detail?: null | string;
+        };
+        /** @description How complete the posting's information is, with the note of the web research and when it ran (null until then). */
+        PostingSalaryEstimate: {
+            /** Format: int32 */
+            min: number;
+            /** Format: int32 */
+            max: number;
+            reasoning: null | string;
+            sources: string[];
+            /** Format: date-time */
+            estimatedAt: string;
         };
         /** @description How well a posting fits the search profile (0–100), with the reasons. */
         PostingScore: {
@@ -3261,6 +3289,91 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Gateway Timeout */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    EstimatePostingSalary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobPostingResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

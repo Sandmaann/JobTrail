@@ -20,6 +20,9 @@ internal sealed class JobPostingConfiguration : IEntityTypeConfiguration<JobPost
         builder.Ignore(p => p.Filter);
         builder.Property(p => p.DataState).HasConversion<string>();
         builder.Property(p => p.ResearchedAt).AsSortableTimestamp();
+        builder.PrimitiveCollection(p => p.SalaryEstimateSources).IsRequired();
+        builder.Property(p => p.SalaryEstimatedAt).AsSortableTimestamp();
+        builder.Ignore(p => p.SalaryEstimate);
         builder.HasIndex(p => p.Status);
         builder.Property(p => p.ArchivedAt).AsSortableTimestamp();
         builder.HasOne<Company>().WithMany().HasForeignKey(p => p.CompanyId).OnDelete(DeleteBehavior.Restrict);

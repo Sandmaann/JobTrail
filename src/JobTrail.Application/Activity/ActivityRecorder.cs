@@ -35,6 +35,11 @@ internal sealed class ActivityRecorder(ActivityScope scope, TimeProvider time) :
         nameof(JobPosting.ScoredAt),
         nameof(JobPosting.FilterReason),
         nameof(JobPosting.FilterDetail),
+        nameof(JobPosting.EstimatedSalaryMin),
+        nameof(JobPosting.EstimatedSalaryMax),
+        nameof(JobPosting.SalaryEstimateReasoning),
+        nameof(JobPosting.SalaryEstimateSources),
+        nameof(JobPosting.SalaryEstimatedAt),
     ];
 
     public async Task RecordAsync(DbContext context, CancellationToken cancellationToken)

@@ -480,6 +480,12 @@ namespace JobTrail.Infrastructure.Persistence.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("EstimatedSalaryMax")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("EstimatedSalaryMin")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("FilterDetail")
                         .HasColumnType("TEXT");
 
@@ -497,6 +503,16 @@ namespace JobTrail.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("Salary")
                         .HasColumnType("TEXT");
+
+                    b.Property<string>("SalaryEstimateReasoning")
+                        .HasColumnType("TEXT");
+
+                    b.PrimitiveCollection<string>("SalaryEstimateSources")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("SalaryEstimatedAt")
+                        .HasColumnType("INTEGER");
 
                     b.Property<int?>("Score")
                         .HasColumnType("INTEGER");

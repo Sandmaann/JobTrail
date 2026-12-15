@@ -23,6 +23,9 @@ internal static class PostingMapping
             : null,
         posting.Filter,
         posting.ToData(),
+        posting.SalaryEstimate is { } estimate
+            ? new PostingSalaryEstimate(estimate.Min, estimate.Max, estimate.Reasoning, estimate.Sources, estimate.EstimatedAt)
+            : null,
         posting.Sightings.OrderBy(s => s.SeenAt).Select(s => new SightingResponse(s.Id, s.Source, s.Url, s.SeenAt)).ToList());
 
     public static PostingData ToData(this JobPosting posting) => new(posting.DataState, posting.DataNote, posting.ResearchedAt);

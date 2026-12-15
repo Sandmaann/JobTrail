@@ -5,6 +5,7 @@ using JobTrail.Domain.Ai;
 using JobTrail.Domain.Applications;
 using JobTrail.Domain.Budgets;
 using JobTrail.Domain.Companies;
+using JobTrail.Domain.CoverLetters;
 using JobTrail.Domain.Mail;
 using JobTrail.Domain.Postings;
 using JobTrail.Domain.Search;
@@ -39,6 +40,8 @@ public sealed class JobTrailDbContext(DbContextOptions<JobTrailDbContext> option
     public DbSet<ApiToken> ApiTokens => Set<ApiToken>();
 
     public DbSet<SearchProfile> SearchProfiles => Set<SearchProfile>();
+
+    public DbSet<CoverLetterProfile> CoverLetterProfiles => Set<CoverLetterProfile>();
 
     public DbSet<FetchRun> FetchRuns => Set<FetchRun>();
 

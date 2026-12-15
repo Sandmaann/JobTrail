@@ -1,0 +1,51 @@
+<section class="cover-letter">
+  <h2>{{ t.settings.coverLetter.title }}</h2>
+  <p class="muted">{{ t.settings.coverLetter.intro }}</p>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  @if (loaded()) {
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <mat-form-field class="profile">
+        <mat-label>{{ t.settings.coverLetter.cv }}</mat-label>
+        <textarea matInput formControlName="cv" rows="12"></textarea>
+        <mat-hint>{{ t.settings.coverLetter.cvHint }}</mat-hint>
+        @if (form.controls.cv.hasError('maxlength')) {
+          <mat-error>{{
+            t.settings.coverLetter.tooLong.replace('{max}', '' + limits.cv)
+          }}</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field class="profile">
+        <mat-label>{{ t.settings.coverLetter.guidance }}</mat-label>
+        <textarea matInput formControlName="guidance" rows="6"></textarea>
+        <mat-hint>{{ t.settings.coverLetter.guidanceHint }}</mat-hint>
+        @if (form.controls.guidance.hasError('maxlength')) {
+          <mat-error>{{
+            t.settings.coverLetter.tooLong.replace('{max}', '' + limits.guidance)
+          }}</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field class="profile">
+        <mat-label>{{ t.settings.coverLetter.sampleLetter }}</mat-label>
+        <textarea matInput formControlName="sampleLetter" rows="10"></textarea>
+        <mat-hint>{{ t.settings.coverLetter.sampleLetterHint }}</mat-hint>
+        @if (form.controls.sampleLetter.hasError('maxlength')) {
+          <mat-error>{{
+            t.settings.coverLetter.tooLong.replace('{max}', '' + limits.sampleLetter)
+          }}</mat-error>
+        }
+      </mat-form-field>
+      <div class="actions">
+        <button mat-flat-button type="submit" [disabled]="busy()">
+          {{ t.settings.coverLetter.save }}
+        </button>
+        @if (saved()) {
+          <span class="saved" role="status">{{ t.settings.coverLetter.saved }}</span>
+        }
+      </div>
+    </form>
+  }
+</section>

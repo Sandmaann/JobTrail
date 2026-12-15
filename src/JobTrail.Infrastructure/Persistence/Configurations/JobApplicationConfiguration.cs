@@ -15,6 +15,7 @@ internal sealed class JobApplicationConfiguration : IEntityTypeConfiguration<Job
         builder.Property(a => a.Id).ValueGeneratedNever();
         builder.Property(a => a.Status).HasConversion<string>();
         builder.Property(a => a.CreatedAt).AsSortableTimestamp();
+        builder.Property(a => a.CoverLetterUpdatedAt).AsSortableTimestamp();
         builder.Property(a => a.ArchivedAt).AsSortableTimestamp();
         builder.HasIndex(a => a.Status);
         builder.HasIndex(a => a.NextStepDue);

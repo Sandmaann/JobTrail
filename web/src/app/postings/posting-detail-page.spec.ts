@@ -21,6 +21,7 @@ const posting = {
   score: null,
   filter: null,
   data: { state: 'NotRequired', note: null, researchedAt: null },
+  salaryEstimate: null,
   sightings: [
     {
       id: 's1',

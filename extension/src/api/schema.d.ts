@@ -732,6 +732,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/cover-letter-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetCoverLetterProfile"];
+        put: operations["UpdateCoverLetterProfile"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sources/runs": {
         parameters: {
             query?: never;
@@ -853,7 +869,7 @@ export interface components {
         /** @enum {unknown} */
         ActivityAction: "Created" | "Changed" | "StatusChanged" | "Archived" | "Restored" | "Deleted" | "Imported" | "Captured" | "LoggedIn" | "LoginFailed" | "Revoked" | "Merged" | "Moved" | "Fetched";
         /** @enum {unknown} */
-        ActivityArea: "Application" | "HistoryEntry" | "Company" | "Contact" | "Posting" | "Import" | "Account" | "ApiToken" | "SearchProfile";
+        ActivityArea: "Application" | "HistoryEntry" | "Company" | "Contact" | "Posting" | "Import" | "Account" | "ApiToken" | "SearchProfile" | "CoverLetterProfile";
         /** @description One changed field: old and new value as text (null when empty). */
         ActivityChange: {
             field: string;
@@ -1262,6 +1278,12 @@ export interface components {
             role: null | string;
             email: null | string;
             phone: null | string;
+        };
+        /** @description CV, guidance and sample letter for cover letters; each null when empty. */
+        CoverLetterProfileDto: {
+            cv: null | string;
+            guidance: null | string;
+            sampleLetter: null | string;
         };
         /** @description A new token. `ExpiresAt` null means the token does not expire. */
         CreateApiTokenInput: {
@@ -3991,6 +4013,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SearchProfileDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetCoverLetterProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoverLetterProfileDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    UpdateCoverLetterProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CoverLetterProfileDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoverLetterProfileDto"];
                 };
             };
             /** @description Bad Request */

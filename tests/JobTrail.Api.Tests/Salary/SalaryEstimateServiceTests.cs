@@ -1,4 +1,5 @@
 using JobTrail.Api.Tests.Ai;
+using JobTrail.Application.Activity;
 using JobTrail.Application.Ai;
 using JobTrail.Application.Common;
 using JobTrail.Application.Research;
@@ -49,7 +50,7 @@ public sealed class SalaryEstimateServiceTests : IAsyncLifetime
     {
         var provider = new FakeAiProvider((_, _) => Respond(Answer));
 
-        await using (var db = _database.CreateContext())
+        await using (var db = _database.CreateContext(new ActivityRecorder(new ActivityScope(), _time)))
         {
             var response = await Service(db, provider).EstimateAsync(_postingId, Ct);
             Assert.Equal(55000, response.SalaryEstimate?.Min);
@@ -66,6 +67,7 @@ public sealed class SalaryEstimateServiceTests : IAsyncLifetime
         Assert.Contains("Company: Muster GmbH", request.Input);
         Assert.Contains("Salary stated in the posting: nach Vereinbarung", request.Input);
         Assert.Contains("indeed.com", request.WebSearch!.BlockedDomains);
+        Assert.Empty(await check.ActivityEntries.ToListAsync(Ct));
         var log = await check.AiCallLogs.SingleAsync(Ct);
         Assert.Equal(("salary", nameof(JobPosting), (Guid?)_postingId), (log.Purpose, log.RelatedEntityType, log.RelatedEntityId));
     }

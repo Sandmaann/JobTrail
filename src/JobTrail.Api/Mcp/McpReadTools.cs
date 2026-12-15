@@ -38,8 +38,7 @@ public sealed class McpReadTools
         [Description("Id of the posting.")] Guid id,
         CancellationToken cancellationToken = default)
     {
-        var posting = await postings.GetAsync(id, cancellationToken);
-        return posting with { Description = Cut(posting.Description) };
+        return Compact(await postings.GetAsync(id, cancellationToken));
     }
 
     [McpServerTool(Name = McpToolNames.ListInbox, ReadOnly = true, Idempotent = true, OpenWorld = false)]
@@ -96,12 +95,7 @@ public sealed class McpReadTools
         [Description("Id of the application.")] Guid id,
         CancellationToken cancellationToken = default)
     {
-        var application = await applications.GetAsync(id, cancellationToken);
-        return application with
-        {
-            Notes = Cut(application.Notes),
-            Posting = application.Posting is { } posting ? posting with { Description = Cut(posting.Description) } : null,
-        };
+        return Compact(await applications.GetAsync(id, cancellationToken));
     }
 
     [McpServerTool(Name = McpToolNames.GetSearchProfile, ReadOnly = true, Idempotent = true, OpenWorld = false)]
@@ -109,6 +103,12 @@ public sealed class McpReadTools
     public static Task<SearchProfileDto> GetSearchProfileAsync(
         ISearchProfileService profile, CancellationToken cancellationToken = default) =>
         profile.GetAsync(cancellationToken);
+
+    internal static JobPostingResponse Compact(JobPostingResponse posting) =>
+        posting with { Description = Cut(posting.Description) };
+
+    internal static ApplicationResponse Compact(ApplicationResponse application) =>
+        application with { Notes = Cut(application.Notes), Posting = application.Posting is { } p ? Compact(p) : null };
 
     internal static string? Cut(string? text) =>
         text is { Length: > MaxTextLength } ? string.Concat(text.AsSpan(0, MaxTextLength), " […gekürzt]") : text;

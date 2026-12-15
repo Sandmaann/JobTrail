@@ -12,6 +12,7 @@ using JobTrail.Api.Errors;
 using JobTrail.Api.Health;
 using JobTrail.Api.Import;
 using JobTrail.Api.Mail;
+using JobTrail.Api.Mcp;
 using JobTrail.Api.Search;
 using JobTrail.Api.Security;
 using JobTrail.Api.ServerLogs;
@@ -41,6 +42,7 @@ if (isGeneratingOpenApiDocument)
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddApplication();
 builder.Services.AddAuth();
+builder.Services.AddJobTrailMcpServer();
 builder.Services.AddServerLog(builder.Configuration, ServerLogSource.App);
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ServiceExceptionHandler>();
@@ -106,6 +108,7 @@ app.MapSourceEndpoints();
 app.MapBudgetEndpoints();
 app.MapMailEndpoints();
 app.MapServerLogEndpoints();
+app.MapJobTrailMcpServer();
 app.MapSpaFallback();
 
 if (!isGeneratingOpenApiDocument)

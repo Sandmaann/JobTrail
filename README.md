@@ -10,6 +10,8 @@ Shukatsu (就活, Japanese for "job hunting") is a self-hosted tool for finding 
 - Capture postings from any page with AI, by URL, text or the browser extension
 - Fetch postings from the Bundesagentur für Arbeit and Adzuna, filter them and score them with AI against your search profile, in one inbox ([how it works](docs/job-sources.md))
 - Read job alert mails from a mailbox of its own, look up the original postings on employers' websites and mark how complete each posting is ([how it works](docs/alert-mails.md))
+- Estimate the salary of a posting and draft cover letters from your CV, both on click ([how it works](docs/ai-extras.md))
+- Let your own AI program (e.g. Claude Code) read and, if you allow it, update your data through an MCP server, with permissions per function and token ([setup](docs/mcp.md))
 - Planned: documents per application, reply drafts
 - Runs on low-end hardware (target: NAS with 2 GB RAM, x86-64)
 
@@ -56,7 +58,7 @@ Requirements: Docker with Compose, x86-64, about 650 MB RAM for both containers.
 1. Copy `deploy/docker-compose.yml` and `deploy/.env.example` (as `.env`) into a folder on the NAS.
 2. Edit `.env`: port, data folder, and the user/group IDs that own the data folder. For capture and scoring with AI, set `JOBTRAIL_AI_CLAUDE_API_KEY` (an Anthropic API key); without it the AI features are off.
 3. `docker compose up -d`, then open `http://<nas>:8080` and create the user.
-4. For the job inbox: set your search profile under *Einstellungen*. Sources, schedules and the scoring limit are explained in [docs/job-sources.md](docs/job-sources.md); alert mails, web research and their costs in [docs/alert-mails.md](docs/alert-mails.md).
+4. For the job inbox: set your search profile under *Einstellungen*. Sources, schedules and the scoring limit are explained in [docs/job-sources.md](docs/job-sources.md); alert mails, web research and their costs in [docs/alert-mails.md](docs/alert-mails.md); salary estimate and cover letters in [docs/ai-extras.md](docs/ai-extras.md); the MCP server in [docs/mcp.md](docs/mcp.md).
 
 The app is meant for your home network. Do not expose it to the internet; use a VPN (for example Tailscale) for remote access.
 
@@ -67,7 +69,7 @@ JobTrail is built for one person on a home network:
 - There is one account, created right after the first start.
 - It is reachable only from the home network or through a VPN.
 - Secrets live only in `.env` on your server.
-- Data goes out only to the services you configure: Anthropic, the job sources and your alert mailbox.
+- Data goes out only to the services you configure: Anthropic, the job sources and your alert mailbox. An AI program you connect to the MCP server sends what it reads to its own provider.
 
 What was checked and what the results are: [docs/security.md](docs/security.md).
 

@@ -8,6 +8,7 @@ This page describes JobTrail's security model and the results of the security re
 - **Home network only.** The app is meant to run on a home server or NAS and to be reached from the home network or through a VPN (for example Tailscale). Do not expose it to the internet: it has no protection against attacks at internet scale, such as distributed password guessing.
 - **Your own keys.** The AI key, the mailbox password and the Adzuna key belong to you and stay in `.env` on your server.
 - **Data stays with you.** Data leaves the server only for the services you configure: Anthropic for the AI features (including web search), the job sources, and your mailbox.
+- **MCP only with a token and per function.** The MCP server at `/mcp` accepts only personal API tokens, never the session cookie. Each token may use only the MCP functions ticked for it, reading ones included; a new token has none. What a connected AI program reads goes to that program's provider ([details](mcp.md)).
 
 ## Review results
 

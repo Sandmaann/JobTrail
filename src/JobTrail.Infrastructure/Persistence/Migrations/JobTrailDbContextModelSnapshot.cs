@@ -362,6 +362,25 @@ namespace JobTrail.Infrastructure.Persistence.Migrations
                     b.ToTable("Contacts", (string)null);
                 });
 
+            modelBuilder.Entity("JobTrail.Domain.CoverLetters.CoverLetterProfile", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Cv")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Guidance")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("SampleLetter")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("CoverLetterProfiles", (string)null);
+                });
+
             modelBuilder.Entity("JobTrail.Domain.Mail.MailRun", b =>
                 {
                     b.Property<Guid>("Id")

@@ -2987,6 +2987,74 @@
         }
       }
     },
+    "/api/cover-letter-profile": {
+      "get": {
+        "tags": [
+          "CoverLetterProfile"
+        ],
+        "operationId": "GetCoverLetterProfile",
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoverLetterProfileDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "CoverLetterProfile"
+        ],
+        "operationId": "UpdateCoverLetterProfile",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoverLetterProfileDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoverLetterProfileDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/sources/runs": {
       "get": {
         "tags": [
@@ -3293,7 +3361,8 @@
           "Import",
           "Account",
           "ApiToken",
-          "SearchProfile"
+          "SearchProfile",
+          "CoverLetterProfile"
         ]
       },
       "ActivityChange": {
@@ -4803,6 +4872,35 @@
           }
         },
         "description": "A contact person named in the posting."
+      },
+      "CoverLetterProfileDto": {
+        "required": [
+          "cv",
+          "guidance",
+          "sampleLetter"
+        ],
+        "type": "object",
+        "properties": {
+          "cv": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "guidance": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sampleLetter": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "CV, guidance and sample letter for cover letters; each null when empty."
       },
       "CreateApiTokenInput": {
         "required": [
@@ -6566,6 +6664,9 @@
     },
     {
       "name": "SearchProfile"
+    },
+    {
+      "name": "CoverLetterProfile"
     },
     {
       "name": "Sources"

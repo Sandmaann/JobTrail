@@ -2,6 +2,7 @@ using System.Globalization;
 using JobTrail.Domain.Activity;
 using JobTrail.Domain.Applications;
 using JobTrail.Domain.Companies;
+using JobTrail.Domain.CoverLetters;
 using JobTrail.Domain.Postings;
 using JobTrail.Domain.Search;
 using JobTrail.Domain.Tokens;
@@ -102,6 +103,8 @@ internal sealed class ActivityRecorder(ActivityScope scope, TimeProvider time) :
                     $"{applicationName}: {history.Type}", history.ApplicationId, companyId);
             case SearchProfile profile:
                 return Describe(entry, ActivityArea.SearchProfile, profile.Id, null, null, null);
+            case CoverLetterProfile profile:
+                return Describe(entry, ActivityArea.CoverLetterProfile, profile.Id, null, null, null);
             case ApiToken token:
                 // only creation and revocation; "last used" updates are not activity
                 return entry.State switch

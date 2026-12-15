@@ -499,6 +499,20 @@ export const de = {
       save: 'Speichern',
       saved: 'Gespeichert',
     },
+    coverLetter: {
+      title: 'Anschreiben',
+      intro:
+        'Daraus schreibt die KI Anschreiben für deine Bewerbungen, zusammen mit deinem Profil und der Stelle.',
+      cv: 'Lebenslauf',
+      cvHint: 'Als Text, z. B. aus deinem Lebenslauf kopiert.',
+      guidance: 'Hinweise',
+      guidanceHint: 'Anrede, Länge, Ton, was rein soll und was nicht.',
+      sampleLetter: 'Beispielanschreiben (optional)',
+      sampleLetterHint: 'Ein früheres Anschreiben als Vorbild für Stil und Aufbau.',
+      tooLong: 'Höchstens {max} Zeichen.',
+      save: 'Speichern',
+      saved: 'Gespeichert',
+    },
     sources: {
       title: 'Jobquellen',
       intro: 'Letzter automatischer Abruf jeder Quelle.',
@@ -608,6 +622,7 @@ export const de = {
       Account: 'Konto',
       ApiToken: 'API-Token',
       SearchProfile: 'Suchprofil',
+      CoverLetterProfile: 'Anschreiben',
     },
     fields: {
       Name: 'Name',
@@ -655,6 +670,9 @@ export const de = {
       RequiredWords: 'Pflichtwörter',
       ExcludedWords: 'Ausschlusswörter',
       Profile: 'Profil',
+      Cv: 'Lebenslauf',
+      Guidance: 'Hinweise',
+      SampleLetter: 'Beispielanschreiben',
       MergedCompany: 'Übernommene Firma',
       Company: 'Firma',
     },

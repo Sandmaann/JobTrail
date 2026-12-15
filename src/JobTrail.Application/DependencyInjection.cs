@@ -4,6 +4,7 @@ using JobTrail.Application.Applications;
 using JobTrail.Application.Budgets;
 using JobTrail.Application.Capture;
 using JobTrail.Application.Companies;
+using JobTrail.Application.CoverLetters;
 using JobTrail.Application.Import;
 using JobTrail.Application.Mail;
 using JobTrail.Application.Postings;
@@ -43,6 +44,7 @@ public static class DependencyInjection
         services.AddScoped<IActivityService, ActivityService>();
         services.AddScoped<IApiTokenService, ApiTokenService>();
         services.AddScoped<ISearchProfileService, SearchProfileService>();
+        services.AddScoped<ICoverLetterProfileService, CoverLetterProfileService>();
         services.AddScoped<IPostingIntake, PostingIntake>();
         services.AddScoped<IPostingFetcher, PostingFetcher>();
         services.AddScoped<IScoringService, ScoringService>();

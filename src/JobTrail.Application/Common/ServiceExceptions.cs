@@ -22,4 +22,7 @@ public static class ConflictCodes
 
     /// <summary>Today's limit of this kind of AI work is used up; it can be raised for today.</summary>
     public const string BudgetExhausted = "budget_exhausted";
+
+    /// <summary>A cover letter needs the CV from the cover letter settings.</summary>
+    public const string CoverLetterCvMissing = "cover_letter_cv_missing";
 }

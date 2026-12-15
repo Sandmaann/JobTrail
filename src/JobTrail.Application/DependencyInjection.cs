@@ -45,6 +45,7 @@ public static class DependencyInjection
         services.AddScoped<IApiTokenService, ApiTokenService>();
         services.AddScoped<ISearchProfileService, SearchProfileService>();
         services.AddScoped<ICoverLetterProfileService, CoverLetterProfileService>();
+        services.AddScoped<ICoverLetterService, CoverLetterService>();
         services.AddScoped<IPostingIntake, PostingIntake>();
         services.AddScoped<IPostingFetcher, PostingFetcher>();
         services.AddScoped<IScoringService, ScoringService>();

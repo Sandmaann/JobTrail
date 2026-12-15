@@ -20,6 +20,9 @@ public static class ApiTokenDefaults
     public const string ScopeClaim = "jobtrail:token_scope";
     public const string TokenIdClaim = "jobtrail:token_id";
 
+    /// <summary>One claim per MCP function the token may use.</summary>
+    public const string McpFunctionClaim = "jobtrail:mcp_function";
+
     /// <summary>Signed-in session or any token (capture endpoints).</summary>
     public const string CapturePolicy = "Capture";
 
@@ -71,6 +74,7 @@ internal sealed partial class ApiTokenAuthenticationHandler(
                 new Claim(ClaimTypes.Name, token.Name),
                 new Claim(ApiTokenDefaults.TokenIdClaim, token.Id.ToString()),
                 new Claim(ApiTokenDefaults.ScopeClaim, token.Scope.ToString()),
+                .. token.McpFunctions.Select(f => new Claim(ApiTokenDefaults.McpFunctionClaim, f.ToString())),
             ],
             ApiTokenDefaults.Scheme);
         return AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(identity), ApiTokenDefaults.Scheme));

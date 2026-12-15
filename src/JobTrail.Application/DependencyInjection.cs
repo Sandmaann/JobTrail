@@ -47,6 +47,7 @@ public static class DependencyInjection
         services.AddScoped<IPostingFetcher, PostingFetcher>();
         services.AddScoped<IScoringService, ScoringService>();
         services.AddScoped<IPostingResearchService, PostingResearchService>();
+        services.AddScoped<IPostingSearchService, PostingSearchService>();
         services.AddScoped<AiBudgetService>();
         services.AddScoped<IAiBudgetService>(sp => sp.GetRequiredService<AiBudgetService>());
         services.AddScoped<IAiBudgets>(sp => sp.GetRequiredService<AiBudgetService>());

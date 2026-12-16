@@ -32,6 +32,7 @@ public enum ActivityArea
     ApiToken,
     SearchProfile,
     CoverLetterProfile,
+    MasterDocument,
 }
 
 /// <summary>One changed field: old and new value as text (null when empty).</summary>

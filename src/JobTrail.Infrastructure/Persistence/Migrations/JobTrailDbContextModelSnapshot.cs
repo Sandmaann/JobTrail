@@ -387,6 +387,71 @@ namespace JobTrail.Infrastructure.Persistence.Migrations
                     b.ToTable("CoverLetterProfiles", (string)null);
                 });
 
+            modelBuilder.Entity("JobTrail.Domain.Documents.MasterDocument", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("CreatedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("SelectedByDefault")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("MasterDocuments", (string)null);
+                });
+
+            modelBuilder.Entity("JobTrail.Domain.Documents.MasterDocumentVersion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("MasterDocumentId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Sha256")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("Size")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("StoredPath")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("UploadedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MasterDocumentId", "Number")
+                        .IsUnique();
+
+                    b.ToTable("MasterDocumentVersions", (string)null);
+                });
+
             modelBuilder.Entity("JobTrail.Domain.Mail.MailRun", b =>
                 {
                     b.Property<Guid>("Id")
@@ -912,6 +977,15 @@ namespace JobTrail.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("JobTrail.Domain.Documents.MasterDocumentVersion", b =>
+                {
+                    b.HasOne("JobTrail.Domain.Documents.MasterDocument", null)
+                        .WithMany("Versions")
+                        .HasForeignKey("MasterDocumentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("JobTrail.Domain.Postings.JobPosting", b =>
                 {
                     b.HasOne("JobTrail.Domain.Companies.Company", null)
@@ -960,6 +1034,11 @@ namespace JobTrail.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("JobTrail.Domain.Applications.JobApplication", b =>
                 {
                     b.Navigation("History");
+                });
+
+            modelBuilder.Entity("JobTrail.Domain.Documents.MasterDocument", b =>
+                {
+                    b.Navigation("Versions");
                 });
 
             modelBuilder.Entity("JobTrail.Domain.Postings.JobPosting", b =>

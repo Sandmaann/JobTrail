@@ -4,6 +4,14 @@ Shukatsu (就活, Japanese for "job hunting") is a self-hosted tool for finding 
 
 > **Status:** in development. Application tracking, capture with AI, the browser extension, the job inbox and alert mails work; see the roadmap for what comes next.
 
+## About this project and AI
+
+Most of the code in this repository was written by an AI coding agent (Claude Code). I did this deliberately and want to be open about it. I was curious how far an AI gets on a real, complete application when nobody watches over every step, and this tool is small enough to try it.
+
+I wrote the plan and the architecture ([docs/plan.md](docs/plan.md)) and a set of working rules for the agent ([CLAUDE.md](CLAUDE.md)). They cover things like tests with every change, CI checks, and how to handle security and personal data. Whenever a question affects the behaviour, the data model or the architecture, the agent has to ask me rather than guess. My answers are kept in [docs/decisions.md](docs/decisions.md).
+
+Day to day, the agent works through the issues by itself. It opens pull requests and merges them once CI passes. I look at the result afterwards and open new issues where something needs to change. So the code, the tests and most of the documentation come from the agent, while the direction and the decisions come from me.
+
 ## Features
 
 - Track applications, companies, contacts and history (replaces the spreadsheet)

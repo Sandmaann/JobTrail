@@ -112,6 +112,9 @@ describe('ApplicationDetailPage', () => {
     expect(element.querySelector('h1')?.textContent).toContain('Software Developer');
     expect(element.textContent).toContain('Example Software GmbH');
     expect(element.querySelector('.status')?.textContent).toContain(de.applicationStatus.Applied);
+    expect(element.querySelector<HTMLAnchorElement>('a.reply')?.getAttribute('href')).toBe(
+      `/applications/${applicationId}/reply`,
+    );
     expect(element.textContent).toContain('Build useful things.');
     expect(element.querySelector<HTMLAnchorElement>('.links a')?.href).toBe(
       'https://jobs.example.com/1',

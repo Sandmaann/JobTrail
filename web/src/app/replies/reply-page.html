@@ -1,0 +1,97 @@
+@if (application(); as a) {
+  <a mat-button [routerLink]="['/applications', a.id]" class="back"
+    >← {{ t.reply.backToApplication }}</a
+  >
+  <header class="detail-header">
+    <h1>{{ t.reply.title }}</h1>
+    <p class="muted">{{ a.posting?.title ?? t.applications.unsolicited }} · {{ a.company.name }}</p>
+  </header>
+} @else {
+  <a mat-button routerLink="/" class="back">← {{ t.common.back }}</a>
+}
+
+@if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
+@if (application()) {
+  <section class="card">
+    <h2>{{ t.reply.incoming }}</h2>
+    <mat-form-field class="wide">
+      <mat-label>{{ t.reply.message }}</mat-label>
+      <textarea matInput [formControl]="message" rows="10" class="message"></textarea>
+      <mat-hint>{{ t.reply.messageHint }}</mat-hint>
+      @if (message.hasError('required')) {
+        <mat-error>{{ t.reply.messageRequired }}</mat-error>
+      }
+      @if (message.hasError('maxlength')) {
+        <mat-error>{{ t.reply.tooLong }}</mat-error>
+      }
+    </mat-form-field>
+    <div class="draft-row">
+      <mat-form-field class="instructions">
+        <mat-label>{{ t.reply.instructions }}</mat-label>
+        <input matInput [formControl]="instructions" class="instructions-input" />
+        <mat-hint>{{ t.reply.instructionsHint }}</mat-hint>
+        @if (instructions.hasError('maxlength')) {
+          <mat-error>{{ t.reply.instructionsTooLong }}</mat-error>
+        }
+      </mat-form-field>
+      <button
+        mat-flat-button
+        type="button"
+        class="create"
+        [disabled]="!canDraft()"
+        (click)="createDraft()"
+      >
+        {{ drafting() ? t.reply.drafting : draft() ? t.reply.again : t.reply.create }}
+      </button>
+    </div>
+    @if (aiAvailable() === false) {
+      <p class="muted ai-off">{{ t.reply.aiOff }}</p>
+    }
+  </section>
+
+  @if (draft()) {
+    <section class="card">
+      <h2>{{ t.reply.draft }}</h2>
+      <mat-form-field class="wide">
+        <mat-label>{{ t.reply.subject }}</mat-label>
+        <input matInput [formControl]="subject" class="subject" />
+      </mat-form-field>
+      <mat-form-field class="wide">
+        <mat-label>{{ t.reply.body }}</mat-label>
+        <textarea matInput [formControl]="body" rows="16" class="body"></textarea>
+        @if (body.hasError('maxlength')) {
+          <mat-error>{{ t.reply.tooLong }}</mat-error>
+        }
+      </mat-form-field>
+      <div class="actions">
+        <button
+          mat-stroked-button
+          type="button"
+          class="copy"
+          [disabled]="!body.value.trim()"
+          (click)="copy()"
+        >
+          {{ copied() ? t.reply.copied : t.reply.copy }}
+        </button>
+        <a mat-stroked-button class="mailto" [href]="mailtoUrl()" (click)="mailOpened()">
+          {{ t.reply.openMail }}
+        </a>
+        <button mat-flat-button type="button" class="complete" (click)="openCompletion()">
+          {{ t.reply.record }}
+        </button>
+      </div>
+    </section>
+  } @else if (aiAvailable() === false) {
+    <section class="card">
+      <p class="muted">{{ t.reply.recordWithoutDraft }}</p>
+      <div class="actions">
+        <button mat-stroked-button type="button" class="complete" (click)="openCompletion()">
+          {{ t.reply.record }}
+        </button>
+      </div>
+    </section>
+  }
+}

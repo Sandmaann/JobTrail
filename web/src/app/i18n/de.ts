@@ -651,10 +651,13 @@ export const de = {
       ApiToken: 'API-Token',
       SearchProfile: 'Suchprofil',
       CoverLetterProfile: 'Anschreiben',
+      MasterDocument: 'Stammdokument',
     },
     fields: {
       Name: 'Name',
       Kind: 'Art',
+      Version: 'Version',
+      SelectedByDefault: 'Standardmäßig ausgewählt',
       Location: 'Ort',
       Website: 'Website',
       Rating: 'Bewertung',

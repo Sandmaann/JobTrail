@@ -122,6 +122,40 @@ internal sealed class JobApplicationService(IJobTrailDbContext db, TimeProvider 
         return await ToResponseAsync(application, cancellationToken);
     }
 
+    public async Task<ApplicationResponse> CompleteReplyAsync(Guid id, CompleteReplyInput input, CancellationToken cancellationToken)
+    {
+        if (input.Incoming is null && input.Reply is null && input.Status is null)
+        {
+            throw new DomainException(DomainErrorCodes.Required, "A history entry or a status change is required.");
+        }
+
+        var application = await FindAsync(id, cancellationToken);
+        Guid? incomingId = null;
+        if (input.Incoming is { } incoming)
+        {
+            await EnsureContactAsync(incoming.ContactId, cancellationToken);
+            incomingId = application.AddHistoryEntry(ToData(incoming with { Direction = HistoryDirection.Incoming })).Id;
+        }
+
+        if (input.Reply is { } reply)
+        {
+            await EnsureContactAsync(reply.ContactId, cancellationToken);
+            application.AddHistoryEntry(ToData(reply with
+            {
+                Direction = HistoryDirection.Outgoing,
+                InReplyToId = incomingId ?? reply.InReplyToId,
+            }));
+        }
+
+        if (input.Status is { } status)
+        {
+            application.ChangeStatus(status);
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+        return await ToResponseAsync(application, cancellationToken);
+    }
+
     private DateOnly Today() => DateOnly.FromDateTime(time.GetLocalNow().DateTime);
 
     /// <summary>

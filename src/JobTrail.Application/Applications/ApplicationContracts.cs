@@ -100,3 +100,9 @@ public sealed record HistoryEntryInput(
     string? NextStep = null,
     DateOnly? NextStepDue = null,
     Guid? InReplyToId = null);
+
+/// <summary>
+/// A completed reply: the incoming message and the reply as history entries and a new status, each optional. The
+/// direction of the entries is set by the server; the reply refers to the incoming entry when both are given.
+/// </summary>
+public sealed record CompleteReplyInput(HistoryEntryInput? Incoming, HistoryEntryInput? Reply, ApplicationStatus? Status = null);

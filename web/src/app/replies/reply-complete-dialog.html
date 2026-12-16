@@ -1,0 +1,99 @@
+<h2 mat-dialog-title>{{ t.reply.complete.title }}</h2>
+<mat-dialog-content>
+  <form [formGroup]="form" (ngSubmit)="save()" id="reply-complete-form" novalidate>
+    <mat-checkbox formControlName="recordIncoming" class="record-incoming">
+      {{ t.reply.complete.recordIncoming }}
+    </mat-checkbox>
+    @if (form.controls.recordIncoming.value) {
+      <div class="grid">
+        <mat-form-field>
+          <mat-label>{{ t.reply.complete.receivedOn }}</mat-label>
+          <input matInput type="date" formControlName="incomingOn" class="incoming-on" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ t.reply.complete.type }}</mat-label>
+          <mat-select formControlName="incomingType" class="incoming-type">
+            @for (type of types; track type) {
+              <mat-option [value]="type">{{ t.historyType[type] }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ t.reply.complete.nextStep }}</mat-label>
+          <input matInput formControlName="nextStep" class="next-step" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ t.reply.complete.nextStepDue }}</mat-label>
+          <input matInput type="date" formControlName="nextStepDue" class="next-step-due" />
+        </mat-form-field>
+      </div>
+    }
+
+    <mat-checkbox formControlName="recordReply" class="record-reply">
+      {{ t.reply.complete.recordReply }}
+    </mat-checkbox>
+    @if (form.controls.recordReply.value) {
+      <div class="grid">
+        <mat-form-field>
+          <mat-label>{{ t.reply.complete.repliedOn }}</mat-label>
+          <input matInput type="date" formControlName="replyOn" class="reply-on" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ t.reply.complete.type }}</mat-label>
+          <mat-select formControlName="replyType" class="reply-type">
+            @for (type of types; track type) {
+              <mat-option [value]="type">{{ t.historyType[type] }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+    }
+
+    <div class="grid">
+      @if (form.controls.recordIncoming.value || form.controls.recordReply.value) {
+        <mat-form-field>
+          <mat-label>{{ t.reply.complete.contact }}</mat-label>
+          <mat-select formControlName="contactId" class="contact">
+            <mat-option [value]="null">{{ t.common.none }}</mat-option>
+            @for (contact of data.contacts; track contact.id) {
+              <mat-option [value]="contact.id">{{ contactLabel(contact) }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      }
+      @if (statuses.length > 0) {
+        <mat-form-field>
+          <mat-label>{{ t.reply.complete.status }}</mat-label>
+          <mat-select formControlName="status" class="status">
+            <mat-option [value]="null">{{ t.reply.complete.keepStatus }}</mat-option>
+            @for (status of statuses; track status) {
+              <mat-option [value]="status">{{ t.applicationStatus[status] }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      }
+    </div>
+
+    @if (data.suggestions) {
+      <p class="muted">{{ t.reply.complete.suggestionsHint }}</p>
+    }
+    @if (nothingSelected()) {
+      <p class="muted nothing">{{ t.reply.complete.nothing }}</p>
+    }
+    @if (error(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" class="cancel" mat-dialog-close>{{ t.common.cancel }}</button>
+  <button
+    mat-flat-button
+    type="submit"
+    form="reply-complete-form"
+    class="save"
+    [disabled]="busy() || nothingSelected()"
+  >
+    {{ t.reply.complete.save }}
+  </button>
+</mat-dialog-actions>

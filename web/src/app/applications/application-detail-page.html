@@ -29,6 +29,9 @@
       } @else {
         <span class="muted">{{ t.applicationDetail.noTransitions }}</span>
       }
+      <a mat-stroked-button class="reply" [routerLink]="['/applications', a.id, 'reply']">
+        {{ t.reply.open }}
+      </a>
       @if (a.archivedAt) {
         <button mat-stroked-button type="button" class="restore" (click)="restore()">
           {{ t.common.restore }}

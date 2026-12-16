@@ -1,0 +1,27 @@
+.detail-header h1 {
+  margin-bottom: 0;
+}
+
+.wide {
+  width: 100%;
+}
+
+.draft-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.instructions {
+  flex: 1 1 280px;
+}
+
+.muted {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.error {
+  color: var(--mat-sys-error);
+}

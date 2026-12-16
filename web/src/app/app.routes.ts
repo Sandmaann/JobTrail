@@ -24,6 +24,12 @@ export const routes: Routes = [
     canActivate: [authGuard],
   },
   {
+    path: 'applications/:id/reply',
+    loadComponent: () => import('./replies/reply-page').then((m) => m.ReplyPage),
+    canActivate: [authGuard],
+    canDeactivate: [(page: { canLeave(): Promise<boolean> }) => page.canLeave()],
+  },
+  {
     path: 'applications/:id',
     loadComponent: () =>
       import('./applications/application-detail-page').then((m) => m.ApplicationDetailPage),

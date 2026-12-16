@@ -1,0 +1,212 @@
+<header class="page-header">
+  <h1>{{ t.documents.title }}</h1>
+  @if (!adding()) {
+    <button mat-flat-button type="button" class="add" (click)="startAdding()">
+      {{ t.documents.add }}
+    </button>
+  }
+</header>
+
+<p class="muted intro">{{ t.documents.intro }}</p>
+
+@if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
+@if (adding()) {
+  <form class="add-form card" [formGroup]="addForm" (ngSubmit)="add()" novalidate>
+    <div class="file-row">
+      <input
+        #newFileInput
+        type="file"
+        class="file-input new-file"
+        accept=".pdf,.docx,.png,.jpg,.jpeg"
+        (change)="pickNewFile($event)"
+      />
+      <button mat-stroked-button type="button" (click)="newFileInput.click()">
+        {{ t.documents.chooseFile }}
+      </button>
+      <span class="file-name">{{ newFile()?.name ?? t.documents.noFile }}</span>
+    </div>
+    <p class="muted hint">{{ t.documents.fileHint }}</p>
+    @if (addForm.touched && !newFile()) {
+      <p class="error file-missing">{{ t.errors.required }}</p>
+    }
+    <mat-form-field>
+      <mat-label>{{ t.documents.name }}</mat-label>
+      <input matInput formControlName="name" class="name" />
+      @if (addForm.controls.name.hasError('required')) {
+        <mat-error>{{ t.errors.required }}</mat-error>
+      }
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>{{ t.documents.kind }}</mat-label>
+      <mat-select formControlName="kind" class="kind">
+        @for (kind of kinds; track kind) {
+          <mat-option [value]="kind">{{ t.documents.kinds[kind] }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-checkbox formControlName="selectedByDefault" class="default">
+      {{ t.documents.selectedByDefault }}
+    </mat-checkbox>
+    <div class="actions">
+      <button mat-button type="button" (click)="adding.set(false)">{{ t.common.cancel }}</button>
+      <button mat-flat-button type="submit" class="upload" [disabled]="busy()">
+        {{ t.documents.upload }}
+      </button>
+    </div>
+  </form>
+}
+
+@if (documents(); as list) {
+  @if (list.length === 0) {
+    <p class="empty">{{ t.documents.empty }}</p>
+  } @else {
+    <ul class="documents">
+      @for (document of list; track document.id) {
+        @let current = document.versions[0];
+        <li class="document card">
+          @if (editing() === document.id) {
+            <form
+              class="edit-form"
+              [formGroup]="editForm"
+              (ngSubmit)="saveEdit(document)"
+              novalidate
+            >
+              <mat-form-field>
+                <mat-label>{{ t.documents.name }}</mat-label>
+                <input matInput formControlName="name" class="name" />
+                @if (editForm.controls.name.hasError('required')) {
+                  <mat-error>{{ t.errors.required }}</mat-error>
+                }
+              </mat-form-field>
+              <mat-form-field>
+                <mat-label>{{ t.documents.kind }}</mat-label>
+                <mat-select formControlName="kind" class="kind">
+                  @for (kind of kinds; track kind) {
+                    <mat-option [value]="kind">{{ t.documents.kinds[kind] }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+              <mat-checkbox formControlName="selectedByDefault" class="default">
+                {{ t.documents.selectedByDefault }}
+              </mat-checkbox>
+              <div class="actions">
+                <button mat-button type="button" (click)="editing.set(null)">
+                  {{ t.common.cancel }}
+                </button>
+                <button mat-flat-button type="submit" class="save" [disabled]="busy()">
+                  {{ t.common.save }}
+                </button>
+              </div>
+            </form>
+          } @else {
+            <div class="summary">
+              <div class="title">
+                <strong class="document-name">{{ document.name }}</strong>
+                <span class="muted kind-label">{{ t.documents.kinds[document.kind] }}</span>
+                @if (document.selectedByDefault) {
+                  <span class="badge by-default">{{ t.documents.byDefault }}</span>
+                }
+              </div>
+              <div class="muted current">
+                {{ versionLabel(current.number) }} · {{ current.fileName }} ·
+                {{ current.uploadedAt | date: 'dd.MM.yyyy' }} · {{ formatSize(current.size) }}
+              </div>
+            </div>
+            <div class="document-actions">
+              @if (canView(current)) {
+                <a
+                  mat-button
+                  class="view"
+                  [href]="fileUrl(document.id, current.id)"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  {{ t.documents.view }}
+                </a>
+              }
+              <a mat-button class="download" [href]="fileUrl(document.id, current.id, true)">
+                {{ t.documents.download }}
+              </a>
+              <input
+                #versionInput
+                type="file"
+                class="file-input version-file"
+                accept=".pdf,.docx,.png,.jpg,.jpeg"
+                (change)="uploadVersion(document, $event)"
+              />
+              <button
+                mat-button
+                type="button"
+                class="new-version"
+                [disabled]="busy()"
+                (click)="versionInput.click()"
+              >
+                {{ t.documents.newVersion }}
+              </button>
+              <button mat-button type="button" class="edit" (click)="startEditing(document)">
+                {{ t.documents.edit }}
+              </button>
+              <button
+                mat-button
+                type="button"
+                class="delete"
+                [disabled]="busy()"
+                (click)="remove(document)"
+              >
+                {{ t.documents.delete }}
+              </button>
+              @if (document.versions.length > 1) {
+                <button
+                  mat-button
+                  type="button"
+                  class="toggle-versions"
+                  (click)="toggleVersions(document.id)"
+                >
+                  {{
+                    expanded().has(document.id) ? t.documents.hideVersions : t.documents.versions
+                  }}
+                  ({{ document.versions.length }})
+                </button>
+              }
+            </div>
+            @if (expanded().has(document.id)) {
+              <ul class="versions">
+                @for (version of document.versions; track version.id) {
+                  <li class="version">
+                    <span>
+                      {{ versionLabel(version.number) }}
+                      @if ($first) {
+                        <span class="muted">({{ t.documents.current }})</span>
+                      }
+                      · {{ version.fileName }} ·
+                      {{ version.uploadedAt | date: 'dd.MM.yyyy HH:mm' }} ·
+                      {{ formatSize(version.size) }}
+                    </span>
+                    <span>
+                      @if (canView(version)) {
+                        <a
+                          mat-button
+                          [href]="fileUrl(document.id, version.id)"
+                          target="_blank"
+                          rel="noopener"
+                        >
+                          {{ t.documents.view }}
+                        </a>
+                      }
+                      <a mat-button [href]="fileUrl(document.id, version.id, true)">
+                        {{ t.documents.download }}
+                      </a>
+                    </span>
+                  </li>
+                }
+              </ul>
+            }
+          }
+        </li>
+      }
+    </ul>
+  }
+}

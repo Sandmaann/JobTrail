@@ -4,6 +4,7 @@ using JobTrail.Domain.Applications;
 using JobTrail.Domain.Budgets;
 using JobTrail.Domain.Companies;
 using JobTrail.Domain.CoverLetters;
+using JobTrail.Domain.Documents;
 using JobTrail.Domain.Mail;
 using JobTrail.Domain.Postings;
 using JobTrail.Domain.Search;
@@ -49,6 +50,10 @@ public interface IJobTrailDbContext
     DbSet<MailSettings> MailSettings { get; }
 
     DbSet<ServerLogEntry> ServerLogEntries { get; }
+
+    DbSet<MasterDocument> MasterDocuments { get; }
+
+    DbSet<MasterDocumentVersion> MasterDocumentVersions { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

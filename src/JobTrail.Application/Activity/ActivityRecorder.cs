@@ -3,6 +3,7 @@ using JobTrail.Domain.Activity;
 using JobTrail.Domain.Applications;
 using JobTrail.Domain.Companies;
 using JobTrail.Domain.CoverLetters;
+using JobTrail.Domain.Documents;
 using JobTrail.Domain.Postings;
 using JobTrail.Domain.Search;
 using JobTrail.Domain.Tokens;
@@ -107,6 +108,10 @@ internal sealed class ActivityRecorder(ActivityScope scope, TimeProvider time) :
                 return Describe(entry, ActivityArea.SearchProfile, profile.Id, null, null, null);
             case CoverLetterProfile profile:
                 return Describe(entry, ActivityArea.CoverLetterProfile, profile.Id, null, null, null);
+            case MasterDocument document:
+                return Describe(entry, ActivityArea.MasterDocument, document.Id, document.Name, null, null);
+            case MasterDocumentVersion version:
+                return DescribeNewVersion(entry, version, changed);
             case ApiToken token:
                 // creation, revocation and changed MCP functions; "last used" updates are not activity
                 return entry.State switch
@@ -170,6 +175,27 @@ internal sealed class ActivityRecorder(ActivityScope scope, TimeProvider time) :
             _ => ActivityAction.Changed,
         };
         return draft;
+    }
+
+    /// <summary>A new version of an existing master document is a change of that document; the first comes with its creation.</summary>
+    private static Draft? DescribeNewVersion(EntityEntry entry, MasterDocumentVersion version, List<EntityEntry> changed)
+    {
+        if (entry.State != EntityState.Added
+            || changed.Any(e => e is { Entity: MasterDocument d, State: EntityState.Added } && d.Id == version.MasterDocumentId))
+        {
+            return null;
+        }
+
+        var document = changed.Select(e => e.Entity).OfType<MasterDocument>().FirstOrDefault(d => d.Id == version.MasterDocumentId)
+            ?? entry.Context.ChangeTracker.Entries<MasterDocument>().Select(e => e.Entity).FirstOrDefault(d => d.Id == version.MasterDocumentId);
+        return new Draft(ActivityArea.MasterDocument, nameof(MasterDocument), version.MasterDocumentId, document?.Name, null, null)
+        {
+            Action = ActivityAction.Changed,
+            Changes =
+            {
+                new ActivityChange("Version", version.Number > 1 ? Format(version.Number - 1) : null, Format(version.Number)),
+            },
+        };
     }
 
     /// <summary>A new sighting of an existing posting is a change of that posting.</summary>

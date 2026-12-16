@@ -6,6 +6,7 @@ using JobTrail.Domain.Applications;
 using JobTrail.Domain.Budgets;
 using JobTrail.Domain.Companies;
 using JobTrail.Domain.CoverLetters;
+using JobTrail.Domain.Documents;
 using JobTrail.Domain.Mail;
 using JobTrail.Domain.Postings;
 using JobTrail.Domain.Search;
@@ -54,6 +55,10 @@ public sealed class JobTrailDbContext(DbContextOptions<JobTrailDbContext> option
     public DbSet<MailSettings> MailSettings => Set<MailSettings>();
 
     public DbSet<ServerLogEntry> ServerLogEntries => Set<ServerLogEntry>();
+
+    public DbSet<MasterDocument> MasterDocuments => Set<MasterDocument>();
+
+    public DbSet<MasterDocumentVersion> MasterDocumentVersions => Set<MasterDocumentVersion>();
 
     public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {

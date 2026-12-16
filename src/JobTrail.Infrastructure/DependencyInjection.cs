@@ -1,5 +1,6 @@
 using JobTrail.Application.Activity;
 using JobTrail.Application.Budgets;
+using JobTrail.Application.Documents;
 using JobTrail.Application.Persistence;
 using JobTrail.Application.Research;
 using JobTrail.Infrastructure.Ai;
@@ -24,6 +25,8 @@ public static class DependencyInjection
             .ValidateDataAnnotations()
             .ValidateOnStart();
         services.AddSingleton<DataDirectory>();
+        services.AddOptions<DocumentsOptions>().Bind(configuration.GetSection(DocumentsOptions.SectionName));
+        services.AddSingleton<IDocumentStorage, FileSystemDocumentStorage>();
         services.AddOptions<ActivityOptions>()
             .Bind(configuration.GetSection(ActivityOptions.SectionName))
             .ValidateDataAnnotations()

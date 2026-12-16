@@ -231,3 +231,23 @@ Short log of decisions: date, question, decision, reason. One entry per decision
 - **Question:** Does reply drafting get a daily limit or an MCP function?
 - **Decision:** Neither. A draft runs only on click; an own AI client can already write history entries through the existing MCP functions.
 - **Reason:** Keeps it simple; a combined MCP function can be added later if needed.
+
+## 2026-12-16 – Where documents are stored
+- **Question:** Where do master documents and application folders live?
+- **Decision:** One documents folder chosen by the user (e.g. a shared folder on the NAS, mounted into the Api container), with the subfolders `Stammdokumente/` and `Bewerbungen/`. Without configuration it is `documents` inside the data directory. The database stays in the data directory.
+- **Reason:** The user opens the application folders from the desktop over the network as before; one mount is simpler than two, and keeping the database apart keeps backups small.
+
+## 2026-12-16 – Cover letter PDF
+- **Question:** In which format does the cover letter go into a document package?
+- **Decision:** As a PDF rendered by the app on the user's own template PDF (layout kept as background), with own fonts, signature, a check that the text fits on one page and metadata without traces of tools or AI. Library: PDFsharp (MIT). No faked creator/producer values.
+- **Reason:** Matches the PDFs the user makes today; the same library also merges PDFs for a combined application file.
+
+## 2026-12-16 – Combined application PDF
+- **Question:** Should a package be able to merge its PDFs into one file?
+- **Decision:** Yes, optional per package (cover letter first, then the selected PDFs).
+- **Reason:** Needed for portals with a single upload field; PDFsharp is there anyway.
+
+## 2026-12-16 – AI suggestions for documents
+- **Question:** Should the AI suggest extra documents for a package from the posting?
+- **Decision:** No. The user picks the documents; the app copies them into the application's folder, which is the record of what was sent.
+- **Reason:** The user knows best what to attach; a copy per application gives a reliable file history.

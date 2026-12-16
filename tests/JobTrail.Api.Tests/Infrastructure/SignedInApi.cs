@@ -21,6 +21,9 @@ public sealed class SignedInApi : IAsyncDisposable
 
     public ApiFactory Factory { get; }
 
+    /// <summary>The temporary data directory of this Api.</summary>
+    public string DataDirectory => _data.Path;
+
     public HttpClient Client { get; }
 
     /// <summary>A client without a session cookie.</summary>

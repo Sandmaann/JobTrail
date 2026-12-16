@@ -72,7 +72,7 @@ Application status: preparing → applied → interview(s) → offer / rejected 
 - **Applications**: what, where, when; due next steps
 - **Company**: everything about one company
 - **Capture**: URL plus pasted text or free text; AI fills the record
-- **Reply**: paste an incoming message, get a draft reply
+- **Reply** (from an application): paste an incoming message, get a draft reply, record message and reply in the history
 - **Documents package**: assemble documents for an application and browse the folder
 - **Master documents**: upload, new version, default selection
 - **Settings**: criteria, sources, paths, AI key, API tokens
@@ -115,7 +115,7 @@ Emails, extension and manual input share one AI extraction step instead of per-p
 - Scoring against the user's criteria
 - Salary estimate for a posting (model with web search)
 - Cover letter from profile, CV and template
-- Reply drafting: paste incoming message, optional instructions, edit draft, copy or open via `mailto:`. On completion two options, both on by default: create history entry for the incoming message, create history entry for the reply (linked). AI suggests type, date, contact, next step and status change for confirmation
+- Reply drafting: paste incoming message, optional instructions, edit draft, copy or open via `mailto:`. After copying or opening the mail, a completion dialog with two options, both on by default: create history entry for the incoming message, create history entry for the reply (linked). AI suggests type, date, contact, next step and status change for confirmation
 - Later: interview preparation
 - Later: MCP server, so the user's own AI client can work with JobTrail data
 

@@ -1,6 +1,6 @@
-# Salary estimate and cover letters
+# Salary estimate, cover letters and replies
 
-Two AI features that run only when you click. Both need an Anthropic API key (`JOBTRAIL_AI_CLAUDE_API_KEY`); without it the buttons are disabled. Every call appears in the AI log with its cost.
+Three AI features that run only when you click. Both need an Anthropic API key (`JOBTRAIL_AI_CLAUDE_API_KEY`); without it the buttons are disabled. Every call appears in the AI log with its cost.
 
 ## Salary estimate
 
@@ -34,3 +34,35 @@ On an application, section *Anschreiben*:
 3. Edit the text, *Speichern*, *Kopieren*.
 
 *Neu erstellen* writes a new draft and replaces the current text, also your changes; JobTrail asks first. The letter is plain text from salutation to signature, without address block, date or subject line, so you can paste it into your own template.
+
+## Replies
+
+On an application, *Antwort entwerfen* opens a page for answering a message about that application: an email from the company or a recruiter, or your notes of a call.
+
+### Draft a reply
+
+1. Paste the message.
+2. Optional: enter instructions, e.g. "Termin am Dienstag zusagen" or "freundlich absagen".
+3. *Entwurf erstellen*. The AI writes a reply in the language and tone of the message and follows the guidance from *Einstellungen → Anschreiben*. Where your decision is needed and the instructions do not say, it leaves a placeholder in square brackets, e.g. `[Terminvorschlag]`.
+4. Edit subject and text. *Neu erstellen* replaces the draft (JobTrail asks first).
+
+What the AI gets: the message, your instructions, the company name and position, the status of the application, the last 10 history entries, the names and roles of the company's contacts, and your CV and guidance from the cover letter settings if you set them up. It does not get your notes on the company or the application, the reflection field of history entries, or the email addresses and phone numbers of contacts.
+
+### Send and record
+
+*Kopieren* copies the text; *Per Mail öffnen* opens your mail program with subject, text and, if the AI recognised the sender among the contacts and the contact has an email address, the recipient. Either way, the dialog *Verlauf eintragen* opens next. You can also open it with the button of the same name.
+
+The dialog suggests:
+
+- **Eingehende Nachricht eintragen** (on): a history entry for the message, with date, type (e.g. *Gespräch* for an interview invitation, *Absage* for a rejection), contact, and the next step with due date. The next step also becomes the application's next step.
+- **Antwort eintragen** (on): an outgoing entry with your reply (subject and text), linked to the message entry.
+- **Status**: a new status if the message changes it, e.g. *Gespräch* after an invitation; otherwise *Nicht ändern*.
+
+The suggestions come from the AI; check them before you click *Eintragen*. All parts are saved together or not at all. *Abbrechen* saves nothing and you stay on the page.
+
+### What is stored
+
+Nothing until you click *Eintragen*: drafts are not saved. If you leave the page with a message or draft you have not recorded, JobTrail asks first. Each draft appears in the AI log, including the text that was sent. There is no daily limit.
+
+Without an AI key you can still record a message and a reply written elsewhere with *Verlauf eintragen*.
+

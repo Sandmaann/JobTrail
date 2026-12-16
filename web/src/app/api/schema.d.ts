@@ -830,6 +830,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/applications/{id}/reply-draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Drafts a reply to an incoming message with suggestions for the history; stores nothing. */
+        post: operations["DraftReply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sources/runs": {
         parameters: {
             query?: never;
@@ -1806,6 +1823,32 @@ export interface components {
             status?: null | number;
             detail?: null | string;
             instance?: null | string;
+        };
+        /** @description An incoming message (mail text or call notes) and optional instructions for the reply. */
+        ReplyDraftInput: {
+            message: string;
+            instructions: null | string;
+        };
+        /** @description A reply drafted by the AI; nothing of it is stored. */
+        ReplyDraftResponse: {
+            subject: null | string;
+            body: string;
+            suggestions: components["schemas"]["ReplySuggestions"];
+        };
+        /**
+         * @description How the AI suggests recording the incoming message; every field is only a suggestion for the user to confirm.
+         *     `ContactId` is always a contact of the application's company and `Status` always an allowed change.
+         */
+        ReplySuggestions: {
+            type: components["schemas"]["HistoryEntryType"];
+            /** Format: date */
+            receivedOn: null | string;
+            /** Format: uuid */
+            contactId: null | string;
+            nextStep: null | string;
+            /** Format: date */
+            nextStepDue: null | string;
+            status: null | components["schemas"]["ApplicationStatus"];
         };
         /**
          * @description An interesting posting without any application (archived applications count too). `Url` is the link of the first
@@ -4514,6 +4557,95 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Gateway Timeout */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    DraftReply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplyDraftInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReplyDraftResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -8,6 +8,7 @@ using JobTrail.Application.CoverLetters;
 using JobTrail.Application.Import;
 using JobTrail.Application.Mail;
 using JobTrail.Application.Postings;
+using JobTrail.Application.Replies;
 using JobTrail.Application.Research;
 using JobTrail.Application.Salary;
 using JobTrail.Application.Scoring;
@@ -47,6 +48,7 @@ public static class DependencyInjection
         services.AddScoped<ISearchProfileService, SearchProfileService>();
         services.AddScoped<ICoverLetterProfileService, CoverLetterProfileService>();
         services.AddScoped<ICoverLetterService, CoverLetterService>();
+        services.AddScoped<IReplyDraftService, ReplyDraftService>();
         services.AddScoped<IPostingIntake, PostingIntake>();
         services.AddScoped<IPostingFetcher, PostingFetcher>();
         services.AddScoped<IScoringService, ScoringService>();

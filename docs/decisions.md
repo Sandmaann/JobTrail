@@ -211,3 +211,23 @@ Short log of decisions: date, question, decision, reason. One entry per decision
 - **Question:** How is the MCP server connected, and what may a client do?
 - **Decision:** HTTP endpoint `/mcp` in the Api (Streamable HTTP) with the official C# SDK `ModelContextProtocol` (Apache-2.0/MIT), authenticated with a personal API token. It offers reading and writing functions; every function, reading ones too, is switched on or off per token. New and existing tokens have none switched on.
 - **Reason:** The user keeps full control over what each client can see and change; writing is what makes the server worth having (e.g. a history entry after writing a cover letter). Cloud connectors cannot reach a JobTrail behind a VPN; local clients and Claude Code can.
+
+## 2026-12-16 – Entry point of reply drafting
+- **Question:** Is a reply drafted from an application, or does the AI find the application from the pasted message?
+- **Decision:** From the application only ("Antwort entwerfen" on the application page); the application is fixed, the AI does not match messages to applications.
+- **Reason:** Certain assignment and little work. A separate page with AI matching can be added later.
+
+## 2026-12-16 – Reply drafts are not stored
+- **Question:** Is a reply draft stored, like the cover letter?
+- **Decision:** No. The draft lives only in the page; completing it writes the reply text into the outgoing history entry.
+- **Reason:** Replies are usually written in one go; storing drafts would need a new table or field without a clear gain.
+
+## 2026-12-16 – When a reply is completed
+- **Question:** When are the history entries for the incoming message and the reply created?
+- **Decision:** The completion dialog (two checkboxes, both on; AI suggestions prefilled and editable) opens automatically after "Kopieren" or "Per Mail öffnen", and can also be opened by hand. Nothing is written without confirming the dialog.
+- **Reason:** Copying or opening the mail is the moment the reply is (almost) sent; asking right then keeps the history complete without writing entries for replies that are never sent.
+
+## 2026-12-16 – Limits and MCP for reply drafting
+- **Question:** Does reply drafting get a daily limit or an MCP function?
+- **Decision:** Neither. A draft runs only on click; an own AI client can already write history entries through the existing MCP functions.
+- **Reason:** Keeps it simple; a combined MCP function can be added later if needed.

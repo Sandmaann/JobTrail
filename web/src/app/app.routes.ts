@@ -82,6 +82,7 @@ export const routes: Routes = [
   {
     path: 'companies/:id/merge',
     loadComponent: () => import('./companies/merge-company-page').then((m) => m.MergeCompanyPage),
+    canActivate: [authGuard],
   },
   {
     path: 'companies/:id',

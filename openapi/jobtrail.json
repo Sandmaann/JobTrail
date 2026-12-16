@@ -3503,6 +3503,68 @@
         }
       }
     },
+    "/api/applications/{id}/reply-complete": {
+      "post": {
+        "tags": [
+          "Replies"
+        ],
+        "summary": "Records the incoming message and the reply as linked history entries and changes the status, in one step.",
+        "operationId": "CompleteReply",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompleteReplyInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/sources/runs": {
       "get": {
         "tags": [
@@ -5202,6 +5264,46 @@
             "format": "date-time"
           }
         }
+      },
+      "CompleteReplyInput": {
+        "required": [
+          "incoming",
+          "reply"
+        ],
+        "type": "object",
+        "properties": {
+          "incoming": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/HistoryEntryInput"
+              }
+            ]
+          },
+          "reply": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/HistoryEntryInput"
+              }
+            ]
+          },
+          "status": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ApplicationStatus"
+              }
+            ]
+          }
+        },
+        "description": "A completed reply: the incoming message and the reply as history entries and a new status, each optional. The\ndirection of the entries is set by the server; the reply refers to the incoming entry when both are given."
       },
       "ContactInput": {
         "required": [

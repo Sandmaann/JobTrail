@@ -32,4 +32,11 @@ public interface IJobApplicationService
     Task<ApplicationResponse> UpdateHistoryEntryAsync(Guid id, Guid entryId, HistoryEntryInput input, CancellationToken cancellationToken);
 
     Task<ApplicationResponse> DeleteHistoryEntryAsync(Guid id, Guid entryId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Records a completed reply in one step: an entry for the incoming message (direction incoming), an entry for the
+    /// reply (direction outgoing, linked to the incoming entry if both are created) and a status change; each is optional,
+    /// but at least one is needed. Nothing is saved if any part fails.
+    /// </summary>
+    Task<ApplicationResponse> CompleteReplyAsync(Guid id, CompleteReplyInput input, CancellationToken cancellationToken);
 }

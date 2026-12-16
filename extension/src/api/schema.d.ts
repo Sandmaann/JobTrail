@@ -847,6 +847,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/applications/{id}/reply-complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Records the incoming message and the reply as linked history entries and changes the status, in one step. */
+        post: operations["CompleteReply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sources/runs": {
         parameters: {
             query?: never;
@@ -1351,6 +1368,15 @@ export interface components {
             activeApplicationCount: number;
             /** Format: date-time */
             archivedAt: null | string;
+        };
+        /**
+         * @description A completed reply: the incoming message and the reply as history entries and a new status, each optional. The
+         *     direction of the entries is set by the server; the reply refers to the incoming entry when both are given.
+         */
+        CompleteReplyInput: {
+            incoming: null | components["schemas"]["HistoryEntryInput"];
+            reply: null | components["schemas"]["HistoryEntryInput"];
+            status?: null | components["schemas"]["ApplicationStatus"];
         };
         ContactInput: {
             name: string;
@@ -4691,6 +4717,50 @@ export interface operations {
             };
             /** @description Gateway Timeout */
             504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    CompleteReply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompleteReplyInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

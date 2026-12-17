@@ -43,6 +43,7 @@ if (isGeneratingOpenApiDocument)
 
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddApplication();
+builder.Services.AddReverseProxy(builder.Configuration);
 builder.Services.AddAuth();
 builder.Services.AddJobTrailMcpServer();
 builder.Services.AddServerLog(builder.Configuration, ServerLogSource.App);
@@ -75,6 +76,7 @@ builder.Services.AddOpenApi("v1", options =>
 
 var app = builder.Build();
 
+app.UseReverseProxy();
 app.UseSecurityHeaders();
 
 app.UseExceptionHandler(new ExceptionHandlerOptions

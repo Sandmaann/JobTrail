@@ -55,6 +55,32 @@ internal sealed class FileSystemDocumentStorage : IDocumentStorage
         }
     }
 
+    public string CreateFolder(string parent, string name)
+    {
+        var directory = Resolve(parent);
+        Directory.CreateDirectory(directory);
+        for (var attempt = 1; attempt <= MaxNameAttempts; attempt++)
+        {
+            var path = Path.Combine(directory, attempt == 1 ? name : $"{name} ({attempt})");
+            if (!Directory.Exists(path) && !File.Exists(path))
+            {
+                Directory.CreateDirectory(path);
+                return Relative(path);
+            }
+        }
+
+        throw new IOException($"No free folder name for {name}.");
+    }
+
+    public void DeleteEmptyFolder(string folder)
+    {
+        var path = Resolve(folder);
+        if (Directory.Exists(path) && !Directory.EnumerateFileSystemEntries(path).Any())
+        {
+            Directory.Delete(path);
+        }
+    }
+
     public Stream OpenRead(string storedPath) =>
         new FileStream(Resolve(storedPath), FileMode.Open, FileAccess.Read, FileShare.Read, 81920, useAsync: true);
 

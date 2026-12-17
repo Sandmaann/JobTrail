@@ -44,6 +44,9 @@ services:
       # Without a folder in .env, the app creates "documents" inside the data folder itself. (A missing folder that
       # is mounted would be created by Docker for root, and the app could not write to it.)
       Documents__RootPath: ${JOBTRAIL_DOCUMENTS_DIR:+/documents}
+      # Only tells the app that access is set up, for the setup wizard; the access itself goes to the worker.
+      Services__Mailbox: ${JOBTRAIL_MAIL_IMAP_PASSWORD:+true}
+      Services__Adzuna: ${JOBTRAIL_SOURCES_ADZUNA_APP_KEY:+true}
       ReverseProxy__Trusted: ${JOBTRAIL_TRUSTED_PROXY:-}
     volumes:
       - ${JOBTRAIL_DATA_DIR:-./data}:/data

@@ -7,6 +7,7 @@ import { de } from '../i18n/de';
 import type { ApiResult } from '../shared/api-result';
 import { openPdf } from '../shared/open-pdf';
 import { problemMessage } from '../shared/problems';
+import type { SavesChanges } from '../shared/saves-changes';
 import {
   CoverLetterLayoutService,
   type CoverLetterFileSlot,
@@ -66,7 +67,7 @@ function number(name: (typeof layoutNumbers)[number]['name']): FormControl<numbe
   styleUrls: ['./search-profile-section.scss', './cover-letter-layout-section.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CoverLetterLayoutSection implements OnInit {
+export class CoverLetterLayoutSection implements OnInit, SavesChanges {
   private readonly service = inject(CoverLetterLayoutService);
 
   protected readonly t = de;
@@ -117,6 +118,10 @@ export class CoverLetterLayoutSection implements OnInit {
 
   protected async remove(slot: CoverLetterFileSlot): Promise<void> {
     await this.run(() => this.service.removeFile(slot));
+  }
+
+  async saveChanges(): Promise<boolean> {
+    return this.form.dirty ? this.save() : true;
   }
 
   protected async save(): Promise<boolean> {
@@ -183,6 +188,7 @@ export class CoverLetterLayoutSection implements OnInit {
         },
         { emitEvent: false },
       );
+      this.form.markAsPristine();
     }
   }
 }

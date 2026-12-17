@@ -25,8 +25,8 @@ export function versionFileUrl(documentId: string, versionId: string, download =
 }
 
 /** Whether the browser can show the file itself (PDF and images); Word files are downloaded. */
-export function canView(version: MasterDocumentVersion): boolean {
-  return version.contentType === 'application/pdf' || version.contentType.startsWith('image/');
+export function canView(file: { contentType: string }): boolean {
+  return file.contentType === 'application/pdf' || file.contentType.startsWith('image/');
 }
 
 /** File size for display, e.g. `850 KB` or `1,2 MB`. */

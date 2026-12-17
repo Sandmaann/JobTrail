@@ -4591,6 +4591,64 @@
         }
       }
     },
+    "/api/document-settings": {
+      "get": {
+        "tags": [
+          "DocumentSettings"
+        ],
+        "operationId": "GetDocumentSettings",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentSettingsDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "DocumentSettings"
+        ],
+        "operationId": "UpdateDocumentSettings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentSettingsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentSettingsDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/sources/runs": {
       "get": {
         "tags": [
@@ -6925,6 +6983,21 @@
         },
         "description": "A package with its files in order. FolderPath is relative to the documents folder."
       },
+      "DocumentSettingsDto": {
+        "required": [
+          "networkPath"
+        ],
+        "type": "object",
+        "properties": {
+          "networkPath": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "How the user's computer reaches the documents folder; null when not set."
+          }
+        }
+      },
       "DueApplication": {
         "required": [
           "application",
@@ -8934,6 +9007,9 @@
     },
     {
       "name": "DocumentPackages"
+    },
+    {
+      "name": "DocumentSettings"
     },
     {
       "name": "Sources"

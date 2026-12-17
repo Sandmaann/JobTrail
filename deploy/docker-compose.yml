@@ -44,6 +44,7 @@ services:
       # Without a folder in .env, the app creates "documents" inside the data folder itself. (A missing folder that
       # is mounted would be created by Docker for root, and the app could not write to it.)
       Documents__RootPath: ${JOBTRAIL_DOCUMENTS_DIR:+/documents}
+      ReverseProxy__Trusted: ${JOBTRAIL_TRUSTED_PROXY:-}
     volumes:
       - ${JOBTRAIL_DATA_DIR:-./data}:/data
       - ${JOBTRAIL_DOCUMENTS_DIR:-${JOBTRAIL_DATA_DIR:-./data}}:/documents

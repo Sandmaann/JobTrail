@@ -30,6 +30,7 @@ public static class DependencyInjection
         services.AddOptions<DocumentsOptions>().Bind(configuration.GetSection(DocumentsOptions.SectionName));
         services.AddSingleton<IDocumentStorage, FileSystemDocumentStorage>();
         services.AddSingleton<IPdfTemplateEngine, PdfPigTemplateEngine>();
+        services.AddSingleton<IPdfMerger, PdfPigMerger>();
         services.AddOptions<ActivityOptions>()
             .Bind(configuration.GetSection(ActivityOptions.SectionName))
             .ValidateDataAnnotations()

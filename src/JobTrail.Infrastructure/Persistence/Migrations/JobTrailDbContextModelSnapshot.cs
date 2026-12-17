@@ -435,6 +435,31 @@ namespace JobTrail.Infrastructure.Persistence.Migrations
                     b.ToTable("CoverLetterProfiles", (string)null);
                 });
 
+            modelBuilder.Entity("JobTrail.Domain.Documents.DocumentPackage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("ApplicationId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("CreatedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("FolderPath")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("SentAt")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApplicationId");
+
+                    b.ToTable("DocumentPackages", (string)null);
+                });
+
             modelBuilder.Entity("JobTrail.Domain.Documents.MasterDocument", b =>
                 {
                     b.Property<Guid>("Id")
@@ -498,6 +523,57 @@ namespace JobTrail.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("MasterDocumentVersions", (string)null);
+                });
+
+            modelBuilder.Entity("JobTrail.Domain.Documents.PackageFile", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("AddedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("DocumentName")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("DocumentPackageId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("DocumentVersion")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Sha256")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("Size")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("StoredPath")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DocumentPackageId", "Position")
+                        .IsUnique();
+
+                    b.ToTable("PackageFiles", (string)null);
                 });
 
             modelBuilder.Entity("JobTrail.Domain.Mail.MailRun", b =>
@@ -1034,11 +1110,29 @@ namespace JobTrail.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("JobTrail.Domain.Documents.DocumentPackage", b =>
+                {
+                    b.HasOne("JobTrail.Domain.Applications.JobApplication", null)
+                        .WithMany()
+                        .HasForeignKey("ApplicationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("JobTrail.Domain.Documents.MasterDocumentVersion", b =>
                 {
                     b.HasOne("JobTrail.Domain.Documents.MasterDocument", null)
                         .WithMany("Versions")
                         .HasForeignKey("MasterDocumentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("JobTrail.Domain.Documents.PackageFile", b =>
+                {
+                    b.HasOne("JobTrail.Domain.Documents.DocumentPackage", null)
+                        .WithMany("Files")
+                        .HasForeignKey("DocumentPackageId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
@@ -1094,6 +1188,11 @@ namespace JobTrail.Infrastructure.Persistence.Migrations
                 });
 
             modelBuilder.Entity("JobTrail.Domain.CoverLetters.CoverLetterLayout", b =>
+                {
+                    b.Navigation("Files");
+                });
+
+            modelBuilder.Entity("JobTrail.Domain.Documents.DocumentPackage", b =>
                 {
                     b.Navigation("Files");
                 });

@@ -59,5 +59,9 @@ public interface IJobTrailDbContext
 
     DbSet<MasterDocumentVersion> MasterDocumentVersions { get; }
 
+    DbSet<DocumentPackage> DocumentPackages { get; }
+
+    DbSet<PackageFile> PackageFiles { get; }
+
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

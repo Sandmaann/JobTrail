@@ -69,4 +69,5 @@ public static class PdfErrorCodes
     public const string MissingCharacters = "pdf_missing_characters";
     public const string TitleTooLong = "pdf_title_too_long";
     public const string TextTooLong = "pdf_text_too_long";
+    public const string MergeFailed = "pdf_merge_failed";
 }

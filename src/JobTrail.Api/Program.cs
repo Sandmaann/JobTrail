@@ -109,6 +109,7 @@ app.MapCoverLetterEndpoints();
 app.MapCoverLetterLayoutEndpoints();
 app.MapReplyEndpoints();
 app.MapMasterDocumentEndpoints();
+app.MapDocumentPackageEndpoints();
 app.MapSourceEndpoints();
 app.MapBudgetEndpoints();
 app.MapMailEndpoints();

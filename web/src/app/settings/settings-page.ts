@@ -11,6 +11,7 @@ import { de } from '../i18n/de';
 import { SearchProfileSection } from './search-profile-section';
 import { CoverLetterLayoutSection } from './cover-letter-layout-section';
 import { CoverLetterSection } from './cover-letter-section';
+import { DocumentSettingsSection } from './document-settings-section';
 import { RouterLink } from '@angular/router';
 import { MailSection } from './mail-section';
 import { SourceRunsSection } from './source-runs-section';
@@ -44,6 +45,7 @@ import { McpFunctionPicker } from './mcp-function-picker';
     SearchProfileSection,
     CoverLetterLayoutSection,
     CoverLetterSection,
+    DocumentSettingsSection,
     SourceRunsSection,
   ],
   templateUrl: './settings-page.html',

@@ -5,6 +5,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { de } from '../i18n/de';
 import type { ApiResult } from '../shared/api-result';
+import { openPdf } from '../shared/open-pdf';
 import { problemMessage } from '../shared/problems';
 import {
   CoverLetterLayoutService,
@@ -148,10 +149,7 @@ export class CoverLetterLayoutSection implements OnInit {
     const result = await this.service.sample();
     this.busy.set(false);
     if (result.ok) {
-      const url = URL.createObjectURL(result.data);
-      window.open(url, '_blank', 'noopener');
-      // the tab needs the address only until the PDF is loaded
-      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      openPdf(result.data);
     } else {
       this.error.set(problemMessage(result.error));
     }

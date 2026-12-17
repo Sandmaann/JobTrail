@@ -63,5 +63,7 @@ public interface IJobTrailDbContext
 
     DbSet<PackageFile> PackageFiles { get; }
 
+    DbSet<DocumentSettings> DocumentSettings { get; }
+
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

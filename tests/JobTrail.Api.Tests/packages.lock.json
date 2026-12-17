@@ -471,8 +471,8 @@
       },
       "MimeKit.Core": {
         "type": "Transitive",
-        "resolved": "5.1.0",
-        "contentHash": "iL8Sf6xj6+0Zs0HiBHWhmmjufTKuthcn3HLj9PNLBOT7GjO7HKPAPuPk30EzakNYi0g1sCLSU36l2AT79V7hQg=="
+        "resolved": "5.1.1",
+        "contentHash": "qxMi1kECCCG07Z/Yogvc1TXRNTJvpDhV2j4blHmpm4Ddjsacj6iKqb6WopMBf14zOCpCjPWDi0GciAp8MCj9tw=="
       },
       "ModelContextProtocol": {
         "type": "Transitive",
@@ -619,9 +619,9 @@
       "jobtrail.infrastructure": {
         "type": "Project",
         "dependencies": {
-          "Anthropic": "[13.20.0, )",
+          "Anthropic": "[13.22.0, )",
           "JobTrail.Application": "[1.0.0, )",
-          "MailKit": "[5.1.0, )",
+          "MailKit": "[5.1.1, )",
           "Microsoft.AspNetCore.Identity.EntityFrameworkCore": "[10.0.16, )",
           "Microsoft.EntityFrameworkCore.Sqlite": "[10.0.16, )",
           "PdfPig": "[0.1.16, )"
@@ -629,20 +629,20 @@
       },
       "Anthropic": {
         "type": "CentralTransitive",
-        "requested": "[13.20.0, )",
-        "resolved": "13.20.0",
-        "contentHash": "Fb8J30eNlfLmGkoWeSm4qHLJcUwfHQqcr6NjZmZ88p6GgsKuTT83Q359g2Kf4xOGECqTVfgixoHEOPSvgvXMbQ==",
+        "requested": "[13.22.0, )",
+        "resolved": "13.22.0",
+        "contentHash": "OhWT/HokfULoUgDJF2tcilp97+xW1Nw3mUy/lxLPE7hN7HxwW9EBTZlv79k79bI8uPfzcQza3Ku/himl8tnukw==",
         "dependencies": {
           "Microsoft.Extensions.AI.Abstractions": "10.5.1"
         }
       },
       "MailKit": {
         "type": "CentralTransitive",
-        "requested": "[5.1.0, )",
-        "resolved": "5.1.0",
-        "contentHash": "EVNa5o5IB4LPKwmPnLHxyxpjtNHth4vgFrVhS5O9CWLvgB7+ueDToN71isgapOfqQO8GOBYiaHzjcPLO6S6eTw==",
+        "requested": "[5.1.1, )",
+        "resolved": "5.1.1",
+        "contentHash": "vcOmgTo5AFVOWpUt356YU+eUcg7s+3xecSgMDegLJaXeQ8L68QWxQFAS+kPNvDZddMjoGhWuWSPxlGDCDLsNrg==",
         "dependencies": {
-          "MimeKit.Core": "5.1.0"
+          "MimeKit.Core": "5.1.1"
         }
       },
       "Microsoft.AspNetCore.Identity.EntityFrameworkCore": {

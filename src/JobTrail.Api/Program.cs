@@ -102,6 +102,7 @@ app.MapCompanyEndpoints();
 app.MapApplicationEndpoints();
 app.MapImportEndpoints();
 app.MapAiEndpoints();
+app.MapServiceStatusEndpoints();
 app.MapCaptureEndpoints();
 app.MapActivityEndpoints();
 app.MapApiTokenEndpoints();

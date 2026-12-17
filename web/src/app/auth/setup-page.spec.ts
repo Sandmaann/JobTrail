@@ -52,7 +52,7 @@ describe('SetupPage', () => {
     expect(api.calls.some((c) => c.path === '/api/setup')).toBe(false);
   });
 
-  it('creates the user and navigates to the start page', async () => {
+  it('creates the user and opens the setup wizard', async () => {
     const api = freshInstallation().on('POST', '/api/setup', { status: 204 });
     const { fill, submit } = await render(api);
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
@@ -64,7 +64,7 @@ describe('SetupPage', () => {
       email: 'alex@example.org',
       password: 'correct horse battery',
     });
-    expect(navigate).toHaveBeenCalledWith('/');
+    expect(navigate).toHaveBeenCalledWith('/welcome');
   });
 
   it('goes to the login when the setup was already completed elsewhere', async () => {

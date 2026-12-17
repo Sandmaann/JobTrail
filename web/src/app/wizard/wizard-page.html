@@ -1,0 +1,102 @@
+<header>
+  <h1>{{ t.wizard.title }}</h1>
+  @if (index() >= 1 && index() <= count) {
+    <p class="muted progress" aria-live="polite">{{ progress() }}</p>
+  }
+</header>
+
+@switch (step()) {
+  @case ('start') {
+    <p>{{ t.wizard.start.intro }}</p>
+    <p>{{ t.wizard.start.later }}</p>
+    @if (services(); as s) {
+      <h2>{{ t.wizard.start.services }}</h2>
+      <p class="muted">{{ t.wizard.start.servicesHint }}</p>
+      <ul class="services">
+        <li class="ai" [class.missing]="!s.ai">
+          <strong
+            >{{ t.wizard.start.ai }}: {{ s.ai ? t.wizard.start.on : t.wizard.start.off }}</strong
+          >
+          <span>{{ t.wizard.start.aiHint }}</span>
+        </li>
+        <li class="mailbox" [class.missing]="!s.mailbox">
+          <strong>
+            {{ t.wizard.start.mailbox }}: {{ s.mailbox ? t.wizard.start.on : t.wizard.start.off }}
+          </strong>
+          <span>{{ t.wizard.start.mailboxHint }}</span>
+        </li>
+        <li class="adzuna" [class.missing]="!s.adzuna">
+          <strong>
+            {{ t.wizard.start.adzuna }}: {{ s.adzuna ? t.wizard.start.on : t.wizard.start.off }}
+          </strong>
+          <span>{{ t.wizard.start.adzunaHint }}</span>
+        </li>
+      </ul>
+    }
+  }
+  @case ('search') {
+    <p>{{ t.wizard.why.search }}</p>
+    <app-search-profile-section #form />
+  }
+  @case ('coverLetter') {
+    <p>{{ t.wizard.why.coverLetter }}</p>
+    <app-cover-letter-section #form />
+  }
+  @case ('documents') {
+    <app-master-documents-page />
+  }
+  @case ('layout') {
+    <p>{{ t.wizard.why.layout }}</p>
+    <app-cover-letter-layout-section #form />
+  }
+  @case ('network') {
+    <p>{{ t.wizard.why.network }}</p>
+    <app-document-settings-section #form />
+  }
+  @case ('extension') {
+    <app-extension-step />
+  }
+  @case ('done') {
+    <p>{{ t.wizard.done.intro }}</p>
+    <ul class="next">
+      <li>
+        <a routerLink="/capture">{{ t.wizard.done.capture }}</a>
+      </li>
+      <li>
+        <a routerLink="/import">{{ t.wizard.done.import }}</a>
+      </li>
+      <li>
+        <a routerLink="/inbox">{{ t.wizard.done.inbox }}</a>
+      </li>
+    </ul>
+    <p class="muted">{{ t.wizard.done.again }}</p>
+  }
+}
+
+<footer class="wizard-actions">
+  @if (index() > 0) {
+    <button mat-button type="button" class="back" [disabled]="busy()" (click)="go(-1)">
+      {{ t.wizard.back }}
+    </button>
+  }
+  <span class="spacer"></span>
+  @switch (step()) {
+    @case ('start') {
+      <a mat-button routerLink="/" class="not-now">{{ t.wizard.notNow }}</a>
+      <button mat-flat-button type="button" class="next-step" (click)="go(1)">
+        {{ t.wizard.begin }}
+      </button>
+    }
+    @case ('done') {
+      <a mat-flat-button routerLink="/" class="finish">{{ t.wizard.finish }}</a>
+    }
+    @default {
+      <button mat-button type="button" class="skip" [disabled]="busy()" (click)="skip()">
+        {{ t.wizard.skip }}
+      </button>
+      <button mat-flat-button type="button" class="next-step" [disabled]="busy()" (click)="go(1)">
+        {{ t.wizard.next }}
+      </button>
+    }
+  }
+</footer>

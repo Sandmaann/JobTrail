@@ -539,6 +539,7 @@ export const de = {
   },
   settings: {
     title: 'Einstellungen',
+    openWizard: 'Einrichtung öffnen',
     searchProfile: {
       title: 'Suchprofil',
       intro:
@@ -999,6 +1000,59 @@ export const de = {
     notes: 'Notizen',
     submit: 'Bewerbung anlegen',
   },
+  wizard: {
+    title: 'Einrichtung',
+    progress: 'Schritt {step} von {count}',
+    back: 'Zurück',
+    next: 'Weiter',
+    skip: 'Überspringen',
+    begin: 'Los geht’s',
+    notNow: 'Später einrichten',
+    finish: 'Zur Übersicht',
+    start: {
+      intro:
+        'Willkommen! In wenigen Schritten richtest du ein, wonach gesucht wird und womit du dich bewirbst.',
+      later:
+        '„Weiter“ speichert deine Eingaben. Du kannst jeden Schritt überspringen und alles später in den Einstellungen ändern.',
+      services: 'Dienste mit Zugangsdaten',
+      servicesHint:
+        'Zugangsdaten stehen aus Sicherheitsgründen nur in der Datei .env auf deinem Server. Nach einer Änderung dort „docker compose up -d“ ausführen. Alle drei sind freiwillig.',
+      on: 'eingerichtet',
+      off: 'nicht eingerichtet',
+      ai: 'KI',
+      aiHint:
+        'Liest Anzeigen aus, bewertet Stellen und schreibt Entwürfe (JOBTRAIL_AI_CLAUDE_API_KEY). Kostet je nach Nutzung.',
+      mailbox: 'Postfach für Job-Alerts',
+      mailboxHint:
+        'Holt Stellen aus Job-Alert-Mails, aus einem eigenen Postfach nur dafür (JOBTRAIL_MAIL_IMAP_…).',
+      adzuna: 'Adzuna',
+      adzunaHint:
+        'Zusätzliche Stellenquelle (JOBTRAIL_SOURCES_ADZUNA_…). Die Bundesagentur für Arbeit geht ohne Zugangsdaten.',
+    },
+    why: {
+      search:
+        'Damit sucht JobTrail mehrmals am Tag nach Stellen. Ohne Suchbegriffe wird nichts abgerufen.',
+      coverLetter: 'Daraus schreibt die KI Anschreiben. Ohne KI kannst du das überspringen.',
+      layout: 'Nur nötig, wenn JobTrail das Anschreiben als PDF in deinem Layout erzeugen soll.',
+      network: 'Nur nötig, wenn du Paketordner direkt am Computer öffnen willst.',
+    },
+    extension: {
+      title: 'Browser-Erweiterung',
+      intro: 'Übernimmt eine Stelle mit einem Klick von der Seite, die du gerade ansiehst.',
+      install: 'Installiere die Erweiterung in Firefox oder Chrome:',
+      guide: 'Anleitung',
+      address: 'Trage in den Einstellungen der Erweiterung diese Adresse ein:',
+      token: 'Erstelle ein Token und trage es dort ebenfalls ein:',
+      tokenName: 'Browser-Erweiterung',
+    },
+    done: {
+      intro: 'Fertig! So kann es weitergehen:',
+      capture: 'Erste Stelle erfassen',
+      import: 'Bisherige Bewerbungen aus einer Tabelle importieren',
+      inbox: 'Vorschläge in der Inbox ansehen (nach dem nächsten Abruf)',
+      again: 'Diese Einrichtung findest du jederzeit oben in den Einstellungen.',
+    },
+  },
   auth: {
     email: 'E-Mail',
     password: 'Passwort',
@@ -1011,7 +1065,7 @@ export const de = {
     setup: {
       title: 'Ersteinrichtung',
       intro:
-        'Lege den Benutzer für diese Installation an. Danach ist die Einrichtung abgeschlossen.',
+        'Lege den Benutzer für diese Installation an. Danach führt dich JobTrail durch die Einstellungen.',
       passwordHint: 'Mindestens 12 Zeichen',
       passwordRepeat: 'Passwort wiederholen',
       submit: 'Benutzer anlegen',

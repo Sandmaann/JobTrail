@@ -69,7 +69,7 @@ export class SetupPage {
     const result = await this.auth.setup(email.trim(), password);
     this.busy.set(false);
     if (result === 'ok') {
-      await this.router.navigateByUrl('/');
+      await this.router.navigateByUrl('/welcome');
     } else if (result === 'setup_completed') {
       await this.router.navigateByUrl('/login');
     } else {

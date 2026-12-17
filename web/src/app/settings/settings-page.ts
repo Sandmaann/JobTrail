@@ -9,6 +9,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { de } from '../i18n/de';
 import { SearchProfileSection } from './search-profile-section';
+import { VersionLine } from './version-line';
 import { CoverLetterLayoutSection } from './cover-letter-layout-section';
 import { CoverLetterSection } from './cover-letter-section';
 import { DocumentSettingsSection } from './document-settings-section';
@@ -43,6 +44,7 @@ import { McpFunctionPicker } from './mcp-function-picker';
     McpFunctionPicker,
     RouterLink,
     SearchProfileSection,
+    VersionLine,
     CoverLetterLayoutSection,
     CoverLetterSection,
     DocumentSettingsSection,

@@ -540,6 +540,7 @@ export const de = {
   settings: {
     title: 'Einstellungen',
     openWizard: 'Einrichtung öffnen',
+    releaseNotes: 'Was ist neu?',
     searchProfile: {
       title: 'Suchprofil',
       intro:

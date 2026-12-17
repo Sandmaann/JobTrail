@@ -17,7 +17,7 @@ Some job portals' terms of use forbid browser extensions that read their content
 
 ## Install
 
-The extension is not in the browser stores yet. Download a build from the latest CI run (GitHub → Actions → CI → artifacts `jobtrail-extension-firefox` or `jobtrail-extension-chrome`) and unpack the ZIP, or build it yourself (see below).
+The extension is not in the browser stores yet. Download `jobtrail-extension-firefox.zip` or `jobtrail-extension-chrome.zip` from the [latest release](https://github.com/Sandmaann/JobTrail/releases/latest) and unpack it to a folder where it can stay, or build it yourself (see below).
 
 ### Firefox
 

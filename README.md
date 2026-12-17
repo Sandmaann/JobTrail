@@ -64,11 +64,9 @@ The OpenAPI document `openapi/jobtrail.json` is the API contract. It is regenera
 
 Requirements: Docker with Compose, x86-64, about 650 MB RAM for both containers.
 
-1. Copy `deploy/docker-compose.yml` and `deploy/.env.example` (as `.env`) into a folder on the NAS.
-2. Edit `.env`: port, data folder, documents folder, and the user/group IDs that own both folders. Create the folders before the first start ([why, and how to find the paths](docs/documents.md#the-documents-folder)). For capture and scoring with AI, set `JOBTRAIL_AI_CLAUDE_API_KEY` (an Anthropic API key); without it the AI features are off.
-3. `docker compose up -d`, then open `http://<nas>:8080` and create the user.
-4. For the job inbox: set your search profile under *Einstellungen*. Sources, schedules and the scoring limit are explained in [docs/job-sources.md](docs/job-sources.md); alert mails, web research and their costs in [docs/alert-mails.md](docs/alert-mails.md); salary estimate, cover letters and replies in [docs/ai-extras.md](docs/ai-extras.md); the MCP server in [docs/mcp.md](docs/mcp.md).
-5. For application packages: set up the cover letter layout and the network path ([docs/documents.md](docs/documents.md)).
+**[Installation guide](docs/installation.md)**: step by step, no Docker experience needed, with update, backup and common problems.
+
+In short, for those who know Docker: take `docker-compose.yml` and `env.example` (as `.env`) from the [latest release](https://github.com/Sandmaann/JobTrail/releases/latest), set user/group IDs and folders, create the folders, run `docker compose up -d`, open `http://<nas>:8080` and create the user. A setup wizard does the rest.
 
 The app is meant for your home network. Do not expose it to the internet; use a VPN (for example Tailscale) for remote access.
 

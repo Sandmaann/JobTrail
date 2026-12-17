@@ -10,6 +10,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CompaniesService, type ContactResponse } from '../companies/companies.service';
 import { de } from '../i18n/de';
+import { PackagesPanel } from '../packages/packages-panel';
 import { confirm } from '../shared/confirm-dialog';
 import { formatDate } from '../shared/dates';
 import { problemMessage } from '../shared/problems';
@@ -46,6 +47,7 @@ interface ContactChoice {
     HistoryTimeline,
     PostingCard,
     CoverLetterPanel,
+    PackagesPanel,
   ],
   templateUrl: './application-detail-page.html',
   styleUrls: ['./detail-sections.scss', './application-detail-page.scss'],
@@ -137,6 +139,16 @@ export class ApplicationDetailPage implements OnInit {
   /** History changes come back as the whole application (next step and last contact may change). */
   protected historyChanged(application: ApplicationResponse): void {
     this.show(application);
+  }
+
+  /** After an entry was added on the server; the form stays as it is, it may have unsaved changes. */
+  protected async reloadHistory(): Promise<void> {
+    const result = await this.service.get(this.id);
+    if (result.ok) {
+      this.application.set(result.data);
+    } else {
+      this.error.set(problemMessage(result.error));
+    }
   }
 
   protected postingChanged(posting: JobPostingResponse): void {

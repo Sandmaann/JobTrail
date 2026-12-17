@@ -1,0 +1,29 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px 12px;
+  margin: 8px 0;
+}
+
+h3 {
+  font: var(--mat-sys-title-small);
+  margin: 16px 0 4px;
+}
+
+mat-checkbox {
+  display: block;
+}
+
+.combined-name {
+  width: 100%;
+  margin: 8px 0;
+}
+
+.muted {
+  color: var(--mat-sys-on-surface-variant);
+  margin: 4px 0;
+}
+
+.error {
+  color: var(--mat-sys-error);
+}

@@ -5,6 +5,7 @@ import { of } from 'rxjs';
 import { API_CLIENT } from '../api/api-client';
 import { de } from '../i18n/de';
 import { FakeApiClient } from '../testing/fake-api-client';
+import { samplePackage } from '../testing/package-samples';
 import {
   applicationId,
   sampleApplication,
@@ -106,6 +107,30 @@ async function render(fake: FakeApiClient, confirmed = true) {
 }
 
 describe('ApplicationDetailPage', () => {
+  it('shows the history entry of a new package and keeps unsaved changes', async () => {
+    let application = sampleApplication();
+    const fake = api()
+      .on('GET', '/api/applications/{id}', () => ({ status: 200, data: application }))
+      .on('GET', '/api/applications/{applicationId}/packages', { status: 200, data: [] });
+    const { element, click, dialogOpen } = await render(fake);
+    dialogOpen.mockReturnValue({
+      afterClosed: () => of({ package: samplePackage(), notCombined: [], historyChanged: true }),
+    } as ReturnType<MatDialog['open']>);
+    const notes = element.querySelector<HTMLTextAreaElement>('[formControlName=notes]')!;
+    notes.value = 'Not saved yet';
+    notes.dispatchEvent(new Event('input'));
+
+    application = sampleApplication({
+      history: [sampleEntry({ content: 'Unterlagen erstellt: cv.pdf' })],
+    });
+    await click('.create-package');
+
+    expect(element.querySelector('app-history-timeline')?.textContent).toContain(
+      'Unterlagen erstellt: cv.pdf',
+    );
+    expect(notes.value).toBe('Not saved yet');
+  });
+
   it('shows the application with posting, status and details', async () => {
     const { element } = await render(api());
 

@@ -460,6 +460,19 @@ namespace JobTrail.Infrastructure.Persistence.Migrations
                     b.ToTable("DocumentPackages", (string)null);
                 });
 
+            modelBuilder.Entity("JobTrail.Domain.Documents.DocumentSettings", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("NetworkPath")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("DocumentSettings", (string)null);
+                });
+
             modelBuilder.Entity("JobTrail.Domain.Documents.MasterDocument", b =>
                 {
                     b.Property<Guid>("Id")

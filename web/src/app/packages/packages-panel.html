@@ -1,0 +1,131 @@
+<section class="card packages">
+  <div class="head">
+    <h2>{{ t.packages.title }}</h2>
+    <button mat-flat-button type="button" class="create-package" (click)="create()">
+      {{ t.packages.createPackage }}
+    </button>
+  </div>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+  @if (notCombined(); as names) {
+    <p class="muted not-combined" role="status">
+      {{ t.packages.notCombined.replace('{files}', names) }}
+    </p>
+  }
+
+  @for (package of packages(); track package.id) {
+    <details class="package" [open]="$first">
+      <summary>
+        <span class="created">
+          {{
+            t.packages.createdAt.replace(
+              '{date}',
+              (package.createdAt | date: 'dd.MM.yyyy HH:mm') ?? ''
+            )
+          }}
+        </span>
+        <span class="muted">
+          {{
+            package.files.length === 1
+              ? t.packages.oneFile
+              : t.packages.files.replace('{count}', '' + package.files.length)
+          }}
+        </span>
+        @if (package.sentAt; as sentAt) {
+          <span class="badge sent">
+            {{ t.packages.sentAt.replace('{date}', (sentAt | date: 'dd.MM.yyyy') ?? '') }}
+          </span>
+        }
+      </summary>
+
+      <p class="folder">
+        <code>{{ package.folderPath }}</code>
+        @if (networkPath(); as prefix) {
+          <button mat-button type="button" class="copy-path" (click)="copyPath(package, prefix)">
+            {{ copied() === package.id ? t.packages.copied : t.packages.copyPath }}
+          </button>
+        } @else {
+          <a mat-button routerLink="/settings" class="set-path">{{ t.packages.setNetworkPath }}</a>
+        }
+      </p>
+
+      <ul class="files">
+        @for (file of package.files; track file.id) {
+          <li class="file">
+            <span>
+              {{ file.fileName }}
+              <span class="muted">{{ origin(file) }} · {{ formatSize(file.size) }}</span>
+            </span>
+            <span>
+              @if (canView(file)) {
+                <a
+                  mat-button
+                  class="view"
+                  [href]="fileUrl(package.id, file.id)"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  {{ t.documents.view }}
+                </a>
+              }
+              <a mat-button class="download" [href]="fileUrl(package.id, file.id, true)">
+                {{ t.documents.download }}
+              </a>
+            </span>
+          </li>
+        }
+      </ul>
+
+      <div class="package-actions">
+        <a mat-stroked-button class="zip" [href]="zipUrl(package.id)">{{ t.packages.zip }}</a>
+        <input
+          #picker
+          type="file"
+          hidden
+          class="own-file"
+          accept=".pdf,.docx,.png,.jpg,.jpeg"
+          (change)="upload(package, picker)"
+        />
+        <button
+          mat-stroked-button
+          type="button"
+          class="add-file"
+          [disabled]="busy()"
+          (click)="picker.click()"
+        >
+          {{ t.packages.addFile }}
+        </button>
+        @if (package.sentAt) {
+          <button
+            mat-button
+            type="button"
+            class="unmark-sent"
+            [disabled]="busy()"
+            (click)="markSent(package, false)"
+          >
+            {{ t.packages.unmarkSent }}
+          </button>
+        } @else {
+          <button
+            mat-stroked-button
+            type="button"
+            class="mark-sent"
+            [disabled]="busy()"
+            (click)="markSent(package, true, record.checked)"
+          >
+            {{ t.packages.markSent }}
+          </button>
+          <mat-checkbox #record class="record" [checked]="true">
+            {{ t.packages.recordSent }}
+          </mat-checkbox>
+        }
+      </div>
+    </details>
+  } @empty {
+    @if (packages()) {
+      <p class="muted empty">{{ t.packages.empty }}</p>
+    }
+  }
+</section>

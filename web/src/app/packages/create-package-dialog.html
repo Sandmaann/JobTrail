@@ -1,0 +1,111 @@
+<h2 mat-dialog-title>{{ t.packages.create.title }}</h2>
+<mat-dialog-content>
+  <form [formGroup]="form" (ngSubmit)="create()" id="create-package-form" novalidate>
+    <h3>{{ t.packages.create.letter }}</h3>
+    <mat-checkbox formControlName="coverLetter" class="cover-letter">
+      {{ t.packages.create.addLetter }}
+    </mat-checkbox>
+    @if (letterProblem(); as problem) {
+      <p class="muted letter-problem">{{ problem }}</p>
+    }
+    @if (withLetter()) {
+      <p class="muted">{{ t.packages.create.letterHint }}</p>
+      <div class="grid">
+        <mat-form-field>
+          <mat-label>{{ t.packages.create.letterTitle }}</mat-label>
+          <input matInput formControlName="title" />
+          <mat-hint>{{ t.packages.create.automatic }}</mat-hint>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ t.packages.create.subject }}</mat-label>
+          <input matInput formControlName="subject" />
+          <mat-hint>{{ t.packages.create.automatic }}</mat-hint>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ t.packages.create.date }}</mat-label>
+          <input matInput type="date" formControlName="date" />
+          @if (form.controls.date.hasError('required')) {
+            <mat-error>{{ t.errors.required }}</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ t.packages.create.fileName }}</mat-label>
+          <input matInput formControlName="coverLetterFileName" />
+          <mat-hint>{{ t.packages.create.letterFileNameHint }}</mat-hint>
+        </mat-form-field>
+      </div>
+      <button
+        mat-stroked-button
+        type="button"
+        class="preview"
+        [disabled]="busy()"
+        (click)="preview()"
+      >
+        {{ t.packages.create.preview }}
+      </button>
+    }
+
+    <h3>{{ t.packages.create.documents }}</h3>
+    @if (documents(); as list) {
+      @for (document of list; track document.id) {
+        @let version = document.versions[0];
+        <mat-checkbox
+          class="document"
+          [checked]="selected().has(document.id)"
+          (change)="toggle(document.id, $event.checked)"
+        >
+          {{ document.name }}
+          <span class="muted">
+            {{ versionLabel(version.number) }} · {{ version.fileName }} ·
+            {{ formatSize(version.size) }}
+          </span>
+        </mat-checkbox>
+      } @empty {
+        <p class="muted no-documents">{{ t.packages.create.noDocuments }}</p>
+      }
+    } @else if (!error()) {
+      <p class="muted">{{ t.common.loading }}</p>
+    }
+
+    <h3>{{ t.packages.create.options }}</h3>
+    @if (canCombine()) {
+      <mat-checkbox formControlName="combine" class="combine">
+        {{ t.packages.create.combine }}
+      </mat-checkbox>
+      @if (form.controls.combine.value) {
+        @if (notCombined(); as names) {
+          <p class="muted not-combined">
+            {{ t.packages.notCombined.replace('{files}', names) }}
+          </p>
+        }
+        <mat-form-field class="combined-name">
+          <mat-label>{{ t.packages.create.fileName }}</mat-label>
+          <input matInput formControlName="combinedFileName" />
+          <mat-hint>{{ t.packages.create.combinedFileNameHint }}</mat-hint>
+        </mat-form-field>
+      }
+    }
+    <mat-checkbox formControlName="addHistoryEntry" class="history">
+      {{ t.packages.create.addHistoryEntry }}
+    </mat-checkbox>
+
+    @if (documents() && nothingSelected()) {
+      <p class="muted nothing">{{ t.packages.create.nothing }}</p>
+    }
+    @if (error(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" class="cancel" mat-dialog-close>{{ t.common.cancel }}</button>
+  <button
+    mat-flat-button
+    type="submit"
+    form="create-package-form"
+    class="create"
+    [disabled]="busy() || nothingSelected()"
+  >
+    {{ busy() ? t.packages.create.creating : t.packages.create.submit }}
+  </button>
+</mat-dialog-actions>

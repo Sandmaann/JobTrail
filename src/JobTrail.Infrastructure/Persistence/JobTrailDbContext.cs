@@ -62,6 +62,10 @@ public sealed class JobTrailDbContext(DbContextOptions<JobTrailDbContext> option
 
     public DbSet<MasterDocument> MasterDocuments => Set<MasterDocument>();
 
+    public DbSet<DocumentPackage> DocumentPackages => Set<DocumentPackage>();
+
+    public DbSet<PackageFile> PackageFiles => Set<PackageFile>();
+
     public DbSet<MasterDocumentVersion> MasterDocumentVersions => Set<MasterDocumentVersion>();
 
     public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)

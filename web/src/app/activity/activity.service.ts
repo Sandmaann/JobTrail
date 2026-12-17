@@ -23,6 +23,7 @@ export const activityAreas: readonly ActivityArea[] = [
   'CoverLetterProfile',
   'CoverLetterLayout',
   'MasterDocument',
+  'DocumentPackage',
 ];
 
 export const activityActions: readonly ActivityAction[] = [

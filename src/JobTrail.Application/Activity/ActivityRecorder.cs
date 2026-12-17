@@ -118,6 +118,11 @@ internal sealed class ActivityRecorder(ActivityScope scope, TimeProvider time) :
                     : null;
             case CoverLetterLayoutFile file:
                 return DescribeLayoutFile(entry, file, changed);
+            case DocumentPackage package:
+                var (packageApplication, packageCompany) = await names.ApplicationByIdAsync(package.ApplicationId, cancellationToken);
+                return Describe(entry, ActivityArea.DocumentPackage, package.Id, packageApplication, package.ApplicationId, packageCompany);
+            case PackageFile { Kind: PackageFileKind.Upload } file when entry.State == EntityState.Added:
+                return await DescribePackageUploadAsync(entry, file, names, cancellationToken);
             case MasterDocument document:
                 return Describe(entry, ActivityArea.MasterDocument, document.Id, document.Name, null, null);
             case MasterDocumentVersion version:
@@ -209,6 +214,25 @@ internal sealed class ActivityRecorder(ActivityScope scope, TimeProvider time) :
 
         CoverLetterLayoutFile? Other(EntityState state) =>
             changed.Where(e => e.State == state).Select(e => e.Entity).OfType<CoverLetterLayoutFile>().FirstOrDefault(f => f.Slot == file.Slot);
+    }
+
+    /// <summary>An own file put into a package is a change of the package; the other files come with its creation.</summary>
+    private static async Task<Draft?> DescribePackageUploadAsync(
+        EntityEntry entry, PackageFile file, NameLookup names, CancellationToken cancellationToken)
+    {
+        var package = entry.Context.ChangeTracker.Entries<DocumentPackage>()
+            .Select(e => e.Entity).FirstOrDefault(p => p.Id == file.DocumentPackageId);
+        if (package is null)
+        {
+            return null;
+        }
+
+        var (name, companyId) = await names.ApplicationByIdAsync(package.ApplicationId, cancellationToken);
+        return new Draft(ActivityArea.DocumentPackage, nameof(DocumentPackage), package.Id, name, package.ApplicationId, companyId)
+        {
+            Action = ActivityAction.Changed,
+            Changes = { new ActivityChange("File", null, file.FileName) },
+        };
     }
 
     /// <summary>A new version of an existing master document is a change of that document; the first comes with its creation.</summary>

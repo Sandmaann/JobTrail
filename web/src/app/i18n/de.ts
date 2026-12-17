@@ -78,6 +78,7 @@ export const de = {
     pdf_font_invalid:
       'Eine der Schriften kann nicht verwendet werden. Bitte eine andere TTF-Datei nehmen.',
     pdf_missing_characters: 'Diese Zeichen fehlen in der Schrift: {characters}',
+    pdf_merge_failed: 'Diese PDF lässt sich nicht mit den anderen zusammenfügen: {file}',
     pdf_title_too_long: 'Der Titel passt nicht in eine Zeile. Bitte kürzen.',
     pdf_text_too_long:
       'Der Text passt nicht auf eine Seite. Zeilen zu viel: etwa {lines}. Bitte kürzen.',
@@ -753,11 +754,14 @@ export const de = {
       CoverLetterProfile: 'Anschreiben',
       MasterDocument: 'Stammdokument',
       CoverLetterLayout: 'Anschreiben-Layout',
+      DocumentPackage: 'Unterlagen',
     },
     fields: {
       Name: 'Name',
       Kind: 'Art',
       Version: 'Version',
+      File: 'Datei',
+      SentAt: 'Gesendet am',
       SelectedByDefault: 'Standardmäßig ausgewählt',
       Location: 'Ort',
       Website: 'Website',

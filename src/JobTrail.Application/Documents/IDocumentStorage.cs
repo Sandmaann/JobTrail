@@ -15,6 +15,15 @@ public interface IDocumentStorage
     /// </summary>
     Task<SavedFile> SaveAsync(string folder, string fileName, Stream content, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Creates a new folder in <paramref name="parent"/> and returns its path; when the name is taken, a counter is added
+    /// (<c>Name (2)</c>). Both names are already sanitized.
+    /// </summary>
+    string CreateFolder(string parent, string name);
+
+    /// <summary>Deletes a folder if nothing is in it.</summary>
+    void DeleteEmptyFolder(string folder);
+
     /// <summary>Opens a stored file for reading; <see cref="FileNotFoundException"/> when it is gone.</summary>
     Stream OpenRead(string storedPath);
 

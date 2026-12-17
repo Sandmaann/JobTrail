@@ -25,6 +25,26 @@
         }
       }
     },
+    "/api/version": {
+      "get": {
+        "tags": [
+          "Version"
+        ],
+        "operationId": "GetVersion",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppVersion"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/applications/{id}/cover-letter/pdf": {
       "post": {
         "tags": [
@@ -5854,6 +5874,18 @@
         },
         "description": "One row of the applications list. `Title` is the posting title; empty for unsolicited applications."
       },
+      "AppVersion": {
+        "required": [
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string"
+          }
+        },
+        "description": "The running version of JobTrail."
+      },
       "CaptureApplicationInput": {
         "type": "object",
         "properties": {
@@ -8999,6 +9031,9 @@
   "tags": [
     {
       "name": "Services"
+    },
+    {
+      "name": "Version"
     },
     {
       "name": "CoverLetters"

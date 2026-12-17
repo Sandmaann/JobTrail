@@ -4232,6 +4232,365 @@
         }
       }
     },
+    "/api/applications/{applicationId}/packages": {
+      "get": {
+        "tags": [
+          "DocumentPackages"
+        ],
+        "operationId": "ListDocumentPackages",
+        "parameters": [
+          {
+            "name": "applicationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DocumentPackageDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "DocumentPackages"
+        ],
+        "operationId": "CreateDocumentPackage",
+        "parameters": [
+          {
+            "name": "applicationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePackageInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatePackageResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/packages/{id}/files": {
+      "post": {
+        "tags": [
+          "DocumentPackages"
+        ],
+        "operationId": "AddPackageFile",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "required": [
+                  "file"
+                ],
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "$ref": "#/components/schemas/IFormFile"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentPackageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/packages/{id}/sent": {
+      "put": {
+        "tags": [
+          "DocumentPackages"
+        ],
+        "operationId": "MarkPackageSent",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkPackageSentInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentPackageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/packages/{id}/files/{fileId}": {
+      "get": {
+        "tags": [
+          "DocumentPackages"
+        ],
+        "summary": "A file of the package; shown in the browser (PDF preview) unless download is set.",
+        "operationId": "DownloadPackageFile",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "fileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "download",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/packages/{id}/zip": {
+      "get": {
+        "tags": [
+          "DocumentPackages"
+        ],
+        "summary": "All files of the package as a ZIP, written directly to the response.",
+        "operationId": "DownloadPackage",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/sources/runs": {
       "get": {
         "tags": [
@@ -4541,7 +4900,8 @@
           "SearchProfile",
           "CoverLetterProfile",
           "MasterDocument",
-          "CoverLetterLayout"
+          "CoverLetterLayout",
+          "DocumentPackage"
         ]
       },
       "ActivityChange": {
@@ -6441,6 +6801,77 @@
         },
         "description": "The created token with its value; the value is shown exactly once."
       },
+      "CreatePackageInput": {
+        "required": [
+          "documentVersionIds"
+        ],
+        "type": "object",
+        "properties": {
+          "documentVersionIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Versions of master documents, in the order of the combined PDF."
+          },
+          "coverLetter": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Title, subject and date of the cover letter PDF; null leaves the letter out.",
+                "$ref": "#/components/schemas/CoverLetterPdfInput"
+              }
+            ]
+          },
+          "combine": {
+            "type": "boolean",
+            "description": "Also make one PDF of the cover letter and the PDFs among the documents.",
+            "default": false
+          },
+          "addHistoryEntry": {
+            "type": "boolean",
+            "description": "Record the package in the history of the application.",
+            "default": false
+          },
+          "coverLetterFileName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Name of the cover letter file, without extension; empty for the default."
+          },
+          "combinedFileName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Name of the combined file, without extension; empty for the default."
+          }
+        },
+        "description": "What goes into a new package."
+      },
+      "CreatePackageResponse": {
+        "required": [
+          "package",
+          "notCombined"
+        ],
+        "type": "object",
+        "properties": {
+          "package": {
+            "$ref": "#/components/schemas/DocumentPackageDto"
+          },
+          "notCombined": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "description": "The new package, and the files that are not in the combined PDF because they are no PDFs."
+      },
       "CurrentUserResponse": {
         "required": [
           "email"
@@ -6451,6 +6882,48 @@
             "type": "string"
           }
         }
+      },
+      "DocumentPackageDto": {
+        "required": [
+          "id",
+          "applicationId",
+          "folderPath",
+          "createdAt",
+          "sentAt",
+          "files"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "applicationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "folderPath": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sentAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PackageFileDto"
+            }
+          }
+        },
+        "description": "A package with its files in order. FolderPath is relative to the documents folder."
       },
       "DueApplication": {
         "required": [
@@ -7496,6 +7969,21 @@
         },
         "description": "State of the alert mail source for the settings page. `LatestRun` is null until the worker has read the mailbox\nonce (it does not run without IMAP settings); `UnrecognizedTotal` counts the mails moved to the \"not recognized\"\nfolder in the runs kept (90 days)."
       },
+      "MarkPackageSentInput": {
+        "required": [
+          "sent"
+        ],
+        "type": "object",
+        "properties": {
+          "sent": {
+            "type": "boolean"
+          },
+          "addHistoryEntry": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
       "MasterDocumentDto": {
         "required": [
           "id",
@@ -7764,6 +8252,64 @@
           }
         },
         "description": "A new posting entered together with an application, with the link where it was found."
+      },
+      "PackageFileDto": {
+        "required": [
+          "id",
+          "kind",
+          "documentName",
+          "documentVersion",
+          "fileName",
+          "contentType",
+          "size",
+          "addedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/PackageFileKind"
+          },
+          "documentName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "documentVersion": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "contentType": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "addedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PackageFileKind": {
+        "enum": [
+          "MasterDocument",
+          "CoverLetter",
+          "Combined",
+          "Upload"
+        ],
+        "description": "Where a file of a package comes from."
       },
       "PostingData": {
         "required": [
@@ -8385,6 +8931,9 @@
     },
     {
       "name": "MasterDocuments"
+    },
+    {
+      "name": "DocumentPackages"
     },
     {
       "name": "Sources"

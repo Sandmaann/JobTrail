@@ -53,6 +53,7 @@ public static class DependencyInjection
         services.AddScoped<ICoverLetterPdfService, CoverLetterPdfService>();
         services.AddScoped<IReplyDraftService, ReplyDraftService>();
         services.AddScoped<IMasterDocumentService, MasterDocumentService>();
+        services.AddScoped<IDocumentPackageService, DocumentPackageService>();
         services.AddScoped<IPostingIntake, PostingIntake>();
         services.AddScoped<IPostingFetcher, PostingFetcher>();
         services.AddScoped<IScoringService, ScoringService>();

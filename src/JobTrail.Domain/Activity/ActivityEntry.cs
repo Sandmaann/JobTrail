@@ -34,6 +34,7 @@ public enum ActivityArea
     CoverLetterProfile,
     MasterDocument,
     CoverLetterLayout,
+    DocumentPackage,
 }
 
 /// <summary>One changed field: old and new value as text (null when empty).</summary>

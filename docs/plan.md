@@ -121,17 +121,18 @@ Emails, extension and manual input share one AI extraction step instead of per-p
 
 ## Document packages
 
-- Select master documents by checkbox (defaults preselected; AI can suggest extras from the posting)
-- Cover letter: create, reuse or skip
-- Files are **copied** to `Applications/<Company>/<Position>_<Date>/` so the exact sent version is kept; names are sanitized
-- Optional: merge into one PDF; optional history entry "documents created"
+- Select master documents by checkbox (defaults preselected)
+- Cover letter: rendered as PDF on the user's template, or skipped
+- Files are **copied** to `Bewerbungen/<Company>/<Position>_<Date>/` so the exact sent version is kept; names are sanitized
+- Optional: merge into one PDF; optional history entries "documents created" and "documents sent"
 - Folder view in the app (list, PDF preview, download, download all as ZIP) and a "copy network path" button for opening the folder from the desktop (browsers cannot open local folders)
+- Setup and use: [documents.md](documents.md)
 
 ## Running on a NAS
 
 - Two containers (app, worker), memory limits per container, workstation GC (`DOTNET_gcServer=0`)
 - No separate database container
-- Bind mounts: data (SQLite), master documents, application documents (ideally an SMB share)
+- Bind mounts: data (SQLite) and one documents folder (ideally an SMB share)
 - Nightly consistent SQLite backup by the worker
 - Configuration and secrets via environment variables / `.env` (never committed)
 - Single-user login (ASP.NET Core Identity) plus personal API tokens

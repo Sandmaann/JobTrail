@@ -44,6 +44,10 @@ public sealed class JobTrailDbContext(DbContextOptions<JobTrailDbContext> option
 
     public DbSet<CoverLetterProfile> CoverLetterProfiles => Set<CoverLetterProfile>();
 
+    public DbSet<CoverLetterLayout> CoverLetterLayouts => Set<CoverLetterLayout>();
+
+    public DbSet<CoverLetterLayoutFile> CoverLetterLayoutFiles => Set<CoverLetterLayoutFile>();
+
     public DbSet<FetchRun> FetchRuns => Set<FetchRun>();
 
     public DbSet<AiBudgetDay> AiBudgetDays => Set<AiBudgetDay>();

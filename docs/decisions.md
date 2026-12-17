@@ -251,3 +251,13 @@ Short log of decisions: date, question, decision, reason. One entry per decision
 - **Question:** Should the AI suggest extra documents for a package from the posting?
 - **Decision:** No. The user picks the documents; the app copies them into the application's folder, which is the record of what was sent.
 - **Reason:** The user knows best what to attach; a copy per application gives a reliable file history.
+
+## 2026-12-17 – PDF library: PdfPig instead of PDFsharp
+- **Question:** PDFsharp is AGPL from version 6.5 on. Which library makes the cover letter PDF and the combined PDF?
+- **Decision:** PdfPig 0.1.16 (Apache-2.0) for now, behind the interface `IPdfTemplateEngine`, so that it can be replaced. Replaces PDFsharp in the decisions of 2026-12-16. Alternative: PDFsharp pinned to 6.2.4, the last stable MIT version.
+- **Reason:** Permissive license, actively maintained, leaves no tool name in the file. The layout logic does not know the library, so a change only touches one class.
+
+## 2026-12-17 – Template of the cover letter PDF
+- **Question:** Does the app need an InDesign file or a template without a title?
+- **Decision:** No, the existing template PDF is used. A placeholder title named in the settings is taken out of the page before the real title is written.
+- **Reason:** Same workflow as today. Tested with the real template (not in the repository).

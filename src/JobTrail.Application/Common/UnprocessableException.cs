@@ -4,4 +4,7 @@ namespace JobTrail.Application.Common;
 public sealed class UnprocessableException(string code, string message) : Exception(message)
 {
     public string Code { get; } = code;
+
+    /// <summary>Values for the message shown to the user, e.g. how many lines a text is too long.</summary>
+    public IReadOnlyDictionary<string, object> Details { get; init; } = new Dictionary<string, object>();
 }

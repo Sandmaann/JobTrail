@@ -591,7 +591,8 @@
           "JobTrail.Application": "[1.0.0, )",
           "MailKit": "[5.1.0, )",
           "Microsoft.AspNetCore.Identity.EntityFrameworkCore": "[10.0.16, )",
-          "Microsoft.EntityFrameworkCore.Sqlite": "[10.0.16, )"
+          "Microsoft.EntityFrameworkCore.Sqlite": "[10.0.16, )",
+          "PdfPig": "[0.1.16, )"
         }
       },
       "jobtrail.worker": {
@@ -661,6 +662,12 @@
           "SQLitePCLRaw.bundle_e_sqlite3": "2.1.14",
           "SQLitePCLRaw.core": "2.1.14"
         }
+      },
+      "PdfPig": {
+        "type": "CentralTransitive",
+        "requested": "[0.1.16, )",
+        "resolved": "0.1.16",
+        "contentHash": "qQcbsNMYVY+K5ELptax2S8thNMk0+rSQq3H/KdYj3LLcko8yTCz8y5KIvsKxIyAuTN0ZYNnfsZkM+0EvxTwHVA=="
       }
     }
   }

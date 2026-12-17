@@ -49,6 +49,8 @@ public static class DependencyInjection
         services.AddScoped<ISearchProfileService, SearchProfileService>();
         services.AddScoped<ICoverLetterProfileService, CoverLetterProfileService>();
         services.AddScoped<ICoverLetterService, CoverLetterService>();
+        services.AddScoped<ICoverLetterLayoutService, CoverLetterLayoutService>();
+        services.AddScoped<ICoverLetterPdfService, CoverLetterPdfService>();
         services.AddScoped<IReplyDraftService, ReplyDraftService>();
         services.AddScoped<IMasterDocumentService, MasterDocumentService>();
         services.AddScoped<IPostingIntake, PostingIntake>();

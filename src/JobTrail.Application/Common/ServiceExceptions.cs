@@ -25,4 +25,10 @@ public static class ConflictCodes
 
     /// <summary>A cover letter needs the CV from the cover letter settings.</summary>
     public const string CoverLetterCvMissing = "cover_letter_cv_missing";
+
+    /// <summary>The application has no cover letter text to make a PDF from.</summary>
+    public const string CoverLetterMissing = "cover_letter_missing";
+
+    /// <summary>Template, fonts or sender name are missing in the cover letter layout.</summary>
+    public const string CoverLetterLayoutIncomplete = "cover_letter_layout_incomplete";
 }

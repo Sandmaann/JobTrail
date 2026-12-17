@@ -5,6 +5,81 @@
     "version": "v1"
   },
   "paths": {
+    "/api/applications/{id}/cover-letter/pdf": {
+      "post": {
+        "tags": [
+          "CoverLetters"
+        ],
+        "summary": "The cover letter of an application as PDF; it is not stored.",
+        "operationId": "RenderCoverLetterPdf",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoverLetterPdfInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/setup/status": {
       "get": {
         "tags": [
@@ -3391,6 +3466,234 @@
         }
       }
     },
+    "/api/cover-letter-layout": {
+      "get": {
+        "tags": [
+          "CoverLetterLayout"
+        ],
+        "operationId": "GetCoverLetterLayout",
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoverLetterLayoutDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "CoverLetterLayout"
+        ],
+        "operationId": "UpdateCoverLetterLayout",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoverLetterLayoutSettings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoverLetterLayoutDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cover-letter-layout/files/{slot}": {
+      "put": {
+        "tags": [
+          "CoverLetterLayout"
+        ],
+        "operationId": "SetCoverLetterLayoutFile",
+        "parameters": [
+          {
+            "name": "slot",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/CoverLetterFileSlot"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "required": [
+                  "file"
+                ],
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "$ref": "#/components/schemas/IFormFile"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoverLetterLayoutDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "CoverLetterLayout"
+        ],
+        "operationId": "RemoveCoverLetterLayoutFile",
+        "parameters": [
+          {
+            "name": "slot",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/CoverLetterFileSlot"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoverLetterLayoutDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cover-letter-layout/sample": {
+      "post": {
+        "tags": [
+          "CoverLetterLayout"
+        ],
+        "summary": "A PDF with a sample letter, to check the layout.",
+        "operationId": "RenderCoverLetterSample",
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK"
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/applications/{id}/reply-draft": {
       "post": {
         "tags": [
@@ -4237,7 +4540,8 @@
           "ApiToken",
           "SearchProfile",
           "CoverLetterProfile",
-          "MasterDocument"
+          "MasterDocument",
+          "CoverLetterLayout"
         ]
       },
       "ActivityChange": {
@@ -5810,6 +6114,16 @@
         },
         "description": "Optional instructions for one draft, e.g. \"mention the move to Leipzig\"."
       },
+      "CoverLetterFileSlot": {
+        "enum": [
+          "Template",
+          "TitleFont",
+          "BodyFont",
+          "BoldFont",
+          "Signature"
+        ],
+        "description": "The files a cover letter PDF is made from."
+      },
       "CoverLetterInput": {
         "required": [
           "text"
@@ -5824,6 +6138,158 @@
           }
         },
         "description": "Text of a cover letter edited by hand; empty removes it."
+      },
+      "CoverLetterLayoutDto": {
+        "required": [
+          "settings",
+          "files",
+          "isComplete"
+        ],
+        "type": "object",
+        "properties": {
+          "settings": {
+            "$ref": "#/components/schemas/CoverLetterLayoutSettings"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CoverLetterLayoutFileDto"
+            }
+          },
+          "isComplete": {
+            "type": "boolean"
+          }
+        },
+        "description": "The layout of the cover letter PDF. A PDF can be made once IsComplete is set."
+      },
+      "CoverLetterLayoutFileDto": {
+        "required": [
+          "slot",
+          "fileName",
+          "size",
+          "uploadedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "slot": {
+            "$ref": "#/components/schemas/CoverLetterFileSlot"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "uploadedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "CoverLetterLayoutSettings": {
+        "type": "object",
+        "properties": {
+          "senderName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "place": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Written before the date, e.g. \"Musterstadt\"."
+          },
+          "placeholderTitle": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Text in the template that stands for the title; it is removed before the real title is written."
+          },
+          "titleColor": {
+            "type": "string",
+            "description": "Colour as `#rrggbb`."
+          },
+          "textColor": {
+            "type": "string",
+            "description": "Colour as `#rrggbb`."
+          },
+          "leftMargin": {
+            "type": "number",
+            "format": "double"
+          },
+          "rightMargin": {
+            "type": "number",
+            "format": "double"
+          },
+          "titlePosition": {
+            "type": "number",
+            "description": "Baseline of the title, from the top.",
+            "format": "double"
+          },
+          "datePosition": {
+            "type": "number",
+            "description": "Baseline of the date line, from the top; subject and text follow below.",
+            "format": "double"
+          },
+          "bottomMargin": {
+            "type": "number",
+            "description": "Space kept free at the bottom.",
+            "format": "double"
+          },
+          "signatureHeight": {
+            "type": "number",
+            "format": "double"
+          },
+          "titleSize": {
+            "type": "number",
+            "format": "double"
+          },
+          "textSize": {
+            "type": "number",
+            "format": "double"
+          },
+          "lineHeight": {
+            "type": "number",
+            "description": "Distance between two lines of a paragraph.",
+            "format": "double"
+          },
+          "paragraphSpacing": {
+            "type": "number",
+            "description": "Distance between the last line of a paragraph and the first of the next.",
+            "format": "double"
+          }
+        },
+        "description": "Who signs, and where the text goes on the template. Positions are in millimetres from the edges of the page,\nfont sizes and line distances in points."
+      },
+      "CoverLetterPdfInput": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "subject": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "date": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          }
+        },
+        "description": "What to write above the letter; empty values are filled from company, posting and today's date."
       },
       "CoverLetterProfileDto": {
         "required": [
@@ -7873,6 +8339,9 @@
   },
   "tags": [
     {
+      "name": "CoverLetters"
+    },
+    {
       "name": "Setup"
     },
     {
@@ -7909,7 +8378,7 @@
       "name": "CoverLetterProfile"
     },
     {
-      "name": "CoverLetters"
+      "name": "CoverLetterLayout"
     },
     {
       "name": "Replies"

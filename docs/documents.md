@@ -45,7 +45,7 @@ The folder contains personal documents: share it only with your own NAS user, no
 
 The container runs as the user `JOBTRAIL_UID` and group `JOBTRAIL_GID` from `.env`, and this user must be allowed to write to the folder.
 
-1. Create the folder **before** the first start. If it does not exist, Docker creates it for the user root, and JobTrail cannot write to it.
+1. If you set `JOBTRAIL_DOCUMENTS_DIR`, create the folder **before** you start JobTrail. If it does not exist, Docker creates it for the user root, and JobTrail cannot write to it.
 2. Find the IDs of your own NAS user: log in to the NAS with SSH and run `id <user name>`. The output starts with something like `uid=1026(erika) gid=100(users)`.
 3. Put both numbers into `.env` as `JOBTRAIL_UID` and `JOBTRAIL_GID`. The files then belong to your user, so you can also open and delete them over the network. The same user must own the data folder.
 4. If the folder belongs to someone else, change that on the NAS: `sudo chown -R 1026:100 /volume1/JobTrail-Dokumente` (with your own numbers and path).
@@ -56,7 +56,7 @@ If uploads fail, look under *Einstellungen → Server-Protokoll*. "Permission de
 
 Stop JobTrail (`docker compose down`), move the whole content including the subfolders to the new place, change `JOBTRAIL_DOCUMENTS_DIR` and start again. The database stores only paths inside the folder, so nothing else has to change.
 
-Back up both folders: the data folder (database) and the documents folder. One does not contain the other if you chose a separate folder.
+The nightly backup covers only the database, not the documents. Include the documents folder in the backup of your NAS ([backup.md](backup.md)).
 
 ## Open the folder from your computer
 

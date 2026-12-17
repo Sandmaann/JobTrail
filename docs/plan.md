@@ -133,7 +133,7 @@ Emails, extension and manual input share one AI extraction step instead of per-p
 - Two containers (app, worker), memory limits per container, workstation GC (`DOTNET_gcServer=0`)
 - No separate database container
 - Bind mounts: data (SQLite) and one documents folder (ideally an SMB share)
-- Nightly consistent SQLite backup by the worker
+- Nightly consistent SQLite backup by the worker ([backup.md](backup.md))
 - Configuration and secrets via environment variables / `.env` (never committed)
 - Single-user login (ASP.NET Core Identity) plus personal API tokens
 - Not exposed to the internet; remote access via VPN (e.g. Tailscale)

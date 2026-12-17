@@ -2,7 +2,7 @@
 # Start: docker compose up -d   (images come from GHCR; nothing is built on the NAS)
 name: jobtrail
 
-# Hardening for both containers: read-only root file system (data only in /data and /documents, temporary files in memory),
+# Hardening for both containers: read-only root file system (data only in the mounted folders, temporary files in memory),
 # no Linux capabilities, no privilege gain through setuid programs.
 x-hardening: &hardening
   read_only: true
@@ -41,11 +41,12 @@ services:
       - "${JOBTRAIL_PORT:-8080}:8080"
     environment:
       <<: *dotnet-env
-      Documents__RootPath: /documents
+      # Without a folder in .env, the app creates "documents" inside the data folder itself. (A missing folder that
+      # is mounted would be created by Docker for root, and the app could not write to it.)
+      Documents__RootPath: ${JOBTRAIL_DOCUMENTS_DIR:+/documents}
     volumes:
       - ${JOBTRAIL_DATA_DIR:-./data}:/data
-      # Only the app works with the documents; the worker does not get the folder here.
-      - ${JOBTRAIL_DOCUMENTS_DIR:-${JOBTRAIL_DATA_DIR:-./data}/documents}:/documents
+      - ${JOBTRAIL_DOCUMENTS_DIR:-${JOBTRAIL_DATA_DIR:-./data}}:/documents
     mem_limit: ${JOBTRAIL_APP_MEMORY:-384m}
     healthcheck:
       test:
@@ -69,6 +70,10 @@ services:
     user: "${JOBTRAIL_UID:-1654}:${JOBTRAIL_GID:-1654}"
     environment:
       <<: *dotnet-env
+      # Like the documents: without a folder in .env, the worker creates "backups" inside the data folder.
+      Backup__Directory: ${JOBTRAIL_BACKUP_DIR:+/backups}
+      Backup__RetentionDays: ${JOBTRAIL_BACKUP_RETENTION_DAYS:-14}
+      Worker__Jobs__DatabaseBackup__Cron: "${JOBTRAIL_BACKUP_CRON:-15 3 * * *}"
       Worker__Jobs__FetchPostings__Cron: "${JOBTRAIL_FETCH_CRON:-0 7,12,17 * * *}"
       Worker__Jobs__ScorePostings__Cron: "${JOBTRAIL_SCORING_CRON:-*/10 * * * *}"
       Worker__Jobs__FetchAlertMails__Cron: "${JOBTRAIL_MAIL_CRON:-*/30 * * * *}"
@@ -87,6 +92,7 @@ services:
       Sources__Adzuna__MaxResultsPerTerm: ${JOBTRAIL_SOURCES_ADZUNA_MAX_RESULTS:-100}
     volumes:
       - ${JOBTRAIL_DATA_DIR:-./data}:/data
+      - ${JOBTRAIL_BACKUP_DIR:-${JOBTRAIL_DATA_DIR:-./data}}:/backups
     mem_limit: ${JOBTRAIL_WORKER_MEMORY:-256m}
     # The app applies database migrations; the worker starts once the app is healthy.
     depends_on:

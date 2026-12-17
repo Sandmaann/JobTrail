@@ -17,6 +17,7 @@ public static class SchedulingServiceCollectionExtensions
         services.AddScoped<IScheduledJob, HeartbeatJob>();
         services.AddScoped<IScheduledJob, AiLogRetentionJob>();
         services.AddScoped<IScheduledJob, ActivityLogRetentionJob>();
+        services.AddScoped<IScheduledJob, DatabaseBackupJob>();
         services.AddScoped<IScheduledJob, FetchPostingsJob>();
         services.AddScoped<IScheduledJob, ScorePostingsJob>();
         services.AddScoped<IScheduledJob, ResearchPostingsJob>();

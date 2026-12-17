@@ -33,7 +33,7 @@ On an application, section *Anschreiben*:
 2. *Anschreiben erstellen*. The AI writes the letter from your CV, guidance, sample letter and the posting of the application. For an unsolicited application without a posting it uses the company's name, place and website. Your private notes on the company are not sent.
 3. Edit the text, *Speichern*, *Kopieren*.
 
-*Neu erstellen* writes a new draft and replaces the current text, also your changes; JobTrail asks first. The letter is plain text from salutation to signature, without address block, date or subject line, so you can paste it into your own template.
+*Neu erstellen* writes a new draft and replaces the current text, also your changes; JobTrail asks first. The letter is plain text from salutation to signature, without address block, date or subject line, so you can paste it into your own template. JobTrail can also make a PDF of it in your layout, see [documents.md](documents.md#cover-letter-layout).
 
 ## Replies
 

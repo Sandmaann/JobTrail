@@ -2,7 +2,7 @@
 
 Shukatsu (就活, Japanese for "job hunting") is a self-hosted tool for finding job postings and tracking job applications. It runs as a small Docker Compose setup on a home server or NAS. Your data stays with you: no hosted backend, your own AI API key, your criteria as configuration.
 
-> **Status:** in development. Application tracking, capture with AI, the browser extension, the job inbox and alert mails work; see the roadmap for what comes next.
+> **Status:** in development. Application tracking, capture with AI, the browser extension, the job inbox, alert mails and document packages work; see the roadmap for what comes next.
 
 ## About this project and AI
 
@@ -21,7 +21,7 @@ Day to day, the agent works through the issues by itself. It opens pull requests
 - Estimate the salary of a posting and draft cover letters from your CV, both on click ([how it works](docs/ai-extras.md))
 - Let your own AI program (e.g. Claude Code) read and, if you allow it, update your data through an MCP server, with permissions per function and token ([setup](docs/mcp.md))
 - Draft replies to messages about an application and record message and reply in its history in one step ([how it works](docs/ai-extras.md#replies))
-- Planned: documents per application
+- Keep your CV, references and certificates, make the cover letter a PDF in your own layout, and put the documents of each application into a folder of its own, also as one PDF or ZIP ([how it works](docs/documents.md))
 - Runs on low-end hardware (target: NAS with 2 GB RAM, x86-64)
 
 See [docs/plan.md](docs/plan.md) for the roadmap and architecture.
@@ -65,9 +65,10 @@ The OpenAPI document `openapi/jobtrail.json` is the API contract. It is regenera
 Requirements: Docker with Compose, x86-64, about 650 MB RAM for both containers.
 
 1. Copy `deploy/docker-compose.yml` and `deploy/.env.example` (as `.env`) into a folder on the NAS.
-2. Edit `.env`: port, data folder, and the user/group IDs that own the data folder. For capture and scoring with AI, set `JOBTRAIL_AI_CLAUDE_API_KEY` (an Anthropic API key); without it the AI features are off.
+2. Edit `.env`: port, data folder, documents folder, and the user/group IDs that own both folders. Create the folders before the first start ([why, and how to find the paths](docs/documents.md#the-documents-folder)). For capture and scoring with AI, set `JOBTRAIL_AI_CLAUDE_API_KEY` (an Anthropic API key); without it the AI features are off.
 3. `docker compose up -d`, then open `http://<nas>:8080` and create the user.
 4. For the job inbox: set your search profile under *Einstellungen*. Sources, schedules and the scoring limit are explained in [docs/job-sources.md](docs/job-sources.md); alert mails, web research and their costs in [docs/alert-mails.md](docs/alert-mails.md); salary estimate, cover letters and replies in [docs/ai-extras.md](docs/ai-extras.md); the MCP server in [docs/mcp.md](docs/mcp.md).
+5. For application packages: set up the cover letter layout and the network path ([docs/documents.md](docs/documents.md)).
 
 The app is meant for your home network. Do not expose it to the internet; use a VPN (for example Tailscale) for remote access.
 

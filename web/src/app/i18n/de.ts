@@ -63,6 +63,24 @@ export const de = {
     ai_invalid_response: 'Die Antwort der KI war unvollständig. Bitte erneut versuchen.',
     cover_letter_cv_missing:
       'Für Anschreiben braucht die KI deinen Lebenslauf. Hinterlege ihn in den Einstellungen.',
+    cover_letter_missing: 'Die Bewerbung hat noch kein Anschreiben.',
+    cover_letter_layout_incomplete:
+      'Für die PDF fehlt noch etwas: Vorlage, drei Schriften und dein Name müssen unter „Anschreiben-Layout“ hinterlegt sein.',
+    invalid_layout_file:
+      'Diese Datei geht hier nicht. Die Vorlage muss eine PDF sein, Schriften TTF, die Unterschrift PNG; jeweils bis 20 MB.',
+    font_otf_unsupported:
+      'Diese OTF-Schrift kann nicht eingebettet werden. Bitte einmalig in TTF umwandeln und die TTF-Datei hochladen.',
+    pdf_template_invalid: 'Die PDF-Vorlage konnte nicht gelesen werden.',
+    pdf_placeholder_not_found:
+      'Der Platzhaltertitel steht nicht in der Vorlage. Bitte genau so eingeben, wie er in der PDF steht.',
+    pdf_placeholder_not_removable:
+      'Der Platzhaltertitel lässt sich nicht aus der Vorlage entfernen. Bitte die Vorlage ohne Titel exportieren und das Feld leer lassen.',
+    pdf_font_invalid:
+      'Eine der Schriften kann nicht verwendet werden. Bitte eine andere TTF-Datei nehmen.',
+    pdf_missing_characters: 'Diese Zeichen fehlen in der Schrift: {characters}',
+    pdf_title_too_long: 'Der Titel passt nicht in eine Zeile. Bitte kürzen.',
+    pdf_text_too_long:
+      'Der Text passt nicht auf eine Seite. Zeilen zu viel: etwa {lines}. Bitte kürzen.',
     budget_exhausted:
       'Das Tageslimit für die Web-Recherche ist aufgebraucht. Du kannst es in der Inbox für heute erhöhen.',
     network: 'Der Server ist nicht erreichbar.',
@@ -555,6 +573,48 @@ export const de = {
       save: 'Speichern',
       saved: 'Gespeichert',
     },
+    layout: {
+      title: 'Anschreiben-Layout',
+      intro:
+        'Damit wird aus dem Anschreiben eine PDF in deinem Layout: Der Text kommt auf die erste Seite deiner Vorlage.',
+      slots: {
+        Template: 'Vorlage (PDF)',
+        TitleFont: 'Schrift Titel',
+        BodyFont: 'Schrift Text',
+        BoldFont: 'Schrift Betreff (fett)',
+        Signature: 'Unterschrift (optional)',
+      },
+      noFile: 'Keine Datei',
+      choose: 'Datei wählen',
+      remove: 'Entfernen',
+      filesHint:
+        'Schriften als TTF, die Unterschrift als eng zugeschnittenes PNG mit weißem oder transparentem Hintergrund.',
+      senderName: 'Dein Name',
+      senderNameHint: 'Steht unter dem Anschreiben.',
+      place: 'Ort (optional)',
+      placeHint: 'Steht vor dem Datum.',
+      placeholderTitle: 'Platzhaltertitel (optional)',
+      placeholderTitleHint: 'Titeltext in der Vorlage; er wird durch den echten Titel ersetzt.',
+      titleColor: 'Farbe Titel',
+      textColor: 'Farbe Text',
+      numbers: {
+        leftMargin: 'Rand links (mm)',
+        rightMargin: 'Rand rechts (mm)',
+        titlePosition: 'Titel von oben (mm)',
+        datePosition: 'Datum von oben (mm)',
+        bottomMargin: 'Rand unten (mm)',
+        signatureHeight: 'Höhe Unterschrift (mm)',
+        titleSize: 'Schriftgröße Titel (pt)',
+        textSize: 'Schriftgröße Text (pt)',
+        lineHeight: 'Zeilenabstand (pt)',
+        paragraphSpacing: 'Absatzabstand (pt)',
+      },
+      range: 'Zwischen {min} und {max}.',
+      save: 'Speichern',
+      saved: 'Gespeichert',
+      sample: 'Speichern und Beispiel ansehen',
+      incomplete: 'Für eine PDF fehlen noch Vorlage, Schriften oder dein Name.',
+    },
     sources: {
       title: 'Jobquellen',
       intro: 'Letzter automatischer Abruf jeder Quelle.',
@@ -692,6 +752,7 @@ export const de = {
       SearchProfile: 'Suchprofil',
       CoverLetterProfile: 'Anschreiben',
       MasterDocument: 'Stammdokument',
+      CoverLetterLayout: 'Anschreiben-Layout',
     },
     fields: {
       Name: 'Name',

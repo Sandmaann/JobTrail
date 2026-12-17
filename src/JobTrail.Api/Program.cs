@@ -106,6 +106,7 @@ app.MapApiTokenEndpoints();
 app.MapSearchProfileEndpoints();
 app.MapCoverLetterProfileEndpoints();
 app.MapCoverLetterEndpoints();
+app.MapCoverLetterLayoutEndpoints();
 app.MapReplyEndpoints();
 app.MapMasterDocumentEndpoints();
 app.MapSourceEndpoints();

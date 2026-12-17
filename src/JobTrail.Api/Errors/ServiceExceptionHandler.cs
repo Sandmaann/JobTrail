@@ -49,7 +49,7 @@ internal sealed class ServiceExceptionHandler(IProblemDetailsService problemDeta
         }
 
         httpContext.Response.StatusCode = p.Status;
-        return await problemDetails.TryWriteAsync(new ProblemDetailsContext
+        var context = new ProblemDetailsContext
         {
             HttpContext = httpContext,
             Exception = exception,
@@ -59,6 +59,12 @@ internal sealed class ServiceExceptionHandler(IProblemDetailsService problemDeta
                 Detail = p.Detail,
                 Extensions = { ["code"] = p.Code },
             },
-        });
+        };
+        if (exception is UnprocessableException { Details.Count: > 0 } unprocessable)
+        {
+            context.ProblemDetails.Extensions["values"] = unprocessable.Details;
+        }
+
+        return await problemDetails.TryWriteAsync(context);
     }
 }

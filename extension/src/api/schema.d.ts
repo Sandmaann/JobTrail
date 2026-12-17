@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/api/applications/{id}/cover-letter/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The cover letter of an application as PDF; it is not stored. */
+        post: operations["RenderCoverLetterPdf"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/setup/status": {
         parameters: {
             query?: never;
@@ -830,6 +847,55 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/cover-letter-layout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetCoverLetterLayout"];
+        put: operations["UpdateCoverLetterLayout"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cover-letter-layout/files/{slot}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["SetCoverLetterLayoutFile"];
+        post?: never;
+        delete: operations["RemoveCoverLetterLayoutFile"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cover-letter-layout/sample": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A PDF with a sample letter, to check the layout. */
+        post: operations["RenderCoverLetterSample"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/applications/{id}/reply-draft": {
         parameters: {
             query?: never;
@@ -1050,7 +1116,7 @@ export interface components {
         /** @enum {unknown} */
         ActivityAction: "Created" | "Changed" | "StatusChanged" | "Archived" | "Restored" | "Deleted" | "Imported" | "Captured" | "LoggedIn" | "LoginFailed" | "Revoked" | "Merged" | "Moved" | "Fetched";
         /** @enum {unknown} */
-        ActivityArea: "Application" | "HistoryEntry" | "Company" | "Contact" | "Posting" | "Import" | "Account" | "ApiToken" | "SearchProfile" | "CoverLetterProfile" | "MasterDocument";
+        ActivityArea: "Application" | "HistoryEntry" | "Company" | "Contact" | "Posting" | "Import" | "Account" | "ApiToken" | "SearchProfile" | "CoverLetterProfile" | "MasterDocument" | "CoverLetterLayout";
         /** @description One changed field: old and new value as text (null when empty). */
         ActivityChange: {
             field: string;
@@ -1474,9 +1540,85 @@ export interface components {
         CoverLetterDraftInput: {
             instructions: null | string;
         };
+        /**
+         * @description The files a cover letter PDF is made from.
+         * @enum {unknown}
+         */
+        CoverLetterFileSlot: "Template" | "TitleFont" | "BodyFont" | "BoldFont" | "Signature";
         /** @description Text of a cover letter edited by hand; empty removes it. */
         CoverLetterInput: {
             text: null | string;
+        };
+        /** @description The layout of the cover letter PDF. A PDF can be made once IsComplete is set. */
+        CoverLetterLayoutDto: {
+            settings: components["schemas"]["CoverLetterLayoutSettings"];
+            files: components["schemas"]["CoverLetterLayoutFileDto"][];
+            isComplete: boolean;
+        };
+        CoverLetterLayoutFileDto: {
+            slot: components["schemas"]["CoverLetterFileSlot"];
+            fileName: string;
+            /** Format: int64 */
+            size: number;
+            /** Format: date-time */
+            uploadedAt: string;
+        };
+        /**
+         * @description Who signs, and where the text goes on the template. Positions are in millimetres from the edges of the page,
+         *     font sizes and line distances in points.
+         */
+        CoverLetterLayoutSettings: {
+            senderName?: null | string;
+            /** @description Written before the date, e.g. "Musterstadt". */
+            place?: null | string;
+            /** @description Text in the template that stands for the title; it is removed before the real title is written. */
+            placeholderTitle?: null | string;
+            /** @description Colour as `#rrggbb`. */
+            titleColor?: string;
+            /** @description Colour as `#rrggbb`. */
+            textColor?: string;
+            /** Format: double */
+            leftMargin?: number;
+            /** Format: double */
+            rightMargin?: number;
+            /**
+             * Format: double
+             * @description Baseline of the title, from the top.
+             */
+            titlePosition?: number;
+            /**
+             * Format: double
+             * @description Baseline of the date line, from the top; subject and text follow below.
+             */
+            datePosition?: number;
+            /**
+             * Format: double
+             * @description Space kept free at the bottom.
+             */
+            bottomMargin?: number;
+            /** Format: double */
+            signatureHeight?: number;
+            /** Format: double */
+            titleSize?: number;
+            /** Format: double */
+            textSize?: number;
+            /**
+             * Format: double
+             * @description Distance between two lines of a paragraph.
+             */
+            lineHeight?: number;
+            /**
+             * Format: double
+             * @description Distance between the last line of a paragraph and the first of the next.
+             */
+            paragraphSpacing?: number;
+        };
+        /** @description What to write above the letter; empty values are filled from company, posting and today's date. */
+        CoverLetterPdfInput: {
+            title?: null | string;
+            subject?: null | string;
+            /** Format: date */
+            date?: null | string;
         };
         /** @description CV, guidance and sample letter for cover letters; each null when empty. */
         CoverLetterProfileDto: {
@@ -2077,6 +2219,66 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    RenderCoverLetterPdf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CoverLetterPdfInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     GetSetupStatus: {
         parameters: {
             query?: never;
@@ -4725,6 +4927,199 @@ export interface operations {
             };
             /** @description Gateway Timeout */
             504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetCoverLetterLayout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoverLetterLayoutDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    UpdateCoverLetterLayout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CoverLetterLayoutSettings"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoverLetterLayoutDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SetCoverLetterLayoutFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slot: components["schemas"]["CoverLetterFileSlot"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    file: components["schemas"]["IFormFile"];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoverLetterLayoutDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    RemoveCoverLetterLayoutFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slot: components["schemas"]["CoverLetterFileSlot"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoverLetterLayoutDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    RenderCoverLetterSample: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -39,6 +39,10 @@ public interface IJobTrailDbContext
 
     DbSet<CoverLetterProfile> CoverLetterProfiles { get; }
 
+    DbSet<CoverLetterLayout> CoverLetterLayouts { get; }
+
+    DbSet<CoverLetterLayoutFile> CoverLetterLayoutFiles { get; }
+
     DbSet<FetchRun> FetchRuns { get; }
 
     DbSet<AiBudgetDay> AiBudgetDays { get; }

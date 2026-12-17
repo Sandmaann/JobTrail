@@ -368,6 +368,54 @@ namespace JobTrail.Infrastructure.Persistence.Migrations
                     b.ToTable("Contacts", (string)null);
                 });
 
+            modelBuilder.Entity("JobTrail.Domain.CoverLetters.CoverLetterLayout", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Settings")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("CoverLetterLayouts", (string)null);
+                });
+
+            modelBuilder.Entity("JobTrail.Domain.CoverLetters.CoverLetterLayoutFile", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("CoverLetterLayoutId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("Size")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Slot")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("StoredPath")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("UploadedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CoverLetterLayoutId", "Slot")
+                        .IsUnique();
+
+                    b.ToTable("CoverLetterLayoutFiles", (string)null);
+                });
+
             modelBuilder.Entity("JobTrail.Domain.CoverLetters.CoverLetterProfile", b =>
                 {
                     b.Property<Guid>("Id")
@@ -977,6 +1025,15 @@ namespace JobTrail.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("JobTrail.Domain.CoverLetters.CoverLetterLayoutFile", b =>
+                {
+                    b.HasOne("JobTrail.Domain.CoverLetters.CoverLetterLayout", null)
+                        .WithMany("Files")
+                        .HasForeignKey("CoverLetterLayoutId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("JobTrail.Domain.Documents.MasterDocumentVersion", b =>
                 {
                     b.HasOne("JobTrail.Domain.Documents.MasterDocument", null)
@@ -1034,6 +1091,11 @@ namespace JobTrail.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("JobTrail.Domain.Applications.JobApplication", b =>
                 {
                     b.Navigation("History");
+                });
+
+            modelBuilder.Entity("JobTrail.Domain.CoverLetters.CoverLetterLayout", b =>
+                {
+                    b.Navigation("Files");
                 });
 
             modelBuilder.Entity("JobTrail.Domain.Documents.MasterDocument", b =>

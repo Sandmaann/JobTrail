@@ -108,6 +108,16 @@ internal sealed class ActivityRecorder(ActivityScope scope, TimeProvider time) :
                 return Describe(entry, ActivityArea.SearchProfile, profile.Id, null, null, null);
             case CoverLetterProfile profile:
                 return Describe(entry, ActivityArea.CoverLetterProfile, profile.Id, null, null, null);
+            case CoverLetterLayout layout:
+                // uploads create the layout too; they are logged as files
+                return entry.State == EntityState.Modified && entry.Property(nameof(CoverLetterLayout.Settings)).IsModified
+                    ? new Draft(ActivityArea.CoverLetterLayout, nameof(CoverLetterLayout), layout.Id, null, null, null)
+                    {
+                        Action = ActivityAction.Changed,
+                    }
+                    : null;
+            case CoverLetterLayoutFile file:
+                return DescribeLayoutFile(entry, file, changed);
             case MasterDocument document:
                 return Describe(entry, ActivityArea.MasterDocument, document.Id, document.Name, null, null);
             case MasterDocumentVersion version:
@@ -175,6 +185,30 @@ internal sealed class ActivityRecorder(ActivityScope scope, TimeProvider time) :
             _ => ActivityAction.Changed,
         };
         return draft;
+    }
+
+    /// <summary>A new, replaced or removed file is a change of the cover letter layout.</summary>
+    private static Draft? DescribeLayoutFile(EntityEntry entry, CoverLetterLayoutFile file, List<EntityEntry> changed)
+    {
+        var deleted = entry.State == EntityState.Deleted;
+        if (entry.State == EntityState.Modified || (deleted && Other(EntityState.Added) is not null))
+        {
+            return null;
+        }
+
+        return new Draft(ActivityArea.CoverLetterLayout, nameof(CoverLetterLayout), file.CoverLetterLayoutId, null, null, null)
+        {
+            Action = ActivityAction.Changed,
+            Changes =
+            {
+                deleted
+                    ? new ActivityChange(file.Slot.ToString(), file.FileName, null)
+                    : new ActivityChange(file.Slot.ToString(), Other(EntityState.Deleted)?.FileName, file.FileName),
+            },
+        };
+
+        CoverLetterLayoutFile? Other(EntityState state) =>
+            changed.Where(e => e.State == state).Select(e => e.Entity).OfType<CoverLetterLayoutFile>().FirstOrDefault(f => f.Slot == file.Slot);
     }
 
     /// <summary>A new version of an existing master document is a change of that document; the first comes with its creation.</summary>

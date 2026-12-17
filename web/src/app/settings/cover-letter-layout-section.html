@@ -1,0 +1,127 @@
+<section class="cover-letter-layout">
+  <h2>{{ t.settings.layout.title }}</h2>
+  <p class="muted">{{ t.settings.layout.intro }}</p>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  @if (layout(); as current) {
+    <ul class="files">
+      @for (entry of slots; track entry.slot) {
+        <li [attr.data-slot]="entry.slot">
+          <span class="slot">{{ t.settings.layout.slots[entry.slot] }}</span>
+          <span class="file-name" [class.muted]="!file(entry.slot)">
+            {{ file(entry.slot)?.fileName ?? t.settings.layout.noFile }}
+          </span>
+          <input
+            #picker
+            type="file"
+            hidden
+            [accept]="entry.accept"
+            (change)="upload(entry.slot, picker)"
+          />
+          <button
+            mat-button
+            type="button"
+            class="choose"
+            [disabled]="busy()"
+            [attr.aria-label]="
+              t.settings.layout.choose + ': ' + t.settings.layout.slots[entry.slot]
+            "
+            (click)="picker.click()"
+          >
+            {{ t.settings.layout.choose }}
+          </button>
+          @if (file(entry.slot)) {
+            <button
+              mat-button
+              type="button"
+              class="remove"
+              [disabled]="busy()"
+              [attr.aria-label]="
+                t.settings.layout.remove + ': ' + t.settings.layout.slots[entry.slot]
+              "
+              (click)="remove(entry.slot)"
+            >
+              {{ t.settings.layout.remove }}
+            </button>
+          }
+        </li>
+      }
+    </ul>
+    <p class="muted">{{ t.settings.layout.filesHint }}</p>
+
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <div class="columns">
+        <mat-form-field>
+          <mat-label>{{ t.settings.layout.senderName }}</mat-label>
+          <input matInput formControlName="senderName" maxlength="200" />
+          <mat-hint>{{ t.settings.layout.senderNameHint }}</mat-hint>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ t.settings.layout.place }}</mat-label>
+          <input matInput formControlName="place" maxlength="200" />
+          <mat-hint>{{ t.settings.layout.placeHint }}</mat-hint>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ t.settings.layout.placeholderTitle }}</mat-label>
+          <input matInput formControlName="placeholderTitle" maxlength="200" />
+          <mat-hint>{{ t.settings.layout.placeholderTitleHint }}</mat-hint>
+        </mat-form-field>
+      </div>
+      <div class="colors">
+        <label>
+          <input type="color" formControlName="titleColor" />
+          {{ t.settings.layout.titleColor }}
+        </label>
+        <label>
+          <input type="color" formControlName="textColor" />
+          {{ t.settings.layout.textColor }}
+        </label>
+      </div>
+      <div class="numbers">
+        @for (field of numbers; track field.name) {
+          <mat-form-field>
+            <mat-label>{{ t.settings.layout.numbers[field.name] }}</mat-label>
+            <input
+              matInput
+              type="number"
+              step="any"
+              [min]="field.min"
+              [max]="field.max"
+              [formControlName]="field.name"
+            />
+            @if (form.controls[field.name].invalid) {
+              <mat-error>{{
+                t.settings.layout.range
+                  .replace('{min}', '' + field.min)
+                  .replace('{max}', '' + field.max)
+              }}</mat-error>
+            }
+          </mat-form-field>
+        }
+      </div>
+      <div class="actions">
+        <button mat-flat-button type="submit" [disabled]="busy()">
+          {{ t.settings.layout.save }}
+        </button>
+        <button
+          mat-stroked-button
+          type="button"
+          class="sample"
+          [disabled]="busy()"
+          (click)="showSample()"
+        >
+          {{ t.settings.layout.sample }}
+        </button>
+        @if (saved()) {
+          <span class="saved" role="status">{{ t.settings.layout.saved }}</span>
+        }
+      </div>
+      @if (!current.isComplete) {
+        <p class="muted incomplete">{{ t.settings.layout.incomplete }}</p>
+      }
+    </form>
+  }
+</section>

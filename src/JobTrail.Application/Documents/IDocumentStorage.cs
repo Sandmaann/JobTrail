@@ -27,4 +27,5 @@ public static class DocumentFolders
 {
     public const string MasterDocuments = "Stammdokumente";
     public const string Applications = "Bewerbungen";
+    public const string CoverLetterLayout = "Anschreiben-Layout";
 }

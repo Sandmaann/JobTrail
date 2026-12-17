@@ -33,6 +33,7 @@ public enum ActivityArea
     SearchProfile,
     CoverLetterProfile,
     MasterDocument,
+    CoverLetterLayout,
 }
 
 /// <summary>One changed field: old and new value as text (null when empty).</summary>

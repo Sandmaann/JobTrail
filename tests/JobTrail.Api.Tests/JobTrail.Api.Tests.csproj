@@ -6,4 +6,8 @@
     <ProjectReference Include="..\..\src\JobTrail.Api\JobTrail.Api.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="CoverLetters\TestFiles\*.ttf" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
+
 </Project>

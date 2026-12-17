@@ -261,3 +261,18 @@ Short log of decisions: date, question, decision, reason. One entry per decision
 - **Question:** Does the app need an InDesign file or a template without a title?
 - **Decision:** No, the existing template PDF is used. A placeholder title named in the settings is taken out of the page before the real title is written.
 - **Reason:** Same workflow as today. Tested with the real template (not in the repository).
+
+## 2026-12-17 – Nightly backup
+- **Question:** What does the nightly backup contain, where does it go and how long is it kept?
+- **Decision:** Only the database, in a folder set in `.env` (default: `backups` inside the data folder), for 14 days (configurable).
+- **Reason:** A running database cannot simply be copied, but documents are normal files that the NAS backup covers. A folder of its own can lie on another disk.
+
+## 2026-12-17 – Setup wizard
+- **Question:** A step-by-step wizard after the first login, or a checklist on the start page?
+- **Decision:** Step by step, every step can be skipped, can be opened again later. Keys and mailbox access stay in `.env`; the wizard only shows whether they are set.
+- **Reason:** Guides new users best and reuses the existing forms.
+
+## 2026-12-17 – First release
+- **Question:** Which version is the first real test made with, and when does the browser extension go to the stores?
+- **Decision:** 0.9.0, then 1.0.0 after the test. The extension goes to the stores after the test. Career pages as a source and interview preparation also come later.
+- **Reason:** The number shows that it is nearly complete but untested in daily use.

@@ -1,10 +1,12 @@
 using JobTrail.Application.Activity;
+using JobTrail.Application.Backups;
 using JobTrail.Application.Budgets;
 using JobTrail.Application.Documents;
 using JobTrail.Application.Pdf;
 using JobTrail.Application.Persistence;
 using JobTrail.Application.Research;
 using JobTrail.Infrastructure.Ai;
+using JobTrail.Infrastructure.Backups;
 using JobTrail.Infrastructure.Mail;
 using JobTrail.Infrastructure.Pdf;
 using JobTrail.Infrastructure.Persistence;
@@ -29,6 +31,11 @@ public static class DependencyInjection
         services.AddSingleton<DataDirectory>();
         services.AddOptions<DocumentsOptions>().Bind(configuration.GetSection(DocumentsOptions.SectionName));
         services.AddSingleton<IDocumentStorage, FileSystemDocumentStorage>();
+        services.AddOptions<BackupOptions>()
+            .Bind(configuration.GetSection(BackupOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+        services.AddSingleton<IDatabaseBackup, SqliteDatabaseBackup>();
         services.AddSingleton<IPdfTemplateEngine, PdfPigTemplateEngine>();
         services.AddSingleton<IPdfMerger, PdfPigMerger>();
         services.AddOptions<ActivityOptions>()

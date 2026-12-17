@@ -24,7 +24,7 @@ This page describes JobTrail's security model and the results of the security re
 | Alert mails and web research | ok, residual risk described |
 | Secrets and logs | ok |
 | HTTP headers | ok (added in #134) |
-| HTTPS behind a reverse proxy | not supported yet, see below |
+| HTTPS behind a reverse proxy | ok, optional (added in #141) |
 | Docker | ok (hardened in #136) |
 | Dependencies | ok, no known vulnerabilities |
 
@@ -33,7 +33,7 @@ This page describes JobTrail's security model and the results of the security re
 - **Password:** at least 12 characters, no composition rules (NIST SP 800-63B). Stored by ASP.NET Core Identity as a salted PBKDF2 hash.
 - **Lockout:** 15 minutes after 5 failed logins. As a side effect, someone on the network can lock you out for 15 minutes by guessing; this is acceptable in a home network.
 - **First start:** until the account exists, anyone who can reach the app can create it. The setup endpoint accepts only one account, and parallel requests are serialized. Create the account right after the first start.
-- **Session cookie** `jobtrail.auth`: `HttpOnly`, `SameSite=Strict`, encrypted with Data Protection keys in the data folder. It lasts 14 days and is renewed on use with "remember me"; otherwise it lasts until the browser closes. Logout deletes the cookie. Over plain HTTP the cookie is not marked `Secure`. That is intended on a home network; for HTTPS see [HTTPS behind a reverse proxy](#https-behind-a-reverse-proxy).
+- **Session cookie** `jobtrail.auth`: `HttpOnly`, `SameSite=Strict`, encrypted with Data Protection keys in the data folder. It lasts 14 days and is renewed on use with "remember me"; otherwise it lasts until the browser closes. Logout deletes the cookie. Over plain HTTP the cookie is not marked `Secure`. That is intended on a home network; with HTTPS it is, see [HTTPS behind a reverse proxy](#https-behind-a-reverse-proxy).
 - **Authorization:** every endpoint needs a signed-in user unless it opts out (health, setup, login, logout, the static app shell). Unknown `/api` paths are 404, not the app.
 
 ### API tokens
@@ -104,7 +104,34 @@ Every response carries:
 
 ### HTTPS behind a reverse proxy
 
-The app speaks plain HTTP and does not read `X-Forwarded-*` headers. Behind a reverse proxy that terminates HTTPS, the session cookie therefore is not marked `Secure`, and HSTS cannot be set. Within a VPN such as Tailscale, the VPN already encrypts the traffic.
+The app itself speaks plain HTTP. In a home network or within a VPN such as Tailscale, which encrypts the traffic, you need nothing else. If you put a reverse proxy with HTTPS in front, tell JobTrail its address in `.env`:
+
+```sh
+JOBTRAIL_TRUSTED_PROXY=172.18.0.0/16
+```
+
+Several addresses or networks are separated by commas. JobTrail then reads `X-Forwarded-For` and `X-Forwarded-Proto`, but only on requests from there. From anyone else the headers are ignored, so nobody can pretend to be another client. With HTTPS at the proxy:
+
+- the session cookie is marked `Secure`
+- HSTS is sent (180 days, only for this host name): after the first visit, the browser uses only HTTPS for it
+- failed token attempts are counted per real client, not for the proxy as a whole
+
+**Which address?** It is the address from which the proxy reaches the JobTrail container, not its public one:
+
+- **Proxy as a container in the same Docker network:** the network, shown by `docker network inspect jobtrail_default` as `Subnet`.
+- **Proxy on the NAS itself** (for example the one built into Synology DSM): usually the gateway of that network, also shown there.
+
+Trust only what is needed. And close the direct way past the proxy: with the proxy on the NAS itself, `JOBTRAIL_PORT=127.0.0.1:8080` makes the port reachable only from the NAS.
+
+Example for [Caddy](https://caddyserver.com), which gets the certificate by itself and sets both headers:
+
+```text
+jobtrail.example.org {
+    reverse_proxy 127.0.0.1:8080
+}
+```
+
+HTTPS alone does not make JobTrail fit for the open internet, see [Security model](#security-model). Keep it behind a VPN.
 
 ### Docker
 

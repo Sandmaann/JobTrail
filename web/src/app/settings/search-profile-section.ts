@@ -5,6 +5,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { de } from '../i18n/de';
 import { problemMessage } from '../shared/problems';
+import type { SavesChanges } from '../shared/saves-changes';
 import { lines, SearchProfileService, type SearchProfile } from './search-profile.service';
 
 const maxRadiusKm = 200;
@@ -18,7 +19,7 @@ const maxProfileLength = 5000;
   styleUrl: './search-profile-section.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SearchProfileSection implements OnInit {
+export class SearchProfileSection implements OnInit, SavesChanges {
   private readonly service = inject(SearchProfileService);
 
   protected readonly t = de;
@@ -51,6 +52,14 @@ export class SearchProfileSection implements OnInit {
       this.error.set(problemMessage(result.error));
     }
     this.form.valueChanges.subscribe(() => this.saved.set(false));
+  }
+
+  async saveChanges(): Promise<boolean> {
+    if (this.form.dirty) {
+      await this.save();
+      return this.saved();
+    }
+    return true;
   }
 
   protected async save(): Promise<void> {
@@ -90,5 +99,6 @@ export class SearchProfileSection implements OnInit {
       },
       { emitEvent: false },
     );
+    this.form.markAsPristine();
   }
 }

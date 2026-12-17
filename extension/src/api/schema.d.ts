@@ -4,6 +4,22 @@
  */
 
 export interface paths {
+    "/api/services": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetServiceStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/applications/{id}/cover-letter/pdf": {
         parameters: {
             query?: never;
@@ -2350,6 +2366,12 @@ export interface components {
          * @enum {unknown}
          */
         ServerLogSource: "App" | "Worker";
+        /** @description Which services with keys are set up in the server's configuration. Never contains the values. */
+        ServiceStatus: {
+            ai: boolean;
+            mailbox: boolean;
+            adzuna: boolean;
+        };
         SetupRequest: {
             email: string;
             password: string;
@@ -2383,6 +2405,26 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    GetServiceStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceStatus"];
+                };
+            };
+        };
+    };
     RenderCoverLetterPdf: {
         parameters: {
             query?: never;

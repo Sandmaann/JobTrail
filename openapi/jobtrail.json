@@ -5,6 +5,26 @@
     "version": "v1"
   },
   "paths": {
+    "/api/services": {
+      "get": {
+        "tags": [
+          "Services"
+        ],
+        "operationId": "GetServiceStatus",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/applications/{id}/cover-letter/pdf": {
       "post": {
         "tags": [
@@ -8870,6 +8890,26 @@
         ],
         "description": "Which process wrote a server log entry."
       },
+      "ServiceStatus": {
+        "required": [
+          "ai",
+          "mailbox",
+          "adzuna"
+        ],
+        "type": "object",
+        "properties": {
+          "ai": {
+            "type": "boolean"
+          },
+          "mailbox": {
+            "type": "boolean"
+          },
+          "adzuna": {
+            "type": "boolean"
+          }
+        },
+        "description": "Which services with keys are set up in the server's configuration. Never contains the values."
+      },
       "SetupRequest": {
         "required": [
           "email",
@@ -8957,6 +8997,9 @@
     }
   },
   "tags": [
+    {
+      "name": "Services"
+    },
     {
       "name": "CoverLetters"
     },

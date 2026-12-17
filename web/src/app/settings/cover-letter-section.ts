@@ -5,6 +5,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { de } from '../i18n/de';
 import { problemMessage } from '../shared/problems';
+import type { SavesChanges } from '../shared/saves-changes';
 import { CoverLetterProfileService, type CoverLetterProfile } from './cover-letter-profile.service';
 
 /** Same limits as the API. */
@@ -18,7 +19,7 @@ export const coverLetterLimits = { cv: 20000, guidance: 5000, sampleLetter: 1000
   styleUrl: './search-profile-section.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CoverLetterSection implements OnInit {
+export class CoverLetterSection implements OnInit, SavesChanges {
   private readonly service = inject(CoverLetterProfileService);
 
   protected readonly t = de;
@@ -54,6 +55,14 @@ export class CoverLetterSection implements OnInit {
     this.form.valueChanges.subscribe(() => this.saved.set(false));
   }
 
+  async saveChanges(): Promise<boolean> {
+    if (this.form.dirty) {
+      await this.save();
+      return this.saved();
+    }
+    return true;
+  }
+
   protected async save(): Promise<void> {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -85,5 +94,6 @@ export class CoverLetterSection implements OnInit {
       },
       { emitEvent: false },
     );
+    this.form.markAsPristine();
   }
 }

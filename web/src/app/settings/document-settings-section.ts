@@ -6,6 +6,7 @@ import { MatInputModule } from '@angular/material/input';
 import { de } from '../i18n/de';
 import type { ApiResult } from '../shared/api-result';
 import { problemMessage } from '../shared/problems';
+import type { SavesChanges } from '../shared/saves-changes';
 import { DocumentSettingsService, type DocumentSettings } from './document-settings.service';
 
 /** Same limit as the API. */
@@ -47,7 +48,7 @@ export const maxNetworkPathLength = 500;
   styleUrl: './search-profile-section.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DocumentSettingsSection implements OnInit {
+export class DocumentSettingsSection implements OnInit, SavesChanges {
   private readonly service = inject(DocumentSettingsService);
 
   protected readonly t = de;
@@ -65,6 +66,14 @@ export class DocumentSettingsSection implements OnInit {
   async ngOnInit(): Promise<void> {
     await this.run(() => this.service.get());
     this.form.valueChanges.subscribe(() => this.saved.set(false));
+  }
+
+  async saveChanges(): Promise<boolean> {
+    if (this.form.dirty) {
+      await this.save();
+      return this.saved();
+    }
+    return true;
   }
 
   protected async save(): Promise<void> {
@@ -85,6 +94,7 @@ export class DocumentSettingsSection implements OnInit {
     this.busy.set(false);
     if (result.ok) {
       this.form.setValue({ networkPath: result.data.networkPath ?? '' }, { emitEvent: false });
+      this.form.markAsPristine();
     } else {
       this.error.set(problemMessage(result.error));
     }

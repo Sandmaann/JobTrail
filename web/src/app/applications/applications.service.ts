@@ -20,6 +20,8 @@ export const applicationStatuses: readonly ApplicationStatus[] = [
   'Preparing',
   'Applied',
   'Interview',
+  'TechnicalInterview',
+  'FurtherInterview',
   'Offer',
   'Rejected',
   'Withdrawn',

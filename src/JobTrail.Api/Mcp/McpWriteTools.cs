@@ -44,7 +44,7 @@ public sealed class McpWriteTools
     public static async Task<ApplicationResponse> ChangeApplicationStatusAsync(
         IJobApplicationService applications,
         [Description("Id of the application.")] Guid applicationId,
-        [Description("New status: Preparing, Applied, Interview, Offer, Rejected, Withdrawn.")] ApplicationStatus status,
+        [Description("New status: Preparing, Applied, Interview (first interview), TechnicalInterview, FurtherInterview (any later round), Offer, Rejected, Withdrawn.")] ApplicationStatus status,
         CancellationToken cancellationToken = default) =>
         McpReadTools.Compact(await applications.ChangeStatusAsync(applicationId, status, cancellationToken));
 

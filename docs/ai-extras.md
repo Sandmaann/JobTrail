@@ -56,7 +56,7 @@ The dialog suggests:
 
 - **Eingehende Nachricht eintragen** (on): a history entry for the message, with date, type (e.g. *Gespräch* for an interview invitation, *Absage* for a rejection), contact, and the next step with due date. The next step also becomes the application's next step.
 - **Antwort eintragen** (on): an outgoing entry with your reply (subject and text), linked to the message entry.
-- **Status**: a new status if the message changes it, e.g. *Gespräch* after an invitation; otherwise *Nicht ändern*.
+- **Status**: a new status if the message changes it, e.g. *Erstgespräch* after an invitation; otherwise *Nicht ändern*.
 
 The suggestions come from the AI; check them before you click *Eintragen*. All parts are saved together or not at all. *Abbrechen* saves nothing and you stay on the page.
 

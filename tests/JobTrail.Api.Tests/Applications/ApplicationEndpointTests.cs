@@ -46,7 +46,12 @@ public sealed class ApplicationEndpointTests : IAsyncLifetime
         var sighting = Assert.Single(application.Posting.Sightings);
         Assert.Equal(("LinkedIn", "https://jobs.example.com/1"), (sighting.Source, sighting.Url));
         Assert.Equal(ApplicationStatus.Applied, application.Status);
-        Assert.Equal([ApplicationStatus.Interview, ApplicationStatus.Offer, ApplicationStatus.Rejected, ApplicationStatus.Withdrawn], application.NextStatuses);
+        Assert.Equal(
+            [
+                ApplicationStatus.Interview, ApplicationStatus.TechnicalInterview, ApplicationStatus.FurtherInterview,
+                ApplicationStatus.Offer, ApplicationStatus.Rejected, ApplicationStatus.Withdrawn,
+            ],
+            application.NextStatuses);
         Assert.Equal(4, application.Interest);
         Assert.Equal(65000, application.PostedSalary);
         Assert.Equal($"/api/applications/{application.Id}", response.Headers.Location?.OriginalString);

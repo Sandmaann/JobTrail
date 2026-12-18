@@ -92,7 +92,7 @@ public sealed class ReplyDraftServiceTests : IAsyncLifetime
         Assert.Contains("Company: Muster GmbH", input);
         Assert.Contains("Position: Backend Developer", input);
         Assert.Contains("Status: Applied", input);
-        Assert.Contains("Allowed next statuses: Interview, Offer, Rejected, Withdrawn", input);
+        Assert.Contains("Allowed next statuses: Interview, TechnicalInterview, FurtherInterview, Offer, Rejected, Withdrawn", input);
         Assert.Contains("1: Anna Albrecht (Teamleitung)", input);
         Assert.Contains("2: Max Muster (Recruiting)", input);
         Assert.Contains("- 2026-12-01 Application, Outgoing: Bewerbung abgeschickt", input);

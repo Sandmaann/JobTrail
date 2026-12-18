@@ -81,7 +81,7 @@ public sealed class McpReadTools
     [Description("Lists applications with status, dates and next step.")]
     public static async Task<Page<ApplicationSummary>> ListApplicationsAsync(
         IJobApplicationService applications,
-        [Description("Only applications with this status: Preparing, Applied, Interview, Offer, Rejected, Withdrawn.")] ApplicationStatus? status = null,
+        [Description("Only applications with this status: Preparing, Applied, Interview (first interview), TechnicalInterview, FurtherInterview (any later round), Offer, Rejected, Withdrawn.")] ApplicationStatus? status = null,
         [Description("Also archived applications.")] bool includeArchived = false,
         [Description("Number of results to skip, for paging.")] int offset = 0,
         [Description("Maximum number of results, 1 to 50.")] int limit = DefaultLimit,

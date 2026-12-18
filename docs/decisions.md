@@ -276,3 +276,13 @@ Short log of decisions: date, question, decision, reason. One entry per decision
 - **Question:** Which version is the first real test made with, and when does the browser extension go to the stores?
 - **Decision:** 0.9.0, then 1.0.0 after the test. The extension goes to the stores after the test. Career pages as a source and interview preparation also come later.
 - **Reason:** The number shows that it is nearly complete but untested in daily use.
+
+## 2026-12-18 – More interview stages
+- **Question:** Are application statuses fixed or user-defined, and which interview stages are there?
+- **Decision:** Fixed statuses. "Gespräch" becomes "Erstgespräch" (value `Interview` stays); new `TechnicalInterview` ("Fachinterview") and `FurtherInterview` ("Weiteres Gespräch", any later round). Interview stages go forward and may be skipped; every stage can go straight to offer, rejection or withdrawal.
+- **Reason:** Covers the usual interview rounds with little work; user-defined statuses would be overkill for a single user.
+
+## 2026-12-18 – Mailbox address in the settings
+- **Question:** Where does the web app get the address of the JobTrail mailbox to show it for copying?
+- **Decision:** The worker reports it with the status of its mailbox run: `JOBTRAIL_MAIL_IMAP_USER`, or the optional `JOBTRAIL_MAIL_ADDRESS`. Settings in `.env` are not editable from the app.
+- **Reason:** One place to maintain the address; secrets and the container setup stay out of reach of the web app.

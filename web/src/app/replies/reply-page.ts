@@ -13,7 +13,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import {
   ApplicationsService,
@@ -22,6 +22,7 @@ import {
 import { CaptureService } from '../capture/capture.service';
 import { CompaniesService, type ContactResponse } from '../companies/companies.service';
 import { de } from '../i18n/de';
+import { PageHeader } from '../shared/page-header';
 import { confirm } from '../shared/confirm-dialog';
 import { problemMessage } from '../shared/problems';
 import { ReplyCompleteDialog, type ReplyCompleteDialogData } from './reply-complete-dialog';
@@ -34,7 +35,7 @@ import { ReplyService, replyTextLimits, type ReplyDraft } from './reply.service'
  */
 @Component({
   selector: 'app-reply-page',
-  imports: [MatButtonModule, MatFormFieldModule, MatInputModule, ReactiveFormsModule, RouterLink],
+  imports: [MatButtonModule, MatFormFieldModule, MatInputModule, PageHeader, ReactiveFormsModule],
   templateUrl: './reply-page.html',
   styleUrls: ['../applications/detail-sections.scss', './reply-page.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -178,7 +179,7 @@ export class ReplyPage implements OnInit {
     };
     const ref = this.dialog.open<ReplyCompleteDialog, ReplyCompleteDialogData, ApplicationResponse>(
       ReplyCompleteDialog,
-      { data, width: '720px', maxWidth: '95vw' },
+      { data, width: '600px', maxWidth: '95vw' },
     );
     const changed = await firstValueFrom(ref.afterClosed());
     if (changed) {

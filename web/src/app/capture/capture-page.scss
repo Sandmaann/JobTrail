@@ -1,40 +1,18 @@
-form {
-  max-width: 960px;
+:host {
+  display: block;
+  max-width: var(--app-width-form);
 }
 
-section {
-  margin-bottom: 16px;
+.intro {
+  margin: 0 0 var(--app-space-3);
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  column-gap: 16px;
-  margin-top: 8px;
+.application-fields {
+  margin-top: var(--app-space-3);
 }
 
-.wide {
-  grid-column: 1 / -1;
-  width: 100%;
-}
-
-.actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-.notice,
-.known,
-.contact {
-  padding: 8px 12px;
-  border-radius: 8px;
-  background: var(--mat-sys-surface-container);
-}
-
-.known {
-  background: var(--mat-sys-secondary-container);
+.notice {
+  margin: 0 0 var(--app-space-3);
 }
 
 .highlight {
@@ -42,6 +20,6 @@ section {
   border-radius: 4px;
 }
 
-.error {
-  color: var(--mat-sys-error);
+mat-progress-bar {
+  margin: var(--app-space-2) 0;
 }

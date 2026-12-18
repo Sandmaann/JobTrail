@@ -202,6 +202,22 @@ describe('CapturePage', () => {
     expect(element.querySelector('[formControlName=title]')).toBeNull();
   });
 
+  it('shows the current step', async () => {
+    const { element, click } = await render(
+      api({ status: 503, error: { code: 'ai_unavailable' } }, false),
+    );
+    const current = () => element.querySelector('.steps li.current')?.textContent?.trim();
+
+    expect(current()).toBe(de.capture.steps.source);
+
+    await click(de.capture.manual);
+
+    expect(current()).toBe(de.capture.steps.review);
+    expect(element.querySelector('.steps li.done')?.textContent?.trim()).toBe(
+      de.capture.steps.source,
+    );
+  });
+
   it('explains how to enable AI and still allows manual entry', async () => {
     const fake = api({ status: 503, error: { code: 'ai_unavailable' } }, false);
     const { element, type, field, click } = await render(fake);

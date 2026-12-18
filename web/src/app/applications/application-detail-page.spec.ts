@@ -252,7 +252,7 @@ describe('ApplicationDetailPage', () => {
     const accepted = await render(fake, true);
     await accepted.click('.delete');
     expect(fake.calls.some((c) => c.method === 'DELETE')).toBe(true);
-    expect(accepted.navigate).toHaveBeenCalledWith('/');
+    expect(accepted.navigate).toHaveBeenCalledWith('/applications');
   });
 
   it('shows a message when the application does not exist', async () => {

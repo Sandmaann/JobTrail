@@ -1,54 +1,134 @@
-<mat-toolbar color="primary">
-  <a class="brand" routerLink="/">{{ t.app.name }}</a>
+<div class="shell" [class.compact]="compact()" [class.signed-in]="auth.isLoggedIn()">
   @if (auth.isLoggedIn()) {
-    <nav>
-      <a
-        mat-button
-        routerLink="/"
-        routerLinkActive="active"
-        [routerLinkActiveOptions]="{ exact: true }"
-      >
-        {{ t.nav.applications }}
-      </a>
-      <a mat-button routerLink="/inbox" routerLinkActive="active" class="inbox-link">
-        {{ t.nav.inbox }}
-        @if (inbox.newCount(); as count) {
-          <span class="badge">{{ count }}</span>
+    @if (compact()) {
+      <header class="topbar">
+        <a class="brand" routerLink="/">{{ t.app.name }}</a>
+        <span class="spacer"></span>
+        <ng-container *ngTemplateOutlet="accountButton" />
+      </header>
+    } @else {
+      <nav class="sidebar" [class.collapsed]="collapsed()" [attr.aria-label]="t.nav.menu">
+        <div class="sidebar-head">
+          @if (!collapsed()) {
+            <a class="brand" routerLink="/">{{ t.app.name }}</a>
+          }
+          <button
+            mat-icon-button
+            type="button"
+            class="collapse"
+            [attr.aria-label]="collapsed() ? t.nav.expand : t.nav.collapse"
+            [attr.aria-expanded]="!collapsed()"
+            (click)="toggleCollapsed()"
+          >
+            <mat-icon>{{ collapsed() ? 'menu' : 'menu_open' }}</mat-icon>
+          </button>
+        </div>
+        @for (group of navGroups; track group.label) {
+          <div class="group">
+            @if (!collapsed()) {
+              <span class="group-label">{{ group.label }}</span>
+            }
+            @for (item of group.items; track item.path) {
+              <a
+                class="nav-item"
+                [class.inbox-link]="item.inboxBadge"
+                [routerLink]="item.path"
+                routerLinkActive="active"
+                ariaCurrentWhenActive="page"
+                [attr.title]="collapsed() ? item.label : null"
+              >
+                <mat-icon>{{ item.icon }}</mat-icon>
+                <span class="label">{{ item.label }}</span>
+                @if (item.inboxBadge && inbox.newCount(); as count) {
+                  <span class="badge">{{ count }}</span>
+                }
+              </a>
+            }
+          </div>
         }
-      </a>
-      <a mat-button routerLink="/capture" routerLinkActive="active">{{ t.nav.capture }}</a>
-      <a mat-button routerLink="/postings" routerLinkActive="active">{{ t.nav.savedPostings }}</a>
-      <a mat-button routerLink="/companies" routerLinkActive="active">{{ t.nav.companies }}</a>
-      <a mat-button routerLink="/documents" routerLinkActive="active">{{ t.nav.documents }}</a>
-      <a mat-button routerLink="/import" routerLinkActive="active">{{ t.nav.import }}</a>
-      <a mat-button routerLink="/activity" routerLinkActive="active">{{ t.nav.activity }}</a>
-      <a mat-button routerLink="/ai-log" routerLinkActive="active">{{ t.nav.aiLog }}</a>
-      <a mat-button routerLink="/settings" routerLinkActive="active">{{ t.nav.settings }}</a>
-    </nav>
+        <div class="sidebar-foot">
+          <ng-container *ngTemplateOutlet="accountButton" />
+        </div>
+      </nav>
+    }
   }
-  <span class="spacer"></span>
+
+  <main>
+    <div class="content">
+      <router-outlet />
+    </div>
+  </main>
+
+  @if (auth.isLoggedIn() && compact()) {
+    <nav class="bottom-bar" [attr.aria-label]="t.nav.menu">
+      @for (item of primaryItems; track item.path) {
+        <a
+          class="bottom-item"
+          [class.inbox-link]="item.inboxBadge"
+          [routerLink]="item.path"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+        >
+          <span class="icon-wrap">
+            <mat-icon>{{ item.icon }}</mat-icon>
+            @if (item.inboxBadge && inbox.newCount(); as count) {
+              <span class="badge">{{ count }}</span>
+            }
+          </span>
+          <span class="label">{{ item.short ?? item.label }}</span>
+        </a>
+      }
+      <button type="button" class="bottom-item more" [matMenuTriggerFor]="moreMenu">
+        <span class="icon-wrap"><mat-icon>more_horiz</mat-icon></span>
+        <span class="label">{{ t.nav.more }}</span>
+      </button>
+    </nav>
+    <mat-menu #moreMenu="matMenu" yPosition="above">
+      @for (group of secondaryGroups; track group.label; let last = $last) {
+        @for (item of group.items; track item.path) {
+          <a mat-menu-item [routerLink]="item.path">
+            <mat-icon>{{ item.icon }}</mat-icon>
+            <span>{{ item.label }}</span>
+          </a>
+        }
+        @if (!last) {
+          <mat-divider />
+        }
+      }
+    </mat-menu>
+  }
+</div>
+
+<ng-template #accountButton>
   <button
     mat-icon-button
     type="button"
-    class="theme-switch"
-    [matMenuTriggerFor]="themeMenu"
-    [attr.aria-label]="t.theme.label"
+    class="account"
+    [matMenuTriggerFor]="accountMenu"
+    [attr.aria-label]="t.nav.account"
   >
-    <mat-icon>{{ themeIcons[theme.mode()] }}</mat-icon>
+    <mat-icon>account_circle</mat-icon>
   </button>
-  <mat-menu #themeMenu="matMenu">
-    @for (mode of themeModes; track mode) {
-      <button mat-menu-item type="button" (click)="theme.set(mode)">
-        <mat-icon>{{ themeIcons[mode] }}</mat-icon>
-        <span>{{ t.theme[mode] }}</span>
-      </button>
-    }
-  </mat-menu>
-  @if (auth.isLoggedIn()) {
-    <span class="user">{{ auth.email() }}</span>
-    <button mat-button type="button" (click)="logout()">{{ t.auth.logout }}</button>
+</ng-template>
+
+<mat-menu #accountMenu="matMenu">
+  <div class="menu-user" mat-menu-item disabled>{{ auth.email() }}</div>
+  <mat-divider />
+  @for (mode of themeModes; track mode) {
+    <button
+      mat-menu-item
+      type="button"
+      class="theme-option"
+      [class.selected]="theme.mode() === mode"
+      (click)="theme.set(mode)"
+    >
+      <mat-icon>{{ theme.mode() === mode ? 'check' : themeIcons[mode] }}</mat-icon>
+      <span>{{ t.theme[mode] }}</span>
+    </button>
   }
-</mat-toolbar>
-<main>
-  <router-outlet />
-</main>
+  <mat-divider />
+  <button mat-menu-item type="button" class="logout" (click)="logout()">
+    <mat-icon>logout</mat-icon>
+    <span>{{ t.auth.logout }}</span>
+  </button>
+</mat-menu>

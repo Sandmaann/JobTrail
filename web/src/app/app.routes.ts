@@ -12,8 +12,10 @@ export const routes: Routes = [
     loadComponent: () => import('./auth/login-page').then((m) => m.LoginPage),
     canActivate: [loginGuard],
   },
+  // the start page; becomes the dashboard (#213)
+  { path: '', pathMatch: 'full', redirectTo: 'applications' },
   {
-    path: '',
+    path: 'applications',
     loadComponent: () => import('./applications/applications-page').then((m) => m.ApplicationsPage),
     canActivate: [authGuard],
   },

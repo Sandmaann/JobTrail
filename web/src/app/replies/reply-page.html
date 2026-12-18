@@ -7,7 +7,7 @@
     <p class="muted">{{ a.posting?.title ?? t.applications.unsolicited }} · {{ a.company.name }}</p>
   </header>
 } @else {
-  <a mat-button routerLink="/" class="back">← {{ t.common.back }}</a>
+  <a mat-button routerLink="/applications" class="back">← {{ t.common.back }}</a>
 }
 
 @if (error(); as message) {

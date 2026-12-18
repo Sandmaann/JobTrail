@@ -36,8 +36,11 @@ internal sealed partial class ImapMailbox(IOptions<MailOptions> options) : IMail
             await client.ConnectAsync(_options.Host!, _options.Port, security, cancellationToken);
             await client.AuthenticateAsync(_options.User!, _options.Password!, cancellationToken);
             var source = await client.GetFolderAsync(_options.SourceFolder, cancellationToken);
-            var processed = await EnsureFolderAsync(client, _options.ProcessedFolder, cancellationToken);
-            var unrecognized = await EnsureFolderAsync(client, _options.UnrecognizedFolder, cancellationToken);
+            var namespaces = client.PersonalNamespaces;
+            var root = (namespaces.Count > 0 ? client.GetFolder(namespaces[0]) : client.Inbox)
+                ?? throw new MailboxException("The mailbox has no folder to create the JobTrail folders in.");
+            var processed = await EnsureFolderAsync(root, _options.ProcessedFolder, cancellationToken);
+            var unrecognized = await EnsureFolderAsync(root, _options.UnrecognizedFolder, cancellationToken);
             await source.OpenAsync(FolderAccess.ReadWrite, cancellationToken);
             return new Session(client, source, processed, unrecognized);
         }
@@ -59,11 +62,13 @@ internal sealed partial class ImapMailbox(IOptions<MailOptions> options) : IMail
     internal static IReadOnlyList<string> PathLevels(string path) =>
         path.Split('/', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
-    private static async Task<IMailFolder> EnsureFolderAsync(ImapClient client, string path, CancellationToken cancellationToken)
+    /// <summary>
+    /// Finds or creates the folder below <paramref name="root"/> and subscribes every level, so mail clients that show
+    /// only subscribed folders (Thunderbird) show it. A failed subscription does not stop the run.
+    /// </summary>
+    internal static async Task<IMailFolder> EnsureFolderAsync(IMailFolder root, string path, CancellationToken cancellationToken)
     {
-        var namespaces = client.PersonalNamespaces;
-        var folder = (namespaces.Count > 0 ? client.GetFolder(namespaces[0]) : client.Inbox)
-            ?? throw new MailboxException("The mailbox has no folder to create the JobTrail folders in.");
+        var folder = root;
         foreach (var level in PathLevels(path))
         {
             var subfolders = await folder.GetSubfoldersAsync(false, cancellationToken);
@@ -71,6 +76,17 @@ internal sealed partial class ImapMailbox(IOptions<MailOptions> options) : IMail
             folder = subfolders.FirstOrDefault(f => f.Name == level)
                 ?? await parent.CreateAsync(level, true, cancellationToken)
                 ?? throw new MailboxException($"The folder {path} could not be created.");
+            if (!folder.IsSubscribed)
+            {
+                try
+                {
+                    await folder.SubscribeAsync(cancellationToken);
+                }
+                catch (ImapCommandException)
+                {
+                    // the server refused; the folder still works, it is only hidden in some mail clients
+                }
+            }
         }
 
         return folder;

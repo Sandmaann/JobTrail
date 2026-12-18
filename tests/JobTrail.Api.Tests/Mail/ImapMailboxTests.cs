@@ -49,6 +49,44 @@ public sealed class ImapMailboxTests
     }
 
     [Fact]
+    public async Task New_folders_are_created_and_subscribed()
+    {
+        var root = FakeMailFolder.Create("");
+
+        var folder = await ImapMailbox.EnsureFolderAsync(root.Folder, "JobTrail/Verarbeitet", TestContext.Current.CancellationToken);
+
+        var parent = root.Child("JobTrail");
+        Assert.Equal("Verarbeitet", folder.Name);
+        Assert.True(parent.Subscribed);
+        Assert.True(parent.Child("Verarbeitet").Subscribed);
+    }
+
+    [Fact]
+    public async Task Existing_unsubscribed_folders_get_subscribed()
+    {
+        var root = FakeMailFolder.Create("");
+        var existing = root.Add("JobTrail").Add("Nicht erkannt");
+
+        await ImapMailbox.EnsureFolderAsync(root.Folder, "JobTrail/Nicht erkannt", TestContext.Current.CancellationToken);
+
+        Assert.True(root.Child("JobTrail").Subscribed);
+        Assert.True(existing.Subscribed);
+        Assert.Single(root.Child("JobTrail").Children);
+    }
+
+    [Fact]
+    public async Task A_refused_subscription_does_not_stop_the_setup()
+    {
+        var root = FakeMailFolder.Create("");
+        root.RefuseSubscribe = true;
+
+        var folder = await ImapMailbox.EnsureFolderAsync(root.Folder, "JobTrail/Verarbeitet", TestContext.Current.CancellationToken);
+
+        Assert.Equal("Verarbeitet", folder.Name);
+        Assert.False(root.Child("JobTrail").Subscribed);
+    }
+
+    [Fact]
     public void Text_part_is_used_when_there_is_one()
     {
         Assert.Equal("Neue Jobs für dich", ImapMailbox.ToText("  Neue Jobs für dich \n", "<p>ignored</p>"));

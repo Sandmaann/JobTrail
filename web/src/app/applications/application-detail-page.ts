@@ -4,6 +4,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatSelectModule } from '@angular/material/select';
@@ -12,7 +13,9 @@ import { CompaniesService, type ContactResponse } from '../companies/companies.s
 import { de } from '../i18n/de';
 import { PackagesPanel } from '../packages/packages-panel';
 import { confirm } from '../shared/confirm-dialog';
-import { formatDate } from '../shared/dates';
+import { formatDate, todayIso } from '../shared/dates';
+import { PageHeader } from '../shared/page-header';
+import { StatusChip } from '../shared/status-chip';
 import { problemMessage } from '../shared/problems';
 import {
   ApplicationsService,
@@ -32,7 +35,13 @@ interface ContactChoice {
   label: string;
 }
 
-/** Everything about one application: details, status, posting and history. */
+const money = new Intl.NumberFormat('de-DE', {
+  style: 'currency',
+  currency: 'EUR',
+  maximumFractionDigits: 0,
+});
+
+/** Everything about one application: history on the left, details, posting and documents on the right. */
 @Component({
   selector: 'app-application-detail-page',
   imports: [
@@ -40,6 +49,7 @@ interface ContactChoice {
     ReactiveFormsModule,
     MatButtonModule,
     MatFormFieldModule,
+    MatIconModule,
     MatInputModule,
     MatMenuModule,
     MatSelectModule,
@@ -48,6 +58,8 @@ interface ContactChoice {
     PostingCard,
     CoverLetterPanel,
     PackagesPanel,
+    PageHeader,
+    StatusChip,
   ],
   templateUrl: './application-detail-page.html',
   styleUrls: ['./detail-sections.scss', './application-detail-page.scss'],
@@ -69,6 +81,8 @@ export class ApplicationDetailPage implements OnInit {
   protected readonly recruiters = signal<ContactChoice[]>([]);
   protected readonly error = signal<string | null>(null);
   protected readonly saved = signal(false);
+  protected readonly editing = signal(false);
+  private readonly today = todayIso();
   protected readonly busy = signal(false);
 
   protected readonly form = new FormGroup({
@@ -105,6 +119,38 @@ export class ApplicationDetailPage implements OnInit {
       return;
     }
     await this.run(() => this.service.update(this.id, this.toInput()), true);
+    if (this.saved()) {
+      this.editing.set(false);
+    }
+  }
+
+  protected startEdit(): void {
+    this.saved.set(false);
+    this.editing.set(true);
+  }
+
+  protected cancelEdit(): void {
+    const application = this.application();
+    if (application) {
+      this.show(application);
+    }
+    this.editing.set(false);
+  }
+
+  protected isOverdue(application: ApplicationResponse): boolean {
+    return !!application.nextStepDue && application.nextStepDue < this.today;
+  }
+
+  protected contactLabel(id: string | null | undefined): string | null {
+    return this.contacts().find((c) => c.id === id)?.label ?? null;
+  }
+
+  protected recruiterLabel(id: string | null | undefined): string | null {
+    return this.recruiters().find((c) => c.id === id)?.label ?? null;
+  }
+
+  protected formatMoney(value: number): string {
+    return money.format(value);
   }
 
   protected async changeStatus(status: ApplicationStatus): Promise<void> {

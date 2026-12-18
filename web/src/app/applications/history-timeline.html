@@ -92,11 +92,25 @@
               <span class="entry-meta">{{ entry.participant }}</span>
             }
             <span class="entry-actions">
-              <button mat-button type="button" class="edit-entry" (click)="startEdit(entry)">
-                {{ t.common.edit }}
+              <button
+                mat-icon-button
+                type="button"
+                class="edit-entry"
+                [attr.aria-label]="t.common.edit"
+                [attr.title]="t.common.edit"
+                (click)="startEdit(entry)"
+              >
+                <mat-icon>edit</mat-icon>
               </button>
-              <button mat-button type="button" class="delete-entry" (click)="remove(entry)">
-                {{ t.common.delete }}
+              <button
+                mat-icon-button
+                type="button"
+                class="delete-entry"
+                [attr.aria-label]="t.common.delete"
+                [attr.title]="t.common.delete"
+                (click)="remove(entry)"
+              >
+                <mat-icon>delete</mat-icon>
               </button>
             </span>
           </div>

@@ -214,6 +214,11 @@ export const de = {
     Internal: 'intern',
   },
   applicationDetail: {
+    moreActions: 'Weitere Aktionen',
+    interest: 'Interesse',
+    appliedOn: 'Beworben am',
+    nextStep: 'Nächster Schritt',
+    notes: 'Notizen',
     changeStatus: 'Status ändern',
     noTransitions: 'Endstatus – kein Wechsel mehr möglich',
     details: 'Details',

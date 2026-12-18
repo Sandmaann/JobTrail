@@ -23,6 +23,8 @@ internal static class AlertMailPrompt
           - title: as written, without gender notes like "(m/w/d)".
           - company: the hiring company as written; null if the mail does not name one.
           - location: place as written; null if none.
+          - remote: the remote or home office share as written ("Remote", "Hybrid", "Homeoffice möglich", "2 Tage
+            Homeoffice"); null if the mail says nothing about it.
           - url: the link that opens this posting; never an unsubscribe, settings, app or tracking-pixel link; null if none.
           - snippet: the short text shown for the posting (salary, teaser, "Homeoffice möglich" …), as written; null if none.
         - Never invent data. Do not list "similar searches", ads for the portal or courses.
@@ -42,10 +44,11 @@ internal static class AlertMailPrompt
                   "title": { "type": "string" },
                   "company": { "type": ["string", "null"] },
                   "location": { "type": ["string", "null"] },
+                  "remote": { "type": ["string", "null"] },
                   "url": { "type": ["string", "null"] },
                   "snippet": { "type": ["string", "null"] }
                 },
-                "required": ["title", "company", "location", "url", "snippet"],
+                "required": ["title", "company", "location", "remote", "url", "snippet"],
                 "additionalProperties": false
               }
             }

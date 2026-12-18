@@ -291,3 +291,8 @@ Short log of decisions: date, question, decision, reason. One entry per decision
 - **Question:** How are postings without a distance from their source (alert mails) checked against the radius, and where do state and distance in the inbox come from?
 - **Decision:** A place list for Germany from GeoNames (`cities500`, CC BY 4.0) is shipped with the app; JobTrail computes the straight-line distance to the nearest place of a posting. Postings that mention remote work are not filtered by place. Licenses that only require attribution are fine; GeoNames is credited in README, docs and the search profile settings.
 - **Reason:** Exact and free of extra AI calls or external services; works for existing postings too.
+
+## 2026-12-18 – Scoring and the radius
+- **Question:** A posting far outside the radius and not fully remote got 72 points. Is that fixed in the free-text AI profile or in JobTrail?
+- **Decision:** In JobTrail: the scoring prompt gets the computed distance and a rule: outside the radius and not fully remote means at most 39 points, with the distance named in the gaps. Hybrid or some home office days are not fully remote.
+- **Reason:** Place and radius are already set in the search profile; the user should not have to repeat them for the AI.

@@ -114,6 +114,7 @@ internal sealed class AlertMailProcessor(IJobTrailDbContext db, IAiClient ai, IP
                 company,
                 Url: url is null ? null : link,
                 Location: location,
+                Remote: Clean(item.Remote),
                 Description: Clean(item.Snippet),
                 RawData: raw,
                 NeedsResearch: true));
@@ -133,5 +134,6 @@ internal sealed class AlertMailProcessor(IJobTrailDbContext db, IAiClient ai, IP
         [property: JsonPropertyName("company")] string? Company,
         [property: JsonPropertyName("location")] string? Location,
         [property: JsonPropertyName("url")] string? Url,
+        [property: JsonPropertyName("remote")] string? Remote,
         [property: JsonPropertyName("snippet")] string? Snippet);
 }

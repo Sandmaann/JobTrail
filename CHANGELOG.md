@@ -5,6 +5,7 @@ What changed in each version, and what you have to do when updating. How to upda
 ## Unreleased
 
 - Distances for postings without one (e.g. from alert mails) from a GeoNames place list, so the radius filter applies to them; the inbox shows state, distance and remote share next to the place
+- Scoring: postings outside the radius that are not fully remote get at most 39 points; alert mails also deliver the remote share
 
 ## 0.9.0 (2026-12-17)
 

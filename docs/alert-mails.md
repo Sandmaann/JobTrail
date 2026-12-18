@@ -6,7 +6,7 @@ Job portals send job alerts by mail. JobTrail can read these mails from a mailbo
 
 1. **Mailbox** (job `FetchAlertMails`, every 30 minutes). The worker reads new mails in a mailbox that exists only for JobTrail.
 2. **Sender check without AI.** Only mails from a sender on the allowlist go on. For a forwarded mail, the original sender in the forwarded header counts ("Von:" / "From:"). All other mails are moved to the folder `JobTrail/Nicht erkannt` and nobody reads them.
-3. **Reading with AI** (limit `JOBTRAIL_MAIL_DAILY_LIMIT`). The AI takes title, company, place, link and the short text of each posting from the mail.
+3. **Reading with AI** (limit `JOBTRAIL_MAIL_DAILY_LIMIT`). The AI takes title, company, place, remote share, link and the short text of each posting from the mail.
    - Mails with postings are moved to `JobTrail/Verarbeitet`.
    - Mails without postings (newsletters, confirmations) are moved to `JobTrail/Nicht erkannt`.
    - Mails above today's limit stay in the mailbox for the next day.

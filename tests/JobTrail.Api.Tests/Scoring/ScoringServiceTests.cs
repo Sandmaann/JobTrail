@@ -1,5 +1,6 @@
 using System.Text.Json;
 using JobTrail.Api.Tests.Ai;
+using JobTrail.Api.Tests.Places;
 using JobTrail.Application.Ai;
 using JobTrail.Application.Budgets;
 using JobTrail.Application.Scoring;
@@ -60,6 +61,46 @@ public sealed class ScoringServiceTests : IAsyncLifetime
         Assert.Contains("Title: Newest", provider.Requests[0].Input);
         Assert.Contains("Company: Muster GmbH", provider.Requests[0].Input);
         Assert.Equal((2, 2, 1), await StatusAsync(dailyLimit: 2));
+    }
+
+    [Theory]
+    [InlineData(30, 35.4, "Distance: about 35 km from the search place, outside the radius of 30 km")]
+    [InlineData(50, 35.4, "Distance: about 35 km from the search place, within the radius of 50 km")]
+    [InlineData(null, 35.4, "Distance: about 35 km from the search place")]
+    public void The_input_names_the_distance_and_the_radius(int? radius, double distance, string line)
+    {
+        var profile = new SearchProfile(new SearchProfileDetails(["Developer"], "Dortmund", radius, [], [], null));
+        var posting = new JobPosting(_companyId, new JobPostingDetails("Developer", "Lüdenscheid"), _time.GetUtcNow(), PostingStatus.New);
+
+        var input = PostingScoringPrompt.BuildInput(profile, posting, "Muster GmbH", distance);
+
+        Assert.Contains("Place: Lüdenscheid\n" + line + "\n", input.ReplaceLineEndings("\n"));
+    }
+
+    [Fact]
+    public void Without_a_known_distance_there_is_no_distance_line_but_the_place_rule_stays()
+    {
+        var profile = new SearchProfile(new SearchProfileDetails(["Developer"], "Dortmund", 30, [], [], null));
+        var posting = new JobPosting(_companyId, new JobPostingDetails("Developer", "Bundesweit"), _time.GetUtcNow(), PostingStatus.New);
+
+        Assert.DoesNotContain("Distance:", PostingScoringPrompt.BuildInput(profile, posting, "Muster GmbH"));
+        Assert.Contains("outside the radius of the search profile and not fully remote, the score is at most 39", PostingScoringPrompt.Instructions.ReplaceLineEndings(" ").Replace("  ", " "));
+    }
+
+    [Fact]
+    public async Task Scoring_sends_the_computed_distance()
+    {
+        await using (var db = _database.CreateContext())
+        {
+            (await db.SearchProfiles.SingleAsync(Ct)).Update(new SearchProfileDetails(["Developer"], "Dortmund", 30, [], [], null));
+            db.JobPostings.Add(new JobPosting(_companyId, new JobPostingDetails("Far away", "Lüdenscheid"), _time.GetUtcNow(), PostingStatus.New));
+            await db.SaveChangesAsync(Ct);
+        }
+
+        var provider = new FakeAiProvider((_, _) => Respond(Answer));
+        await ScoreAsync(provider);
+
+        Assert.Contains("Distance: about 35 km from the search place, outside the radius of 30 km", provider.Requests[0].Input);
     }
 
     [Fact]
@@ -276,6 +317,6 @@ public sealed class ScoringServiceTests : IAsyncLifetime
     private ScoringService Service(JobTrailDbContext db, IAiProvider provider, int dailyLimit = 50, int researchLimit = 20)
     {
         var ai = new AiClient(provider, db, _time, NullLogger<AiClient>.Instance);
-        return new(db, ai, Budgets(db, provider, dailyLimit, researchLimit), _time, NullLogger<ScoringService>.Instance);
+        return new(db, ai, Budgets(db, provider, dailyLimit, researchLimit), TestPlaces.Service, _time, NullLogger<ScoringService>.Instance);
     }
 }

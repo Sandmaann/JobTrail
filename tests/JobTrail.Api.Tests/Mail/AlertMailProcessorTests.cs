@@ -19,7 +19,7 @@ public sealed class AlertMailProcessorTests : IAsyncLifetime
 {
     private const string Alert = """
         {"isJobAlert":true,"portal":"StepStone","postings":[
-          {"title":"Backend Developer","company":"Muster GmbH","location":"Example City",
+          {"title":"Backend Developer","company":"Muster GmbH","location":"Example City","remote":"Hybrid",
            "url":"https://www.stepstone.example/job/123?tk=abc&utm_source=mail","snippet":"60.000–70.000 €, Homeoffice möglich"},
           {"title":"Praktikum Entwicklung","company":"Beispiel AG","location":"Example City","url":null,"snippet":null},
           {"title":"Data Engineer","company":null,"location":null,"url":"https://www.stepstone.example/job/456","snippet":null}
@@ -57,6 +57,7 @@ public sealed class AlertMailProcessorTests : IAsyncLifetime
         var posting = await db.JobPostings.SingleAsync(p => p.Status == PostingStatus.New, Ct);
         Assert.Equal(("Backend Developer", "Example City", "60.000–70.000 €, Homeoffice möglich"), (posting.Title, posting.Location, posting.Description));
         Assert.Equal(PostingDataState.Pending, posting.DataState);
+        Assert.Equal("Hybrid", posting.Remote);
         var sighting = Assert.Single(posting.Sightings);
         Assert.Equal(("E-Mail: StepStone", "https://www.stepstone.example/job/123?tk=abc&utm_source=mail", "https://www.stepstone.example/job/123"),
             (sighting.Source, sighting.Url, sighting.ExternalId));
@@ -65,6 +66,33 @@ public sealed class AlertMailProcessorTests : IAsyncLifetime
         Assert.Contains("Subject: Neue Jobs für dich", provider.Requests[0].Input);
         Assert.Equal("alert-mail", (await db.AiCallLogs.SingleAsync(Ct)).Purpose);
         Assert.All(await db.ActivityEntries.Where(e => e.Area == ActivityArea.Posting).ToListAsync(Ct), e => Assert.Equal(ActivityAction.Fetched, e.Action));
+    }
+
+    [Fact]
+    public async Task Postings_outside_the_radius_are_filtered_by_their_place_unless_they_mention_remote_work()
+    {
+        await using (var db = _database.CreateContext())
+        {
+            (await db.SearchProfiles.SingleAsync(Ct)).Update(new SearchProfileDetails(["Developer"], "Dortmund", 30, [], [], null));
+            await db.SaveChangesAsync(Ct);
+        }
+
+        const string alert = """
+            {"isJobAlert":true,"portal":"XING","postings":[
+              {"title":"Far","company":"Muster GmbH","location":"Lüdenscheid","remote":null,"url":"https://jobs.example.com/far","snippet":null},
+              {"title":"Far remote","company":"Muster GmbH","location":"Lüdenscheid","remote":"Remote","url":"https://jobs.example.com/remote","snippet":null},
+              {"title":"Near","company":"Muster GmbH","location":"Bochum","remote":null,"url":"https://jobs.example.com/near","snippet":null}
+            ]}
+            """;
+
+        await ProcessAsync(Answering(alert), Mail());
+
+        await using var check = _database.CreateContext();
+        var postings = await check.JobPostings.ToDictionaryAsync(p => p.Title, Ct);
+        Assert.Equal(PostingStatus.Dismissed, postings["Far"].Status);
+        Assert.Equal(FilterReason.OutsideRadius, postings["Far"].Filter!.Reason);
+        Assert.Equal(PostingStatus.New, postings["Far remote"].Status);
+        Assert.Equal(PostingStatus.New, postings["Near"].Status);
     }
 
     [Fact]

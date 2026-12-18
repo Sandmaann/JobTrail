@@ -23,6 +23,10 @@ internal static class PostingScoringPrompt
         - reasoning: two or three short sentences on why the posting fits or not.
         - gaps: what the posting asks for that the profile does not show, or what the profile wants that the
           posting does not offer, as a short list in one line separated by "; ". null if there are none.
+        - Place: when the posting is outside the radius of the search profile and not fully remote, the score is at most 39,
+          and the gaps name the distance. "Distance" gives the straight-line distance when it is known; without it, judge
+          the place names yourself. Hybrid work, some home office days or "remote possible" are not fully remote. A posting
+          within the radius, or fully remote, is judged on its content. Without a place in the search profile, skip this rule.
         - Judge only from the given text. Do not invent requirements. A shortened description is not a gap.
         - "Data" says how complete the posting is. With only a short text, judge what is there and do not count missing
           details against the posting; say in the reasoning that the information is incomplete. If the information is
@@ -42,7 +46,11 @@ internal static class PostingScoringPrompt
         }
         """).RootElement;
 
-    public static string BuildInput(SearchProfile profile, JobPosting posting, string companyName)
+    /// <summary>
+    /// The input for one posting. <paramref name="distanceKm"/> is the straight-line distance from the search place to the
+    /// posting, when both places are known.
+    /// </summary>
+    public static string BuildInput(SearchProfile profile, JobPosting posting, string companyName, double? distanceKm = null)
     {
         var text = new StringBuilder();
         text.AppendLine("# Search profile");
@@ -58,6 +66,7 @@ internal static class PostingScoringPrompt
         Line(text, "Title", posting.Title);
         Line(text, "Company", companyName);
         Line(text, "Place", posting.Location);
+        Line(text, "Distance", DistanceLine(profile, distanceKm));
         Line(text, "Remote", posting.Remote);
         Line(text, "Salary", posting.Salary);
         Line(text, "Data", DataLine(posting));
@@ -70,6 +79,22 @@ internal static class PostingScoringPrompt
         }
 
         return text.ToString().TrimEnd();
+    }
+
+    private static string? DistanceLine(SearchProfile profile, double? distanceKm)
+    {
+        if (distanceKm is not { } distance)
+        {
+            return null;
+        }
+
+        var km = (int)Math.Round(distance);
+        return profile.RadiusKm switch
+        {
+            null => $"about {km} km from the search place",
+            { } radius when distance > radius => $"about {km} km from the search place, outside the radius of {radius} km",
+            { } radius => $"about {km} km from the search place, within the radius of {radius} km",
+        };
     }
 
     private static string DataLine(JobPosting posting)

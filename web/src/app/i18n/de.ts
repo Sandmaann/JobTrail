@@ -419,6 +419,8 @@ export const de = {
     aiOff:
       'Die KI ist nicht eingerichtet: Setze JOBTRAIL_AI_CLAUDE_API_KEY in der .env und starte die App neu. Ohne KI werden nur Links mit strukturierten Stellendaten übernommen; manuelles Erfassen geht immer.',
     review: 'Vorschlag prüfen',
+    steps: { source: 'Anzeige einfügen', review: 'Prüfen und speichern' },
+    postingSection: 'Firma und Stelle',
     fromStructuredData: 'Ohne KI aus den strukturierten Daten der Seite übernommen.',
     truncated:
       'Der Text war sehr lang; nur der Anfang wurde ausgewertet. Bitte die Beschreibung prüfen.',
@@ -1107,6 +1109,7 @@ export const de = {
     nextStepDue: 'Fällig am',
     notes: 'Notizen',
     submit: 'Bewerbung anlegen',
+    sections: { company: 'Firma', posting: 'Stellenanzeige', state: 'Stand' },
   },
   wizard: {
     title: 'Einrichtung',

@@ -16,6 +16,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { Router, RouterLink } from '@angular/router';
 import { de } from '../i18n/de';
+import { PageHeader } from '../shared/page-header';
 import { todayIso } from '../shared/dates';
 import { orNull, webUrlPattern } from './form-values';
 import { problemMessage } from '../shared/problems';
@@ -31,6 +32,7 @@ import {
 @Component({
   selector: 'app-new-application-page',
   imports: [
+    PageHeader,
     ReactiveFormsModule,
     MatAutocompleteModule,
     MatButtonModule,

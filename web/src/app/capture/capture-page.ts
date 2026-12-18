@@ -8,7 +8,9 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { Router, RouterLink } from '@angular/router';
+import { MatIconModule } from '@angular/material/icon';
 import { de } from '../i18n/de';
+import { PageHeader } from '../shared/page-header';
 import { todayIso } from '../shared/dates';
 import { problemMessage } from '../shared/problems';
 import { orNull, webUrlPattern } from '../applications/form-values';
@@ -25,6 +27,8 @@ const pasteTextCodes = ['link_not_allowed', 'link_fetch_failed', 'link_no_conten
 @Component({
   selector: 'app-capture-page',
   imports: [
+    MatIconModule,
+    PageHeader,
     ReactiveFormsModule,
     MatButtonModule,
     MatCheckboxModule,

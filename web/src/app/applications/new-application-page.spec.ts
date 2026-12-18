@@ -55,6 +55,21 @@ function sentInput(fake: FakeApiClient): CreateApplicationInput {
 }
 
 describe('NewApplicationPage', () => {
+  it('groups the form into company, posting and state', async () => {
+    const { element } = await render(
+      new FakeApiClient().on('GET', '/api/companies', { status: 200, data: [] }),
+    );
+
+    const headings = [...element.querySelectorAll('.form-section h2')].map((h) =>
+      h.textContent?.replace(/^\d/, '').trim(),
+    );
+    expect(headings).toEqual([
+      de.newApplication.sections.company,
+      de.newApplication.sections.posting,
+      de.newApplication.sections.state,
+    ]);
+  });
+
   it('requires a company and a posting title', async () => {
     const fake = api();
     const { element, submit } = await render(fake);

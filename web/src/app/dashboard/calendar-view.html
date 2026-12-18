@@ -1,0 +1,91 @@
+<div class="head">
+  <h2>{{ title() }}</h2>
+  <div class="row">
+    <button mat-stroked-button type="button" class="today" (click)="goToday()">
+      {{ t.calendar.today }}
+    </button>
+    <button
+      mat-icon-button
+      type="button"
+      class="previous"
+      [attr.aria-label]="t.calendar.previous"
+      (click)="previous()"
+    >
+      <mat-icon>chevron_left</mat-icon>
+    </button>
+    <button
+      mat-icon-button
+      type="button"
+      class="next"
+      [attr.aria-label]="t.calendar.next"
+      (click)="next()"
+    >
+      <mat-icon>chevron_right</mat-icon>
+    </button>
+  </div>
+</div>
+
+@if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
+@if (compact()) {
+  @if (agenda().length === 0) {
+    <p class="muted empty">{{ t.calendar.empty }}</p>
+  } @else {
+    <ol class="agenda">
+      @for (day of agenda(); track day.date) {
+        <li [class.today]="day.date === today">
+          <span class="agenda-date">{{ dayLabel(day.date) }}</span>
+          @for (e of day.entries; track $index) {
+            <a
+              class="agenda-entry"
+              [class]="tone(e)"
+              [routerLink]="['/applications', e.applicationId]"
+            >
+              <mat-icon>{{ icon(e) }}</mat-icon>
+              <span class="text">
+                <strong>{{ e.companyName }}</strong>
+                <span class="muted">{{ kindLabel(e) }}{{ e.text ? ': ' + e.text : '' }}</span>
+              </span>
+            </a>
+          }
+        </li>
+      }
+    </ol>
+  }
+} @else {
+  <div class="grid" role="grid" [attr.aria-label]="title()">
+    @for (name of t.calendar.weekdays; track name) {
+      <div class="weekday" role="columnheader">{{ name }}</div>
+    }
+    @for (d of days(); track d.date) {
+      <div
+        class="day"
+        role="gridcell"
+        [class.outside]="!d.inMonth"
+        [class.today]="d.date === today"
+        [attr.aria-label]="dayLabel(d.date)"
+      >
+        <span class="number">{{ d.day }}</span>
+        @if (byDate().get(d.date); as list) {
+          @for (e of list.slice(0, perDay); track $index) {
+            <a
+              class="entry"
+              [class]="tone(e)"
+              [routerLink]="['/applications', e.applicationId]"
+              [attr.title]="describe(e)"
+              [attr.aria-label]="describe(e)"
+            >
+              <mat-icon>{{ icon(e) }}</mat-icon>
+              <span class="text">{{ e.companyName }}</span>
+            </a>
+          }
+          @if (list.length > perDay) {
+            <span class="more">{{ moreLabel(list.length - perDay) }}</span>
+          }
+        }
+      </div>
+    }
+  </div>
+}

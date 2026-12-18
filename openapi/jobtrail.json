@@ -2379,6 +2379,60 @@
         }
       }
     },
+    "/api/calendar": {
+      "get": {
+        "tags": [
+          "Calendar"
+        ],
+        "summary": "Entries of active applications from `from` to `to` (both inclusive, at most 62 days), ordered by date.",
+        "operationId": "ListCalendar",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CalendarEntry"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/import/preview": {
       "post": {
         "tags": [
@@ -5889,6 +5943,74 @@
         },
         "description": "The running version of JobTrail."
       },
+      "CalendarEntry": {
+        "required": [
+          "date",
+          "kind",
+          "applicationId",
+          "companyName",
+          "title",
+          "status",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/CalendarEntryKind"
+          },
+          "applicationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "companyName": {
+            "type": "string"
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/ApplicationStatus"
+          },
+          "text": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "historyType": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/HistoryEntryType"
+              }
+            ]
+          },
+          "historyEntryId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        },
+        "description": "One entry in the calendar. `HistoryType` and `HistoryEntryId` are set for history entries only; `Text` is\nthe next step or the content of the history entry."
+      },
+      "CalendarEntryKind": {
+        "enum": [
+          "NextStep",
+          "History"
+        ],
+        "description": "What a calendar entry stands for."
+      },
       "CaptureApplicationInput": {
         "type": "object",
         "properties": {
@@ -9084,6 +9206,9 @@
     },
     {
       "name": "Postings"
+    },
+    {
+      "name": "Calendar"
     },
     {
       "name": "Import"

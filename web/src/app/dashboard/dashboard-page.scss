@@ -1,0 +1,130 @@
+// Desktop: open items and the calendar side by side, inbox and statuses below.
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  grid-template-areas:
+    'open calendar'
+    'inbox calendar'
+    'statuses calendar';
+  grid-template-rows: auto auto 1fr;
+  gap: var(--app-space-4);
+  align-items: start;
+
+  > .card {
+    margin: 0;
+  }
+
+  @media (max-width: 1099.98px) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'open inbox'
+      'calendar calendar'
+      'statuses statuses';
+    grid-template-rows: auto;
+  }
+
+  @media (max-width: 699.98px) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'open' 'calendar' 'inbox' 'statuses';
+  }
+}
+
+.open {
+  grid-area: open;
+}
+
+.calendar {
+  grid-area: calendar;
+}
+
+.inbox {
+  grid-area: inbox;
+}
+
+.statuses {
+  grid-area: statuses;
+}
+
+h3 {
+  font: var(--mat-sys-label-large);
+  color: var(--mat-sys-on-surface-variant);
+  margin: var(--app-space-3) 0 var(--app-space-1);
+
+  &:first-of-type {
+    margin-top: 0;
+  }
+
+  &.danger-text {
+    color: var(--mat-sys-error);
+  }
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--app-space-2);
+
+  h2 {
+    font: var(--mat-sys-title-medium);
+    margin: 0;
+  }
+}
+
+.items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: var(--app-space-2);
+    padding: var(--app-space-2) 0;
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  a {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+
+    &:hover .main {
+      color: var(--mat-sys-primary);
+      text-decoration: underline;
+    }
+  }
+
+  .main {
+    font: var(--mat-sys-body-large);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.counts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--app-space-2) var(--app-space-4);
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: var(--app-space-2);
+  }
+
+  .count {
+    font: var(--mat-sys-title-medium);
+  }
+}

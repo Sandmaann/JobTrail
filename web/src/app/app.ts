@@ -12,12 +12,8 @@ import { AuthService } from './auth/auth.service';
 import { de } from './i18n/de';
 import { InboxService } from './inbox/inbox.service';
 import { navGroups, primaryNavItems, secondaryNavGroups } from './nav-items';
+import { compactQuery, mediumQuery } from './shared/breakpoints';
 import { themeModes, ThemeService } from './shared/theme.service';
-
-/** Below this width the side navigation becomes a bottom bar. */
-export const compactQuery = '(max-width: 599.98px)';
-/** Between compact and this width the side navigation starts collapsed. */
-export const mediumQuery = '(max-width: 959.98px)';
 
 const collapsedKey = 'shukatsu.nav-collapsed';
 

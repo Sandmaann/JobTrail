@@ -76,10 +76,14 @@ internal sealed partial class ImapMailbox(IOptions<MailOptions> options) : IMail
         return folder;
     }
 
-    /// <summary>Plain text of a mail: the text part, or the HTML part reduced to text with links kept as "text (url)".</summary>
+    /// <summary>
+    /// Plain text of a mail: the text part, or the HTML part reduced to text with links kept as "text (url)". The HTML part
+    /// wins when only it has links, as in forwarded alerts whose text part lost them.
+    /// </summary>
     internal static string ToText(string? text, string? html)
     {
-        if (!string.IsNullOrWhiteSpace(text))
+        var htmlHasLinks = html is not null && Link().IsMatch(html);
+        if (!string.IsNullOrWhiteSpace(text) && (!htmlHasLinks || WebLink().IsMatch(text)))
         {
             return text.Trim();
         }
@@ -107,6 +111,9 @@ internal sealed partial class ImapMailbox(IOptions<MailOptions> options) : IMail
 
     [GeneratedRegex(@"<a\b[^>]*\bhref\s*=\s*[""'](?<url>https?://[^""']+)[""'][^>]*>(?<text>.*?)</a\s*>", RegexOptions.IgnoreCase | RegexOptions.Singleline)]
     private static partial Regex Link();
+
+    [GeneratedRegex(@"https?://", RegexOptions.IgnoreCase)]
+    private static partial Regex WebLink();
 
     [GeneratedRegex(@"<\s*(br|/p|/div|/tr|/li|/h[1-6]|/table)\b[^>]*>", RegexOptions.IgnoreCase)]
     private static partial Regex Breaks();

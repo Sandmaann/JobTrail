@@ -73,8 +73,17 @@ async function render(fake: FakeApiClient, confirmed = true) {
     element.querySelector<HTMLElement>(selector)!.click();
     await settle();
   };
+  /** Opens the "more actions" menu and returns the entry, or null if it is not offered. */
+  const menuItem = async (selector: string) => {
+    await click('.more-actions');
+    return document.querySelector<HTMLElement>(`.mat-mdc-menu-panel ${selector}`);
+  };
+  const menuClick = async (selector: string) => {
+    (await menuItem(selector))!.click();
+    await settle();
+  };
   const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
-  return { element, settle, click, dialogOpen, navigate };
+  return { element, settle, click, menuItem, menuClick, dialogOpen, navigate };
 }
 
 describe('CompanyDetailPage', () => {
@@ -82,9 +91,8 @@ describe('CompanyDetailPage', () => {
     const { element } = await render(api());
 
     expect(element.querySelector('h1')?.textContent).toContain('Example Software GmbH');
-    expect(element.querySelector<HTMLInputElement>('[formControlName=name]')?.value).toBe(
-      'Example Software GmbH',
-    );
+    expect(element.querySelector('[formControlName=name]')).toBeNull();
+    expect(element.querySelector('.company-data .facts')).not.toBeNull();
     const applicationLink = element.querySelector<HTMLAnchorElement>('.company-applications a')!;
     expect(applicationLink.getAttribute('href')).toBe(`/applications/${applicationId}`);
     expect(element.querySelector('.company-applications')?.textContent).toContain(
@@ -117,6 +125,7 @@ describe('CompanyDetailPage', () => {
     }));
     const { element, settle, click } = await render(fake);
 
+    await click('button.edit');
     const name = element.querySelector<HTMLInputElement>('[formControlName=name]')!;
     name.value = 'Example Software SE';
     name.dispatchEvent(new Event('input'));
@@ -140,12 +149,12 @@ describe('CompanyDetailPage', () => {
 
   it('offers delete only without related data and asks first', async () => {
     const withData = await render(api());
-    expect(withData.element.querySelector('.delete')).toBeNull();
+    expect(await withData.menuItem('.delete')).toBeNull();
     TestBed.resetTestingModule();
 
     const fake = api(sampleCompany(), [], []).on('DELETE', '/api/companies/{id}', { status: 204 });
     const empty = await render(fake);
-    await empty.click('.delete');
+    await empty.menuClick('.delete');
 
     expect(empty.dialogOpen).toHaveBeenCalled();
     expect(fake.calls.some((c) => c.method === 'DELETE')).toBe(true);
@@ -154,9 +163,9 @@ describe('CompanyDetailPage', () => {
 
   it('does not delete when the dialog is cancelled', async () => {
     const fake = api(sampleCompany(), [], []);
-    const { click } = await render(fake, false);
+    const { menuClick } = await render(fake, false);
 
-    await click('.delete');
+    await menuClick('.delete');
 
     expect(fake.calls.some((c) => c.method === 'DELETE')).toBe(false);
   });
@@ -170,11 +179,11 @@ describe('CompanyDetailPage', () => {
       }))
       .on('POST', '/api/companies/{id}/archive', () => ((archived = true), { status: 204 }))
       .on('POST', '/api/companies/{id}/restore', () => ((archived = false), { status: 204 }));
-    const { element, click } = await render(fake);
+    const { element, menuClick } = await render(fake);
 
-    await click('.archive');
+    await menuClick('.archive');
     expect(element.textContent).toContain('Archiviert seit 01.12.2026');
-    await click('.restore');
-    expect(element.querySelector('.archive')).not.toBeNull();
+    await menuClick('.restore');
+    expect(element.querySelector('.archived-note')).toBeNull();
   });
 });

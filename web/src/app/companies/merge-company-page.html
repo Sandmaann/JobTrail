@@ -1,9 +1,9 @@
-<a mat-button [routerLink]="['/companies', id]" class="back">← {{ t.mergeCompany.back }}</a>
-
 @if (target(); as target) {
-  <header class="page-header">
-    <h1>{{ t.mergeCompany.title.replace('{name}', target.name) }}</h1>
-  </header>
+  <app-page-header
+    [heading]="t.mergeCompany.title.replace('{name}', target.name)"
+    [back]="'/companies/' + id"
+    [backLabel]="t.mergeCompany.back"
+  />
   <p class="muted">{{ t.mergeCompany.intro }}</p>
 
   @if (error(); as message) {

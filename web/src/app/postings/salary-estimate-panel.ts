@@ -89,11 +89,15 @@ export function formatSalaryRange(min: number, max: number): string {
   `,
   styles: `
     .salary-panel {
-      margin-bottom: 16px;
+      margin-bottom: var(--app-space-4);
+      padding: var(--app-space-4);
+      border-radius: var(--app-radius);
+      border: 1px solid var(--mat-sys-outline-variant);
+      background: var(--mat-sys-surface-container-low);
     }
     h2 {
-      font-size: 1.1rem;
-      margin: 0 0 8px;
+      font: var(--mat-sys-title-medium);
+      margin: 0 0 var(--app-space-2);
     }
     .range {
       font-size: 1.25rem;

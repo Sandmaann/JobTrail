@@ -1,53 +1,49 @@
-<a class="back" routerLink="/postings">{{ t.postingDetail.back }}</a>
-
 @if (posting(); as p) {
-  <header class="detail-header">
-    <div>
-      <h1>{{ p.title }}</h1>
+  <app-page-header [heading]="p.title" back="/postings" [backLabel]="t.postingDetail.back">
+    <p subtitle class="subtitle">
       @if (companyName(); as name) {
         <a class="company" [routerLink]="['/companies', p.companyId]">{{ name }}</a>
       }
       @if (p.archivedAt) {
-        <span class="tag">{{ t.common.archived }}</span>
+        <span class="chip outline tag">{{ t.common.archived }}</span>
       }
-    </div>
-    <div class="header-actions">
-      <button
-        mat-flat-button
-        type="button"
-        class="create-application"
-        [disabled]="busy()"
-        (click)="createApplication(p)"
-      >
-        {{ t.savedPostings.createApplication }}
-      </button>
-      <button
-        mat-button
-        type="button"
-        class="start-move"
-        [disabled]="busy()"
-        (click)="startMove(p)"
-      >
-        {{ t.postingDetail.move }}
-      </button>
-      <button
-        mat-button
-        type="button"
-        class="archive"
-        [disabled]="busy()"
-        (click)="toggleArchive(p)"
-      >
-        {{ p.archivedAt ? t.common.restore : t.common.archive }}
-      </button>
-    </div>
-  </header>
+    </p>
+    <button
+      mat-stroked-button
+      type="button"
+      class="start-move"
+      [disabled]="busy()"
+      (click)="startMove(p)"
+    >
+      <mat-icon>swap_horiz</mat-icon>{{ t.postingDetail.move }}
+    </button>
+    <button
+      mat-stroked-button
+      type="button"
+      class="archive"
+      [disabled]="busy()"
+      (click)="toggleArchive(p)"
+    >
+      <mat-icon>{{ p.archivedAt ? 'unarchive' : 'archive' }}</mat-icon>
+      {{ p.archivedAt ? t.common.restore : t.common.archive }}
+    </button>
+    <button
+      mat-flat-button
+      type="button"
+      class="create-application"
+      [disabled]="busy()"
+      (click)="createApplication(p)"
+    >
+      <mat-icon>post_add</mat-icon>{{ t.savedPostings.createApplication }}
+    </button>
+  </app-page-header>
 
   @if (error(); as message) {
     <p class="error" role="alert">{{ message }}</p>
   }
 
   @if (p.data.state !== 'NotRequired') {
-    <section class="data-panel">
+    <section class="card data-panel">
       <app-posting-data-badge [data]="p.data" [detailed]="true" />
       @if (p.data.state !== 'Found') {
         <button
@@ -64,7 +60,7 @@
   }
 
   @if (moveTargets(); as targets) {
-    <section class="move-panel">
+    <section class="card move-panel">
       <mat-form-field>
         <mat-label>{{ t.postingDetail.moveTo }}</mat-label>
         <mat-select [formControl]="moveTo">
@@ -89,9 +85,14 @@
     </section>
   }
 
-  <app-salary-estimate-panel [posting]="p" (changed)="posting.set($event)" />
-
-  <app-posting-card [posting]="p" (changed)="posting.set($event)" />
+  <div class="detail-columns">
+    <div class="main-column">
+      <app-posting-card [posting]="p" (changed)="posting.set($event)" />
+    </div>
+    <div class="side-column">
+      <app-salary-estimate-panel [posting]="p" (changed)="posting.set($event)" />
+    </div>
+  </div>
 } @else if (error(); as message) {
   <p class="error" role="alert">{{ message }}</p>
 } @else {

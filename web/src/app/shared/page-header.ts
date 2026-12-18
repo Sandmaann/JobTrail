@@ -42,5 +42,5 @@ import { de } from '../i18n/de';
 export class PageHeader {
   readonly heading = input.required<string>();
   readonly back = input<string | readonly unknown[] | null>(null);
-  readonly backLabel = input(de.common.back);
+  readonly backLabel = input<string>(de.common.back);
 }

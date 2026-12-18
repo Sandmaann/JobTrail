@@ -3,7 +3,8 @@
 }
 
 .other {
-  min-width: 320px;
+  width: var(--app-field-wide);
+  max-width: 100%;
 }
 
 .compare {

@@ -53,3 +53,137 @@
     border: 1px dashed var(--mat-sys-outline);
   }
 }
+
+// Tables of list pages (applications, companies, saved postings, logs)
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    text-align: left;
+    padding: var(--app-space-2) var(--app-space-3);
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+    vertical-align: middle;
+  }
+
+  th {
+    font: var(--mat-sys-label-large);
+    color: var(--mat-sys-on-surface-variant);
+    white-space: nowrap;
+  }
+
+  tbody tr:hover td {
+    background: var(--mat-sys-surface-container-low);
+  }
+
+  tr.archived td {
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  td.actions-cell {
+    text-align: right;
+    white-space: nowrap;
+  }
+}
+
+// Cards instead of table rows on phones
+.list-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-2);
+
+  > li {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: var(--app-space-3);
+    border-radius: var(--app-radius);
+    border: 1px solid var(--mat-sys-outline-variant);
+    background: var(--mat-sys-surface-container-low);
+
+    &.archived {
+      opacity: 0.7;
+    }
+  }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--app-space-2);
+  }
+
+  .card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    margin: 0 calc(var(--app-space-2) * -1) calc(var(--app-space-2) * -1) 0;
+  }
+}
+
+// Search and toggles above a list
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--app-space-2) var(--app-space-4);
+  margin-bottom: var(--app-space-3);
+
+  .search-field {
+    width: var(--app-field-medium);
+  }
+
+  .count {
+    margin-left: auto;
+    font: var(--mat-sys-body-small);
+  }
+
+  @media (max-width: 599.98px) {
+    .search-field {
+      width: 100%;
+    }
+  }
+}
+
+.archived-note {
+  padding: var(--app-space-2) var(--app-space-4);
+  border-radius: var(--app-radius-small);
+  background-color: var(--mat-sys-surface-container-high);
+}
+
+// Two columns on wide screens (main 7/12, side 5/12), one below 1100px
+.detail-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: var(--app-space-4);
+  align-items: start;
+
+  @media (max-width: 1099.98px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
+.stars {
+  white-space: nowrap;
+
+  .star {
+    color: var(--mat-sys-outline-variant);
+
+    &.on {
+      color: var(--mat-sys-primary);
+    }
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}

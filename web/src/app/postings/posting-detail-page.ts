@@ -3,9 +3,11 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { de } from '../i18n/de';
+import { PageHeader } from '../shared/page-header';
 import { problemMessage } from '../shared/problems';
 import { PostingCard } from '../applications/posting-card';
 import type { JobPostingResponse } from '../applications/applications.service';
@@ -24,7 +26,9 @@ import { SalaryEstimatePanel } from './salary-estimate-panel';
   imports: [
     MatButtonModule,
     MatFormFieldModule,
+    MatIconModule,
     MatSelectModule,
+    PageHeader,
     PostingCard,
     PostingDataBadge,
     ReactiveFormsModule,
@@ -32,7 +36,7 @@ import { SalaryEstimatePanel } from './salary-estimate-panel';
     SalaryEstimatePanel,
   ],
   templateUrl: './posting-detail-page.html',
-  styleUrls: ['../applications/application-detail-page.scss', './posting-detail-page.scss'],
+  styleUrls: ['../applications/detail-sections.scss', './posting-detail-page.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PostingDetailPage implements OnInit {

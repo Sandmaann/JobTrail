@@ -11,12 +11,17 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApplicationsService, type ApplicationSummary } from '../applications/applications.service';
 import { orNull, webUrlPattern } from '../applications/form-values';
 import { de } from '../i18n/de';
+import { PageHeader } from '../shared/page-header';
+import { StatusChip } from '../shared/status-chip';
+import { Stars } from '../shared/stars';
 import { confirm } from '../shared/confirm-dialog';
 import { formatDate } from '../shared/dates';
 import { problemMessage } from '../shared/problems';
@@ -37,16 +42,18 @@ import { ContactsCard } from './contacts-card';
     ReactiveFormsModule,
     MatButtonModule,
     MatFormFieldModule,
+    MatIconModule,
     MatInputModule,
+    MatMenuModule,
+    PageHeader,
+    Stars,
+    StatusChip,
     MatSelectModule,
     RouterLink,
     ContactsCard,
   ],
   templateUrl: './company-detail-page.html',
-  styleUrls: [
-    '../applications/detail-sections.scss',
-    '../applications/application-detail-page.scss',
-  ],
+  styleUrls: ['../applications/detail-sections.scss', './company-detail-page.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CompanyDetailPage implements OnInit {
@@ -66,6 +73,7 @@ export class CompanyDetailPage implements OnInit {
   protected readonly postings = signal<JobPostingSummary[]>([]);
   protected readonly error = signal<string | null>(null);
   protected readonly saved = signal(false);
+  protected readonly editing = signal(false);
   protected readonly busy = signal(false);
 
   /** The API refuses to delete companies with related data; only offer it when there is none. */
@@ -132,9 +140,23 @@ export class CompanyDetailPage implements OnInit {
     if (result.ok) {
       this.show(result.data);
       this.saved.set(true);
+      this.editing.set(false);
     } else {
       this.error.set(problemMessage(result.error));
     }
+  }
+
+  protected startEdit(): void {
+    this.saved.set(false);
+    this.editing.set(true);
+  }
+
+  protected cancelEdit(): void {
+    const company = this.company();
+    if (company) {
+      this.show(company);
+    }
+    this.editing.set(false);
   }
 
   protected async archive(): Promise<void> {

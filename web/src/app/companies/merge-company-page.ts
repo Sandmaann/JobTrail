@@ -5,10 +5,11 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatSelectModule } from '@angular/material/select';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ApplicationsService } from '../applications/applications.service';
 import { de } from '../i18n/de';
 import { confirm } from '../shared/confirm-dialog';
+import { PageHeader } from '../shared/page-header';
 import { problemMessage } from '../shared/problems';
 import { CompaniesService, type CompanyResponse, type CompanySummary } from './companies.service';
 import {
@@ -35,12 +36,12 @@ interface OtherCompany {
 @Component({
   selector: 'app-merge-company-page',
   imports: [
+    PageHeader,
     ReactiveFormsModule,
     MatButtonModule,
     MatFormFieldModule,
     MatRadioModule,
     MatSelectModule,
-    RouterLink,
   ],
   templateUrl: './merge-company-page.html',
   styleUrl: './merge-company-page.scss',

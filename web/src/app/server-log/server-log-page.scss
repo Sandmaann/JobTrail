@@ -1,17 +1,3 @@
-@use '../applications/applications-page';
-
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.category-field {
-  min-width: 320px;
-}
-
 .muted {
   color: var(--mat-sys-on-surface-variant);
 }

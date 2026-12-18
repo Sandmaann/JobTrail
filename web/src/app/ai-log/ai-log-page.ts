@@ -15,6 +15,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { RouterLink } from '@angular/router';
 import { de } from '../i18n/de';
+import { EmptyState } from '../shared/empty-state';
 import { confirm } from '../shared/confirm-dialog';
 import { problemMessage } from '../shared/problems';
 import {
@@ -30,6 +31,7 @@ const pageSize = 50;
 @Component({
   selector: 'app-ai-log-page',
   imports: [
+    EmptyState,
     DatePipe,
     DecimalPipe,
     ReactiveFormsModule,

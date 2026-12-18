@@ -1,4 +1,4 @@
-<h1>{{ t.import.title }}</h1>
+<app-page-header [heading]="t.import.title" />
 
 @if (result(); as r) {
   <section class="done">
@@ -16,23 +16,25 @@
 } @else {
   <p class="intro">{{ t.import.intro }}</p>
 
-  <div class="files">
-    <label class="file">
+  <div class="files card">
+    <label class="file" [class.chosen]="!!applicationsFile()">
+      <mat-icon aria-hidden="true">{{ applicationsFile() ? 'task' : 'upload_file' }}</mat-icon>
       <span class="file-label">{{ t.import.applicationsFile }}</span>
       <input
         type="file"
         accept=".csv,text/csv"
-        class="applications-file"
+        class="applications-file visually-hidden"
         (change)="chooseFile('applications', $event)"
       />
       <span class="file-name">{{ applicationsFile()?.name ?? t.import.noFile }}</span>
     </label>
-    <label class="file">
+    <label class="file" [class.chosen]="!!historyFile()">
+      <mat-icon aria-hidden="true">{{ historyFile() ? 'task' : 'upload_file' }}</mat-icon>
       <span class="file-label">{{ t.import.historyFile }}</span>
       <input
         type="file"
         accept=".csv,text/csv"
-        class="history-file"
+        class="history-file visually-hidden"
         (change)="chooseFile('history', $event)"
       />
       <span class="file-name">{{ historyFile()?.name ?? t.import.noFile }}</span>
@@ -99,87 +101,36 @@
 
     <section>
       <h2>{{ t.import.applications }}</h2>
-      <table class="applications import-applications">
-        <thead>
-          <tr>
-            <th>{{ t.import.row }}</th>
-            <th>{{ t.import.company }}</th>
-            <th>{{ t.import.title_ }}</th>
-            <th>{{ t.import.status }}</th>
-            <th>{{ t.import.appliedOn }}</th>
-            <th>{{ t.import.action }}</th>
-            <th>{{ t.import.notes }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of p.applications; track row.row) {
-            <tr [class]="'action-' + row.action">
-              <td>{{ row.row }}</td>
-              <td>
-                {{ row.company }}
-                @if (row.newCompany) {
-                  <span class="tag">{{ t.import.newCompany }}</span>
-                }
-              </td>
-              <td>{{ row.title ?? '' }}</td>
-              <td>
-                {{ row.mappedStatus ? t.applicationStatus[row.mappedStatus] : (row.status ?? '') }}
-              </td>
-              <td>{{ formatDate(row.appliedOn) }}</td>
-              <td>{{ t.import.actions[row.action] }}</td>
-              <td>
-                @for (problem of row.problems; track $index) {
-                  <div class="problem">{{ problemText(problem) }}</div>
-                }
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </section>
-
-    @if (p.history.length > 0) {
-      <section>
-        <h2>{{ t.import.history }}</h2>
-        <table class="applications import-history">
+      <div class="table-scroll">
+        <table class="data-table import-applications">
           <thead>
             <tr>
               <th>{{ t.import.row }}</th>
-              <th>{{ t.import.date }}</th>
               <th>{{ t.import.company }}</th>
-              <th>{{ t.import.type }}</th>
-              <th>{{ t.import.application }}</th>
+              <th>{{ t.import.title_ }}</th>
+              <th>{{ t.import.status }}</th>
+              <th>{{ t.import.appliedOn }}</th>
               <th>{{ t.import.action }}</th>
               <th>{{ t.import.notes }}</th>
             </tr>
           </thead>
           <tbody>
-            @for (row of p.history; track row.row) {
+            @for (row of p.applications; track row.row) {
               <tr [class]="'action-' + row.action">
                 <td>{{ row.row }}</td>
-                <td>{{ formatDate(row.date) }}</td>
-                <td>{{ row.company }}</td>
-                <td>{{ row.mappedType ? t.historyType[row.mappedType] : (row.type ?? '') }}</td>
                 <td>
-                  @if (row.candidateRows.length > 1) {
-                    <mat-form-field class="assignment" subscriptSizing="dynamic">
-                      <mat-label>{{ t.import.chooseApplication }}</mat-label>
-                      <mat-select
-                        [value]="assignedValue(row)"
-                        (valueChange)="assign(row.row, $event)"
-                      >
-                        @for (candidate of row.candidateRows; track candidate) {
-                          <mat-option [value]="candidate">{{
-                            rowLabels().get(candidate)
-                          }}</mat-option>
-                        }
-                        <mat-option [value]="null">{{ t.import.skipEntry }}</mat-option>
-                      </mat-select>
-                    </mat-form-field>
-                  } @else if (row.applicationRow) {
-                    {{ t.import.row }} {{ row.applicationRow }}
+                  {{ row.company }}
+                  @if (row.newCompany) {
+                    <span class="tag">{{ t.import.newCompany }}</span>
                   }
                 </td>
+                <td>{{ row.title ?? '' }}</td>
+                <td>
+                  {{
+                    row.mappedStatus ? t.applicationStatus[row.mappedStatus] : (row.status ?? '')
+                  }}
+                </td>
+                <td>{{ formatDate(row.appliedOn) }}</td>
                 <td>{{ t.import.actions[row.action] }}</td>
                 <td>
                   @for (problem of row.problems; track $index) {
@@ -190,6 +141,63 @@
             }
           </tbody>
         </table>
+      </div>
+    </section>
+
+    @if (p.history.length > 0) {
+      <section>
+        <h2>{{ t.import.history }}</h2>
+        <div class="table-scroll">
+          <table class="data-table import-history">
+            <thead>
+              <tr>
+                <th>{{ t.import.row }}</th>
+                <th>{{ t.import.date }}</th>
+                <th>{{ t.import.company }}</th>
+                <th>{{ t.import.type }}</th>
+                <th>{{ t.import.application }}</th>
+                <th>{{ t.import.action }}</th>
+                <th>{{ t.import.notes }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of p.history; track row.row) {
+                <tr [class]="'action-' + row.action">
+                  <td>{{ row.row }}</td>
+                  <td>{{ formatDate(row.date) }}</td>
+                  <td>{{ row.company }}</td>
+                  <td>{{ row.mappedType ? t.historyType[row.mappedType] : (row.type ?? '') }}</td>
+                  <td>
+                    @if (row.candidateRows.length > 1) {
+                      <mat-form-field class="assignment" subscriptSizing="dynamic">
+                        <mat-label>{{ t.import.chooseApplication }}</mat-label>
+                        <mat-select
+                          [value]="assignedValue(row)"
+                          (valueChange)="assign(row.row, $event)"
+                        >
+                          @for (candidate of row.candidateRows; track candidate) {
+                            <mat-option [value]="candidate">{{
+                              rowLabels().get(candidate)
+                            }}</mat-option>
+                          }
+                          <mat-option [value]="null">{{ t.import.skipEntry }}</mat-option>
+                        </mat-select>
+                      </mat-form-field>
+                    } @else if (row.applicationRow) {
+                      {{ t.import.row }} {{ row.applicationRow }}
+                    }
+                  </td>
+                  <td>{{ t.import.actions[row.action] }}</td>
+                  <td>
+                    @for (problem of row.problems; track $index) {
+                      <div class="problem">{{ problemText(problem) }}</div>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
       </section>
     }
 

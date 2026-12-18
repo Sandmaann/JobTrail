@@ -15,7 +15,7 @@
   <p class="muted retention">{{ retentionText() }}</p>
 }
 
-<form class="filters" [formGroup]="filters" (ngSubmit)="applyFilters()" novalidate>
+<form class="filters filter-bar" [formGroup]="filters" (ngSubmit)="applyFilters()" novalidate>
   <mat-form-field subscriptSizing="dynamic">
     <mat-label>{{ t.aiLog.filters.purpose }}</mat-label>
     <mat-select formControlName="purpose">
@@ -51,54 +51,56 @@
 
 @if (page(); as p) {
   @if (p.items.length === 0) {
-    <p class="empty">{{ t.aiLog.empty }}</p>
+    <app-empty-state class="empty" icon="smart_toy" [message]="t.aiLog.empty" />
   } @else {
-    <table class="applications">
-      <thead>
-        <tr>
-          <th>{{ t.aiLog.columns.time }}</th>
-          <th>{{ t.aiLog.columns.purpose }}</th>
-          <th>{{ t.aiLog.columns.related }}</th>
-          <th>{{ t.aiLog.columns.model }}</th>
-          <th class="number">{{ t.aiLog.columns.duration }}</th>
-          <th class="number">{{ t.aiLog.columns.tokens }}</th>
-          <th class="number">{{ t.aiLog.columns.cost }}</th>
-          <th>{{ t.aiLog.columns.result }}</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (item of p.items; track item.id) {
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
           <tr>
-            <td>
-              <a [routerLink]="['/ai-log', item.id]">{{
-                item.createdAt | date: 'dd.MM.yyyy HH:mm:ss'
-              }}</a>
-            </td>
-            <td>{{ purposeLabel(item.purpose) }}</td>
-            <td>
-              @if (relatedLink(item.relatedEntityType, item.relatedEntityId); as link) {
-                <a [routerLink]="link">{{ t.aiLog.openRelated }}</a>
-              }
-            </td>
-            <td>{{ item.model }}</td>
-            <td class="number">{{ item.durationMs / 1000 | number: '1.1-1' }} s</td>
-            <td class="number">{{ tokens(item) }}</td>
-            <td class="number">
-              @if (item.estimatedCostUsd !== null && item.estimatedCostUsd !== undefined) {
-                {{ item.estimatedCostUsd | number: '1.4-4' }} $
-              }
-            </td>
-            <td>
-              @if (item.succeeded) {
-                <span class="ok">{{ t.aiLog.ok }}</span>
-              } @else {
-                <span class="failed">{{ t.aiLog.failed }}</span>
-              }
-            </td>
+            <th>{{ t.aiLog.columns.time }}</th>
+            <th>{{ t.aiLog.columns.purpose }}</th>
+            <th>{{ t.aiLog.columns.related }}</th>
+            <th>{{ t.aiLog.columns.model }}</th>
+            <th class="number">{{ t.aiLog.columns.duration }}</th>
+            <th class="number">{{ t.aiLog.columns.tokens }}</th>
+            <th class="number">{{ t.aiLog.columns.cost }}</th>
+            <th>{{ t.aiLog.columns.result }}</th>
           </tr>
-        }
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          @for (item of p.items; track item.id) {
+            <tr>
+              <td>
+                <a [routerLink]="['/ai-log', item.id]">{{
+                  item.createdAt | date: 'dd.MM.yyyy HH:mm:ss'
+                }}</a>
+              </td>
+              <td>{{ purposeLabel(item.purpose) }}</td>
+              <td>
+                @if (relatedLink(item.relatedEntityType, item.relatedEntityId); as link) {
+                  <a [routerLink]="link">{{ t.aiLog.openRelated }}</a>
+                }
+              </td>
+              <td>{{ item.model }}</td>
+              <td class="number">{{ item.durationMs / 1000 | number: '1.1-1' }} s</td>
+              <td class="number">{{ tokens(item) }}</td>
+              <td class="number">
+                @if (item.estimatedCostUsd !== null && item.estimatedCostUsd !== undefined) {
+                  {{ item.estimatedCostUsd | number: '1.4-4' }} $
+                }
+              </td>
+              <td>
+                @if (item.succeeded) {
+                  <span class="ok">{{ t.aiLog.ok }}</span>
+                } @else {
+                  <span class="failed">{{ t.aiLog.failed }}</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
 
     @if (pageCount() > 1) {
       <nav class="pager">

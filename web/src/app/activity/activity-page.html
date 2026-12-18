@@ -6,8 +6,8 @@
   <p class="muted retention">{{ retentionText() }}</p>
 }
 
-<form class="filters" [formGroup]="filters" (ngSubmit)="applyFilters()" novalidate>
-  <mat-form-field subscriptSizing="dynamic">
+<form class="filters filter-bar" [formGroup]="filters" (ngSubmit)="applyFilters()" novalidate>
+  <mat-form-field subscriptSizing="dynamic" class="wide-filter">
     <mat-label>{{ t.activity.filters.search }}</mat-label>
     <input matInput formControlName="search" />
   </mat-form-field>
@@ -47,9 +47,11 @@
 
 @if (page(); as p) {
   @if (p.items.length === 0) {
-    <p class="empty">{{ t.activity.empty }}</p>
+    <app-empty-state class="empty" icon="history" [message]="t.activity.empty" />
   } @else {
-    <app-activity-table [items]="p.items" />
+    <div class="table-scroll">
+      <app-activity-table [items]="p.items" />
+    </div>
     @if (pageCount() > 1) {
       <nav class="pager">
         <button

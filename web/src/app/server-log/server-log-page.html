@@ -15,7 +15,7 @@
   <p class="muted intro">{{ introText() }}</p>
 }
 
-<form class="filters" [formGroup]="filters" novalidate>
+<form class="filters filter-bar" [formGroup]="filters" novalidate>
   <mat-form-field subscriptSizing="dynamic">
     <mat-label>{{ t.serverLog.filters.minLevel }}</mat-label>
     <mat-select formControlName="minLevel" class="min-level" (selectionChange)="applyFilters()">
@@ -31,7 +31,7 @@
       <mat-option value="Worker">{{ t.serverLog.sources.Worker }}</mat-option>
     </mat-select>
   </mat-form-field>
-  <mat-form-field subscriptSizing="dynamic" class="category-field">
+  <mat-form-field subscriptSizing="dynamic" class="category-field wide-filter">
     <mat-label>{{ t.serverLog.filters.category }}</mat-label>
     <mat-select formControlName="category" class="category" (selectionChange)="applyFilters()">
       <mat-option [value]="null">{{ t.serverLog.filters.all }}</mat-option>
@@ -48,60 +48,62 @@
 
 @if (page(); as p) {
   @if (p.items.length === 0) {
-    <p class="empty">{{ t.serverLog.empty }}</p>
+    <app-empty-state class="empty" icon="terminal" [message]="t.serverLog.empty" />
   } @else {
-    <table class="applications">
-      <thead>
-        <tr>
-          <th>{{ t.serverLog.columns.time }}</th>
-          <th>{{ t.serverLog.columns.level }}</th>
-          <th>{{ t.serverLog.columns.source }}</th>
-          <th>{{ t.serverLog.columns.category }}</th>
-          <th>{{ t.serverLog.columns.message }}</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (item of p.items; track item.id) {
-          <tr class="entry" [class]="'level-' + item.level">
-            <td class="time">{{ item.createdAt | date: 'dd.MM.yyyy HH:mm:ss' }}</td>
-            <td class="level">{{ t.serverLog.levels[item.level] }}</td>
-            <td>{{ t.serverLog.sources[item.source] }}</td>
-            <td [title]="item.category">{{ shortCategory(item.category) }}</td>
-            <td class="message">{{ item.message }}</td>
-            <td>
-              <button mat-button type="button" class="toggle" (click)="toggle(item.id)">
-                {{ open().has(item.id) ? t.serverLog.hideDetails : t.serverLog.details }}
-              </button>
-            </td>
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>{{ t.serverLog.columns.time }}</th>
+            <th>{{ t.serverLog.columns.level }}</th>
+            <th>{{ t.serverLog.columns.source }}</th>
+            <th>{{ t.serverLog.columns.category }}</th>
+            <th>{{ t.serverLog.columns.message }}</th>
+            <th></th>
           </tr>
-          @if (open().has(item.id)) {
-            <tr class="details">
-              <td colspan="6">
-                <p class="category-full">{{ item.category }}</p>
-                @if (item.template) {
-                  <h3>{{ t.serverLog.template }}</h3>
-                  <code>{{ item.template }}</code>
-                }
-                @if (item.properties) {
-                  <h3>{{ t.serverLog.properties }}</h3>
-                  <dl>
-                    @for (entry of item.properties | keyvalue; track entry.key) {
-                      <dt>{{ entry.key }}</dt>
-                      <dd>{{ entry.value }}</dd>
-                    }
-                  </dl>
-                }
-                @if (item.exception) {
-                  <h3>{{ t.serverLog.exception }}</h3>
-                  <pre class="exception">{{ item.exception }}</pre>
-                }
+        </thead>
+        <tbody>
+          @for (item of p.items; track item.id) {
+            <tr class="entry" [class]="'level-' + item.level">
+              <td class="time">{{ item.createdAt | date: 'dd.MM.yyyy HH:mm:ss' }}</td>
+              <td class="level">{{ t.serverLog.levels[item.level] }}</td>
+              <td>{{ t.serverLog.sources[item.source] }}</td>
+              <td [title]="item.category">{{ shortCategory(item.category) }}</td>
+              <td class="message">{{ item.message }}</td>
+              <td>
+                <button mat-button type="button" class="toggle" (click)="toggle(item.id)">
+                  {{ open().has(item.id) ? t.serverLog.hideDetails : t.serverLog.details }}
+                </button>
               </td>
             </tr>
+            @if (open().has(item.id)) {
+              <tr class="details">
+                <td colspan="6">
+                  <p class="category-full">{{ item.category }}</p>
+                  @if (item.template) {
+                    <h3>{{ t.serverLog.template }}</h3>
+                    <code>{{ item.template }}</code>
+                  }
+                  @if (item.properties) {
+                    <h3>{{ t.serverLog.properties }}</h3>
+                    <dl>
+                      @for (entry of item.properties | keyvalue; track entry.key) {
+                        <dt>{{ entry.key }}</dt>
+                        <dd>{{ entry.value }}</dd>
+                      }
+                    </dl>
+                  }
+                  @if (item.exception) {
+                    <h3>{{ t.serverLog.exception }}</h3>
+                    <pre class="exception">{{ item.exception }}</pre>
+                  }
+                </td>
+              </tr>
+            }
           }
-        }
-      </tbody>
-    </table>
+        </tbody>
+      </table>
+    </div>
 
     @if (pageCount() > 1) {
       <nav class="pager">

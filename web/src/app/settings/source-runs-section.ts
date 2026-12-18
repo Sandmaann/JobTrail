@@ -19,7 +19,7 @@ import { SourceRunsService, type FetchRunSummary } from './source-runs.service';
         @if (list.length === 0) {
           <p class="empty">{{ t.settings.sources.empty }}</p>
         } @else {
-          <table class="applications">
+          <table class="data-table">
             <thead>
               <tr>
                 <th>{{ t.settings.sources.columns.source }}</th>

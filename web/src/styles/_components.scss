@@ -187,3 +187,40 @@
   overflow: hidden;
   clip: rect(0 0 0 0);
 }
+
+// Filters above a log or list: fields of one compact width, two per row on phones
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--app-space-2) var(--app-space-3);
+  margin-bottom: var(--app-space-4);
+
+  > mat-form-field {
+    width: 180px;
+  }
+
+  > mat-form-field.wide-filter {
+    width: var(--app-field-medium);
+  }
+
+  @media (max-width: 599.98px) {
+    > mat-form-field {
+      width: calc(50% - var(--app-space-3) / 2);
+    }
+
+    > mat-form-field.wide-filter {
+      width: 100%;
+    }
+  }
+}
+
+// Wide tables scroll sideways inside their container on small screens
+.table-scroll {
+  overflow-x: auto;
+
+  // keep columns readable; the container scrolls instead of squeezing them
+  > .data-table {
+    min-width: 640px;
+  }
+}

@@ -4,7 +4,9 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { RouterLink } from '@angular/router';
 import { applicationStatuses, type ApplicationStatus } from '../applications/applications.service';
+import { MatIconModule } from '@angular/material/icon';
 import { de } from '../i18n/de';
+import { PageHeader } from '../shared/page-header';
 import { formatDate } from '../shared/dates';
 import { problemMessage } from '../shared/problems';
 import {
@@ -22,9 +24,16 @@ type SummaryKey = keyof ImportSummary;
 /** Import of the spreadsheet tracker: choose files → preview with decisions → import. */
 @Component({
   selector: 'app-import-page',
-  imports: [MatButtonModule, MatFormFieldModule, MatSelectModule, RouterLink],
+  imports: [
+    MatIconModule,
+    PageHeader,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatSelectModule,
+    RouterLink,
+  ],
   templateUrl: './import-page.html',
-  styleUrls: ['../applications/applications-page.scss', './import-page.scss'],
+  styleUrl: './import-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ImportPage {

@@ -27,6 +27,12 @@ async function render(api: FakeApiClient) {
 }
 
 describe('LoginPage', () => {
+  it('shows the app name above the form', async () => {
+    const { element } = await render(configuredInstallation(false));
+
+    expect(element.querySelector('.brand')?.textContent?.trim()).toBe(de.app.name);
+  });
+
   it('does not call the API with an invalid form', async () => {
     const api = configuredInstallation(false);
     const { element, submit } = await render(api);

@@ -1,6 +1,12 @@
-// Angular Material theme (Material 3). No web fonts are loaded from external
-// services; the system font stack is used instead.
+// Angular Material theme (Material 3) with a pastel steel-blue palette.
+// No web fonts are loaded from external services: text uses the system font
+// stack, icons come from the locally bundled Material Symbols font.
 @use '@angular/material' as mat;
+@use 'material-symbols/outlined';
+@use 'styles/theme-colors' as colors;
+@use 'styles/tokens';
+@use 'styles/layout';
+@use 'styles/components';
 
 $font-family:
   Roboto,
@@ -13,26 +19,53 @@ $font-family:
 
 html {
   height: 100%;
+  // light-dark() tokens: the browser picks the scheme; ThemeService overrides it
+  color-scheme: light dark;
   @include mat.theme(
     (
       color: (
-        primary: mat.$azure-palette,
-        tertiary: mat.$blue-palette,
+        primary: colors.$primary-palette,
+        tertiary: colors.$tertiary-palette,
+        theme-type: color-scheme,
       ),
       typography: (
         plain-family: $font-family,
         brand-family: $font-family,
       ),
-      density: 0,
+      density: -2,
     )
   );
+
+  &.theme-light {
+    color-scheme: light;
+  }
+
+  &.theme-dark {
+    color-scheme: dark;
+  }
 }
 
 body {
-  color-scheme: light;
   background-color: var(--mat-sys-surface);
   color: var(--mat-sys-on-surface);
   font: var(--mat-sys-body-medium);
   margin: 0;
   height: 100%;
+}
+
+a {
+  color: var(--mat-sys-primary);
+}
+
+h1 {
+  font: var(--mat-sys-headline-small);
+  margin: 0;
+}
+
+.material-symbols-outlined {
+  font-variation-settings:
+    'FILL' 0,
+    'wght' 400,
+    'GRAD' 0,
+    'opsz' 24;
 }

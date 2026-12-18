@@ -18,6 +18,20 @@ export const de = {
     documents: 'Dokumente',
     settings: 'Einstellungen',
   },
+  theme: {
+    label: 'Darstellung',
+    light: 'Hell',
+    dark: 'Dunkel',
+    system: 'Wie System',
+  },
+  place: {
+    distance: '{km} km',
+    remote: 'Remote: {remote}',
+  },
+  score: {
+    label: 'Bewertung {value} von 100',
+    unscored: 'ohne Bewertung',
+  },
   common: {
     save: 'Speichern',
     cancel: 'Abbrechen',

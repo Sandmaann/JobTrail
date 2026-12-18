@@ -13,28 +13,28 @@
 
 // "Not researched yet" is dashed and grey, so it never looks like a result.
 .data-state-Pending {
-  color: rgba(0, 0, 0, 0.6);
-  border: 1px dashed rgba(0, 0, 0, 0.4);
+  color: var(--mat-sys-on-surface-variant);
+  border: 1px dashed var(--mat-sys-outline);
 }
 
 .data-state-Found {
-  color: #1b5e20;
-  background: #e8f5e9;
+  color: var(--app-success);
+  background: var(--app-success-container);
 }
 
 .data-state-NotFound {
-  color: #5d4037;
-  background: #fff3e0;
+  color: var(--app-warning);
+  background: var(--app-warning-container);
 }
 
 .data-state-Contradictory {
-  color: #b71c1c;
-  background: #ffebee;
+  color: var(--mat-sys-on-error-container);
+  background: var(--mat-sys-error-container);
 }
 
 .data-note {
   margin-left: 8px;
-  color: rgba(0, 0, 0, 0.6);
+  color: var(--mat-sys-on-surface-variant);
   font-size: 0.85rem;
 }
 
@@ -42,7 +42,7 @@ p.data-note,
 .data-hint,
 .data-date {
   margin: 4px 0 0;
-  color: rgba(0, 0, 0, 0.6);
+  color: var(--mat-sys-on-surface-variant);
 }
 
 p.data-note {

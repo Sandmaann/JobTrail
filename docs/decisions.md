@@ -296,3 +296,8 @@ Short log of decisions: date, question, decision, reason. One entry per decision
 - **Question:** A posting far outside the radius and not fully remote got 72 points. Is that fixed in the free-text AI profile or in JobTrail?
 - **Decision:** In JobTrail: the scoring prompt gets the computed distance and a rule: outside the radius and not fully remote means at most 39 points, with the distance named in the gaps. Hybrid or some home office days are not fully remote.
 - **Reason:** Place and radius are already set in the search profile; the user should not have to repeat them for the AI.
+
+## 2026-12-18 – UI overhaul
+- **Question:** How should the web UI be reworked for usability, clarity and mobile use, and what is the start page?
+- **Decision:** A new dashboard becomes the start page (open items, calendar with due next steps and appointments, new inbox hits); the applications list moves to `/applications`. Side navigation on desktop, bottom bar on mobile. Dark mode now, following the system with a manual switch. Accent colour: a pastel, slightly metallic blue. Material Symbols icons (Apache-2.0), served locally. Work split into issues #211–#220.
+- **Reason:** The old toolbar and full-width forms were cluttered on desktop and unusable on phones; a dashboard shows what needs doing at a glance.

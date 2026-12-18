@@ -1,0 +1,34 @@
+// Design tokens shared by all pages. Colours come from the Material theme
+// (--mat-sys-*); the few extra status colours use light-dark() so they follow
+// the colour scheme.
+:root {
+  --app-space-1: 4px;
+  --app-space-2: 8px;
+  --app-space-3: 12px;
+  --app-space-4: 16px;
+  --app-space-5: 24px;
+  --app-space-6: 32px;
+
+  --app-width-list: 1200px;
+  --app-width-form: 720px;
+  --app-width-reading: 860px;
+
+  --app-field-narrow: 160px;
+  --app-field-medium: 280px;
+  --app-field-wide: 440px;
+
+  --app-radius: 12px;
+  --app-radius-small: 8px;
+
+  --app-success: light-dark(#2e6b3f, #9fd8ab);
+  --app-success-container: light-dark(#d7efdc, #1f4a2b);
+  --app-warning: light-dark(#7a5300, #f2c26b);
+  --app-warning-container: light-dark(#fbe7c2, #4f3a0c);
+
+  // a soft metallic sheen for the navigation surfaces
+  --app-sheen: linear-gradient(
+    160deg,
+    var(--mat-sys-surface-container-low) 0%,
+    var(--mat-sys-primary-container) 140%
+  );
+}

@@ -20,7 +20,7 @@
   display: flex;
   gap: 16px;
   padding: 12px 0;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
 
   &.dismissed {
     opacity: 0.75;
@@ -45,13 +45,14 @@
   border-radius: 50%;
   font-size: 1.25rem;
   font-weight: 600;
-  background: rgba(63, 81, 181, 0.12);
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
 
   &.unscored {
     font-size: 0.75rem;
     font-weight: normal;
     text-align: center;
-    background: rgba(0, 0, 0, 0.06);
+    background: var(--mat-sys-surface-container-high);
   }
 }
 
@@ -64,11 +65,11 @@
 .gaps,
 .filter-reason,
 .muted {
-  color: rgba(0, 0, 0, 0.6);
+  color: var(--mat-sys-on-surface-variant);
 }
 
 .error {
-  color: #b00020;
+  color: var(--mat-sys-error);
 }
 
 .data {

@@ -27,6 +27,23 @@
     </nav>
   }
   <span class="spacer"></span>
+  <button
+    mat-icon-button
+    type="button"
+    class="theme-switch"
+    [matMenuTriggerFor]="themeMenu"
+    [attr.aria-label]="t.theme.label"
+  >
+    <mat-icon>{{ themeIcons[theme.mode()] }}</mat-icon>
+  </button>
+  <mat-menu #themeMenu="matMenu">
+    @for (mode of themeModes; track mode) {
+      <button mat-menu-item type="button" (click)="theme.set(mode)">
+        <mat-icon>{{ themeIcons[mode] }}</mat-icon>
+        <span>{{ t.theme[mode] }}</span>
+      </button>
+    }
+  </mat-menu>
   @if (auth.isLoggedIn()) {
     <span class="user">{{ auth.email() }}</span>
     <button mat-button type="button" (click)="logout()">{{ t.auth.logout }}</button>

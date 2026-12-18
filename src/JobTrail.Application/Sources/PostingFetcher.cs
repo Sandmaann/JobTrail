@@ -1,5 +1,6 @@
 using JobTrail.Application.Activity;
 using JobTrail.Application.Persistence;
+using JobTrail.Application.Places;
 using JobTrail.Domain.Activity;
 using JobTrail.Domain.Sources;
 using Microsoft.EntityFrameworkCore;
@@ -21,6 +22,7 @@ internal sealed partial class PostingFetcher(
     IJobTrailDbContext db,
     IEnumerable<IJobSourceProvider> providers,
     IPostingIntake intake,
+    PlaceService places,
     ActivityScope activity,
     TimeProvider time,
     ILogger<PostingFetcher> logger) : IPostingFetcher
@@ -80,7 +82,7 @@ internal sealed partial class PostingFetcher(
                 }
 
                 var complete = await provider.LoadDetailsAsync(posting, cancellationToken);
-                switch (await intake.AddAsync(provider.Name, complete, PostingFilters.Check(complete, profile), cancellationToken))
+                switch (await intake.AddAsync(provider.Name, complete, PostingFilters.Check(places.WithDistance(complete, profile), profile), cancellationToken))
                 {
                     case IntakeResult.NewPosting:
                         added++;

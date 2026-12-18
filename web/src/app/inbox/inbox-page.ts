@@ -78,6 +78,21 @@ export class InboxPage implements OnInit {
     return this.t.inbox.filter[filter.reason].replace('{detail}', filter.detail ?? '');
   }
 
+  /** "NRW, 35 km" from the place list; null when the place is unknown. */
+  protected placeDetails(posting: InboxPosting): string | null {
+    const parts = [
+      posting.state,
+      posting.distanceKm == null
+        ? null
+        : this.t.inbox.distance.replace('{km}', String(posting.distanceKm)),
+    ].filter((part): part is string => !!part);
+    return parts.length ? parts.join(', ') : null;
+  }
+
+  protected remoteLabel(remote: string): string {
+    return this.t.inbox.remote.replace('{remote}', remote);
+  }
+
   /** Research is offered until the original was found; postings with their full text need none. */
   protected canResearch(posting: InboxPosting): boolean {
     return posting.data.state !== 'NotRequired' && posting.data.state !== 'Found';

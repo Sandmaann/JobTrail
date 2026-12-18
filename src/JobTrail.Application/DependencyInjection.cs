@@ -8,6 +8,7 @@ using JobTrail.Application.CoverLetters;
 using JobTrail.Application.Documents;
 using JobTrail.Application.Import;
 using JobTrail.Application.Mail;
+using JobTrail.Application.Places;
 using JobTrail.Application.Postings;
 using JobTrail.Application.Replies;
 using JobTrail.Application.Research;
@@ -35,6 +36,7 @@ public static class DependencyInjection
         services.AddScoped<ICompanyService, CompanyService>();
         services.AddScoped<IJobApplicationService, JobApplicationService>();
         services.AddScoped<IJobPostingService, JobPostingService>();
+        services.AddSingleton<PlaceService>();
         services.AddScoped<ITrackerImportService, TrackerImportService>();
         services.AddScoped<IAiClient, AiClient>();
         services.AddScoped<IAiLogService, AiLogService>();

@@ -27,6 +27,12 @@
               <mat-error>{{ t.settings.searchProfile.radiusError }}</mat-error>
             }
           </mat-form-field>
+          <p class="muted credit">
+            {{ t.settings.searchProfile.placesCredit }}
+            <a href="https://www.geonames.org" target="_blank" rel="noopener noreferrer">{{
+              t.settings.searchProfile.placesCreditLink
+            }}</a>
+          </p>
         </div>
         <mat-form-field>
           <mat-label>{{ t.settings.searchProfile.requiredWords }}</mat-label>

@@ -1,4 +1,5 @@
 using JobTrail.Api.Tests.Ai;
+using JobTrail.Api.Tests.Places;
 using JobTrail.Application.Activity;
 using JobTrail.Application.Sources;
 using JobTrail.Domain.Activity;
@@ -257,7 +258,7 @@ public sealed class PostingFetcherTests : IAsyncLifetime
     }
 
     private PostingFetcher Fetcher(JobTrailDbContext db, IEnumerable<IJobSourceProvider> providers, ActivityScope? scope = null) =>
-        new(db, providers, new PostingIntake(db, _time), scope ?? new ActivityScope(), _time, NullLogger<PostingFetcher>.Instance);
+        new(db, providers, new PostingIntake(db, _time), TestPlaces.Service, scope ?? new ActivityScope(), _time, NullLogger<PostingFetcher>.Instance);
 
     private sealed class FakeProvider(string name, params SourcePosting[] postings) : IJobSourceProvider
     {

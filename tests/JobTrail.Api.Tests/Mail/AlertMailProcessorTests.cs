@@ -1,5 +1,6 @@
 using System.Text.Json;
 using JobTrail.Api.Tests.Ai;
+using JobTrail.Api.Tests.Places;
 using JobTrail.Application.Activity;
 using JobTrail.Application.Ai;
 using JobTrail.Application.Capture;
@@ -157,7 +158,7 @@ public sealed class AlertMailProcessorTests : IAsyncLifetime
         var scope = new ActivityScope();
         await using var db = _database.CreateContext(new ActivityRecorder(scope, _time));
         var processor = new AlertMailProcessor(
-            db, new AiClient(provider, db, _time, NullLogger<AiClient>.Instance), new PostingIntake(db, _time), scope);
+            db, new AiClient(provider, db, _time, NullLogger<AiClient>.Instance), new PostingIntake(db, _time), TestPlaces.Service, scope);
         return await processor.ProcessAsync(mail, Ct);
     }
 }

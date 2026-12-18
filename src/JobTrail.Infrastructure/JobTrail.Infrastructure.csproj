@@ -17,6 +17,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Places\places-de.tsv" LogicalName="JobTrail.Infrastructure.Places.places-de.tsv" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="JobTrail.Api.Tests" />
     <InternalsVisibleTo Include="JobTrail.Worker.Tests" />
   </ItemGroup>

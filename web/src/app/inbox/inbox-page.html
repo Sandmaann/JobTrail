@@ -45,6 +45,12 @@
               <a [routerLink]="['/companies', p.companyId]">{{ p.companyName }}</a>
               @if (p.location) {
                 · {{ p.location }}
+                @if (placeDetails(p); as details) {
+                  <span class="place-details">({{ details }})</span>
+                }
+              }
+              @if (p.remote) {
+                · <span class="remote">{{ remoteLabel(p.remote) }}</span>
               }
               · {{ p.sources.join(', ') }} · {{ p.createdAt | date: 'dd.MM.yyyy' }}
             </p>

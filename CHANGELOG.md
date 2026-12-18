@@ -2,6 +2,10 @@
 
 What changed in each version, and what you have to do when updating. How to update: [installation guide](docs/installation.md#update).
 
+## Unreleased
+
+- Distances for postings without one (e.g. from alert mails) from a GeoNames place list, so the radius filter applies to them; the inbox shows state, distance and remote share next to the place
+
 ## 0.9.0 (2026-12-17)
 
 First release, for a test in daily use. Version 1.0.0 follows when the test went well.

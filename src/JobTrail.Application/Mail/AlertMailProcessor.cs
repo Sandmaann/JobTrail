@@ -8,6 +8,7 @@ using JobTrail.Application.Activity;
 using JobTrail.Application.Ai;
 using JobTrail.Application.Capture;
 using JobTrail.Application.Persistence;
+using JobTrail.Application.Places;
 using JobTrail.Application.Sources;
 using JobTrail.Domain.Activity;
 using Microsoft.EntityFrameworkCore;
@@ -18,7 +19,8 @@ namespace JobTrail.Application.Mail;
 /// Reads the postings of an alert mail with AI and hands them to the job source intake: known postings are skipped,
 /// the same job becomes a sighting, the filters of the search profile apply, the rest lands in the inbox.
 /// </summary>
-internal sealed class AlertMailProcessor(IJobTrailDbContext db, IAiClient ai, IPostingIntake intake, ActivityScope activity) : IAlertMailProcessor
+internal sealed class AlertMailProcessor(IJobTrailDbContext db, IAiClient ai, IPostingIntake intake, PlaceService places, ActivityScope activity)
+    : IAlertMailProcessor
 {
     public const string SourcePrefix = "E-Mail";
 
@@ -53,7 +55,7 @@ internal sealed class AlertMailProcessor(IJobTrailDbContext db, IAiClient ai, IP
                 continue;
             }
 
-            var filter = profile is null ? null : PostingFilters.Check(posting, profile);
+            var filter = profile is null ? null : PostingFilters.Check(places.WithDistance(posting, profile), profile);
             if (await intake.AddAsync(source, posting, filter, cancellationToken) == IntakeResult.NewPosting)
             {
                 added++;

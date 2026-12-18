@@ -93,7 +93,9 @@ public sealed record SightingInput(string Source, string? Url = null);
 
 /// <summary>
 /// A posting in the inbox: new postings from the job sources, or dismissed ones. <c>Url</c> is the link of the first
-/// sighting that has one; <c>Sources</c> lists every source that found the posting.
+/// sighting that has one; <c>Sources</c> lists every source that found the posting. <c>State</c> ("NRW", "BY, BW") and
+/// <c>DistanceKm</c> (from the search profile's place, rounded) come from the place list and are null for unknown places;
+/// <c>Remote</c> is the remote share as the posting states it.
 /// </summary>
 public sealed record InboxPosting(
     Guid Id,
@@ -101,6 +103,9 @@ public sealed record InboxPosting(
     Guid CompanyId,
     string CompanyName,
     string? Location,
+    string? State,
+    int? DistanceKm,
+    string? Remote,
     string? Url,
     IReadOnlyList<string> Sources,
     DateTimeOffset CreatedAt,

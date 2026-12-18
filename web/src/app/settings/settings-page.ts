@@ -1,3 +1,4 @@
+import { AiBudgetsSection } from './ai-budgets-section';
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { Clipboard } from '@angular/cdk/clipboard';
@@ -34,6 +35,7 @@ import { McpFunctionPicker } from './mcp-function-picker';
 @Component({
   selector: 'app-settings-page',
   imports: [
+    AiBudgetsSection,
     DatePipe,
     ReactiveFormsModule,
     MatButtonModule,

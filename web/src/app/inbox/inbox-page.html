@@ -1,25 +1,71 @@
-<header class="page-header">
-  <h1>{{ t.inbox.title }}</h1>
-</header>
+<app-page-header [heading]="t.inbox.title">
+  <mat-slide-toggle [checked]="filters().dismissed" (change)="setShowDismissed($event.checked)">
+    {{ t.inbox.showDismissed }}
+  </mat-slide-toggle>
+</app-page-header>
 
 @if (budgets(); as all) {
-  <app-ai-budgets-panel [budgets]="all" (changed)="budgetsChanged($event)" />
+  <p class="ai-status muted">
+    @if (all.aiAvailable) {
+      <mat-icon aria-hidden="true">smart_toy</mat-icon>
+      <span>{{ t.inbox.status.today }}</span>
+      @for (line of budgetLine(); track $index; let last = $last) {
+        <span class="budget-line">{{ line }}{{ last ? '' : ' ·' }}</span>
+      }
+    } @else {
+      <span>{{ t.inbox.status.noAi }}</span>
+    }
+    <a routerLink="/settings" class="limits">{{ t.inbox.status.settings }}</a>
+  </p>
 }
 
 <div class="filters">
-  <mat-slide-toggle [checked]="showDismissed()" (change)="setShowDismissed($event.checked)">
-    {{ t.inbox.showDismissed }}
-  </mat-slide-toggle>
   @if (sources().length > 1) {
-    <mat-form-field appearance="outline" class="source-filter">
+    <mat-form-field class="source-filter" subscriptSizing="dynamic">
       <mat-label>{{ t.inbox.source }}</mat-label>
-      <mat-select [value]="source()" (selectionChange)="setSource($event.value)">
+      <mat-select [value]="filters().source" (selectionChange)="setSource($event.value)">
         <mat-option [value]="null">{{ t.inbox.allSources }}</mat-option>
         @for (s of sources(); track s) {
           <mat-option [value]="s">{{ s }}</mat-option>
         }
       </mat-select>
     </mat-form-field>
+  }
+  <mat-form-field class="score-filter" subscriptSizing="dynamic">
+    <mat-label>{{ t.inbox.filters.minScore }}</mat-label>
+    <mat-select [value]="filters().minScore" (selectionChange)="setMinScore($event.value)">
+      <mat-option [value]="null">{{ t.inbox.filters.anyScore }}</mat-option>
+      @for (s of minScores; track s) {
+        <mat-option [value]="s">{{ s }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field class="distance-filter" subscriptSizing="dynamic">
+    <mat-label>{{ t.inbox.filters.maxDistance }}</mat-label>
+    <mat-select [value]="filters().maxKm" (selectionChange)="setMaxKm($event.value)">
+      <mat-option [value]="null">{{ t.inbox.filters.anyDistance }}</mat-option>
+      @for (km of maxDistances; track km) {
+        <mat-option [value]="km">{{ kmLabel(km) }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field class="remote-filter" subscriptSizing="dynamic">
+    <mat-label>{{ t.inbox.filters.remote }}</mat-label>
+    <mat-select
+      [value]="filters().remoteOnly || null"
+      (selectionChange)="setRemoteOnly(!!$event.value)"
+    >
+      <mat-option [value]="null">{{ t.inbox.filters.anyRemote }}</mat-option>
+      <mat-option [value]="true">{{ t.inbox.filters.remoteOnly }}</mat-option>
+    </mat-select>
+  </mat-form-field>
+  @if (filtered()) {
+    <button mat-button type="button" class="reset" (click)="resetFilters()">
+      {{ t.inbox.filters.reset }}
+    </button>
+  }
+  @if (items()?.length) {
+    <span class="count muted">{{ countLabel() }}</span>
   }
 </div>
 
@@ -28,103 +74,146 @@
 }
 
 @if (items(); as all) {
-  @if (all.length === 0) {
-    <p class="empty">{{ showDismissed() ? t.inbox.emptyDismissed : t.inbox.empty }}</p>
+  @if (shown().length === 0) {
+    <app-empty-state
+      icon="inbox"
+      [message]="filters().dismissed ? t.inbox.emptyDismissed : t.inbox.empty"
+    />
   } @else {
     <ul class="inbox">
-      @for (p of all; track p.id) {
+      @for (p of shown(); track p.id) {
         <li class="posting" [class.dismissed]="p.status === 'Dismissed'">
-          <div class="score" [class.unscored]="!p.score">
-            {{ p.score ? p.score.value : t.inbox.unscored }}
-          </div>
+          <app-score-badge class="score" [value]="p.score?.value" />
           <div class="body">
-            <h2>
-              <a [routerLink]="['/postings', p.id]">{{ p.title }}</a>
-            </h2>
-            <p class="meta">
+            <div class="title-row">
+              <h2>
+                <a [routerLink]="['/postings', p.id]">{{ p.title }}</a>
+              </h2>
+              @if (p.status === 'Interesting') {
+                <span class="chip primary">{{ t.inbox.interesting }}</span>
+              }
+            </div>
+            <p class="meta muted">
               <a [routerLink]="['/companies', p.companyId]">{{ p.companyName }}</a>
-              @if (p.location) {
-                · {{ p.location }}
-                @if (placeDetails(p); as details) {
-                  <span class="place-details">({{ details }})</span>
-                }
-              }
-              @if (p.remote) {
-                · <span class="remote">{{ remoteLabel(p.remote) }}</span>
-              }
               · {{ p.sources.join(', ') }} · {{ p.createdAt | date: 'dd.MM.yyyy' }}
             </p>
-            @if (p.data.state !== 'NotRequired') {
-              <p class="data">
+            <div class="chips">
+              <app-place-chips
+                [location]="p.location"
+                [state]="p.state"
+                [distanceKm]="p.distanceKm"
+                [remoteShare]="p.remote"
+              />
+              @if (p.data.state !== 'NotRequired') {
                 <app-posting-data-badge [data]="p.data" />
-              </p>
-            }
-            @if (p.score?.reasoning; as reasoning) {
-              <p class="reasoning">{{ reasoning }}</p>
-            }
-            @if (p.score?.gaps; as gaps) {
-              <p class="gaps">{{ t.inbox.gaps }}: {{ gaps }}</p>
-            }
+              }
+            </div>
             @if (filterReason(p); as reason) {
-              <p class="filter-reason">{{ reason }}</p>
+              <p class="filter-reason muted">{{ reason }}</p>
             }
-            <div class="row-actions">
-              @if (p.url) {
-                <a mat-button [href]="p.url" target="_blank" rel="noopener noreferrer">
-                  {{ t.savedPostings.openAd }}
-                </a>
-              }
-              @if (canResearch(p)) {
-                <button
-                  mat-button
-                  type="button"
-                  class="research"
-                  [disabled]="busy()"
-                  (click)="research(p)"
-                >
-                  {{ t.postingData.researchNow }}
-                </button>
-              }
+            @if (p.score?.reasoning || p.score?.gaps) {
               <button
-                mat-button
+                type="button"
+                class="toggle-reasoning"
+                [attr.aria-expanded]="isExpanded(p.id)"
+                (click)="toggle(p.id)"
+              >
+                <mat-icon>{{ isExpanded(p.id) ? 'expand_less' : 'expand_more' }}</mat-icon>
+                {{ isExpanded(p.id) ? t.inbox.hideReasoning : t.inbox.showReasoning }}
+              </button>
+              @if (isExpanded(p.id)) {
+                <div class="reasoning-box">
+                  @if (p.score?.reasoning; as reasoning) {
+                    <p class="reasoning">{{ reasoning }}</p>
+                  }
+                  @if (p.score?.gaps; as gaps) {
+                    <p class="gaps muted">{{ t.inbox.gaps }}: {{ gaps }}</p>
+                  }
+                </div>
+              }
+            }
+          </div>
+          <div class="row-actions">
+            @if (p.status !== 'Interesting') {
+              <button
+                mat-icon-button
                 type="button"
                 class="interesting"
                 [disabled]="busy()"
+                [matTooltip]="t.inbox.markInteresting"
+                [attr.aria-label]="t.inbox.markInteresting"
                 (click)="setStatus(p, 'Interesting')"
               >
-                {{ t.inbox.markInteresting }}
+                <mat-icon>star</mat-icon>
               </button>
-              @if (p.status === 'Dismissed') {
-                <button
-                  mat-button
-                  type="button"
-                  class="back-to-inbox"
-                  [disabled]="busy()"
-                  (click)="setStatus(p, 'New')"
-                >
-                  {{ t.inbox.backToInbox }}
-                </button>
-              } @else {
-                <button
-                  mat-button
-                  type="button"
-                  class="dismiss"
-                  [disabled]="busy()"
-                  (click)="setStatus(p, 'Dismissed')"
-                >
-                  {{ t.inbox.dismiss }}
-                </button>
-              }
+            }
+            @if (p.status === 'Dismissed') {
               <button
-                mat-button
+                mat-icon-button
                 type="button"
-                class="create-application"
+                class="back-to-inbox"
                 [disabled]="busy()"
-                (click)="createApplication(p)"
+                [matTooltip]="t.inbox.backToInbox"
+                [attr.aria-label]="t.inbox.backToInbox"
+                (click)="setStatus(p, 'New')"
               >
-                {{ t.savedPostings.createApplication }}
+                <mat-icon>undo</mat-icon>
               </button>
-            </div>
+            } @else {
+              <button
+                mat-icon-button
+                type="button"
+                class="dismiss"
+                [disabled]="busy()"
+                [matTooltip]="t.inbox.dismiss"
+                [attr.aria-label]="t.inbox.dismiss"
+                (click)="setStatus(p, 'Dismissed')"
+              >
+                <mat-icon>block</mat-icon>
+              </button>
+            }
+            <button
+              mat-icon-button
+              type="button"
+              class="create-application"
+              [disabled]="busy()"
+              [matTooltip]="t.inbox.createApplication"
+              [attr.aria-label]="t.inbox.createApplication"
+              (click)="createApplication(p)"
+            >
+              <mat-icon>post_add</mat-icon>
+            </button>
+            @if (p.url || canResearch(p)) {
+              <button
+                mat-icon-button
+                type="button"
+                class="more"
+                [matMenuTriggerFor]="moreMenu"
+                [attr.aria-label]="t.inbox.more"
+              >
+                <mat-icon>more_vert</mat-icon>
+              </button>
+              <mat-menu #moreMenu="matMenu" xPosition="before">
+                @if (p.url) {
+                  <a mat-menu-item [href]="p.url" target="_blank" rel="noopener noreferrer">
+                    <mat-icon>open_in_new</mat-icon>
+                    <span>{{ t.savedPostings.openAd }}</span>
+                  </a>
+                }
+                @if (canResearch(p)) {
+                  <button
+                    mat-menu-item
+                    type="button"
+                    class="research"
+                    [disabled]="busy()"
+                    (click)="research(p)"
+                  >
+                    <mat-icon>travel_explore</mat-icon>
+                    <span>{{ t.postingData.researchNow }}</span>
+                  </button>
+                }
+              </mat-menu>
+            }
           </div>
         </li>
       }
@@ -133,5 +222,3 @@
 } @else if (!error()) {
   <p>{{ t.common.loading }}</p>
 }
-
-<app-source-runs-section />

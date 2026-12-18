@@ -124,8 +124,10 @@
       <ul class="counts">
         @for (s of statusCounts(); track s.status) {
           <li>
-            <app-status-chip [status]="s.status" />
-            <span class="count">{{ s.count }}</span>
+            <a routerLink="/applications" [queryParams]="{ status: s.status }">
+              <app-status-chip [status]="s.status" />
+              <span class="count">{{ s.count }}</span>
+            </a>
           </li>
         }
       </ul>

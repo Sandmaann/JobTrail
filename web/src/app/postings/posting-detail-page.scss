@@ -1,19 +1,26 @@
+:host {
+  display: block;
+}
+
+.subtitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--app-space-2);
+  margin: 2px 0 0;
+}
+
 .move-panel {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 12px;
-  margin-bottom: 16px;
+  gap: var(--app-space-3);
 
   mat-form-field {
-    min-width: 280px;
+    width: var(--app-field-medium);
   }
 }
 
-.data-panel {
-  margin-bottom: 16px;
-
-  .research {
-    margin-top: 8px;
-  }
+.data-panel .research {
+  margin-top: var(--app-space-2);
 }

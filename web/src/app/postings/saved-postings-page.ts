@@ -1,18 +1,34 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { map } from 'rxjs';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { Router, RouterLink } from '@angular/router';
 import { de } from '../i18n/de';
+import { compactQuery } from '../shared/breakpoints';
+import { EmptyState } from '../shared/empty-state';
+import { PageHeader } from '../shared/page-header';
 import { problemMessage } from '../shared/problems';
 import { PostingsService, type SavedPostingSummary } from './postings.service';
 
 /** Interesting postings without an application. */
 @Component({
   selector: 'app-saved-postings-page',
-  imports: [DatePipe, MatButtonModule, MatSlideToggleModule, RouterLink],
+  imports: [
+    DatePipe,
+    EmptyState,
+    MatButtonModule,
+    MatIconModule,
+    MatSlideToggleModule,
+    MatTooltipModule,
+    PageHeader,
+    RouterLink,
+  ],
   templateUrl: './saved-postings-page.html',
-  styleUrl: '../applications/applications-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SavedPostingsPage implements OnInit {
@@ -20,6 +36,12 @@ export class SavedPostingsPage implements OnInit {
   private readonly router = inject(Router);
 
   protected readonly t = de;
+  protected readonly compact = toSignal(
+    inject(BreakpointObserver)
+      .observe(compactQuery)
+      .pipe(map((s) => s.matches)),
+    { initialValue: false },
+  );
   protected readonly postings = signal<SavedPostingSummary[] | null>(null);
   protected readonly showArchived = signal(false);
   protected readonly busy = signal(false);

@@ -13,6 +13,14 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { Router, RouterLink } from '@angular/router';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { MatIconModule } from '@angular/material/icon';
+import { map } from 'rxjs';
+import { compactQuery } from '../shared/breakpoints';
+import { EmptyState } from '../shared/empty-state';
+import { PageHeader } from '../shared/page-header';
+import { Stars } from '../shared/stars';
 import { de } from '../i18n/de';
 import { problemMessage } from '../shared/problems';
 import {
@@ -26,6 +34,10 @@ import {
 @Component({
   selector: 'app-companies-page',
   imports: [
+    EmptyState,
+    MatIconModule,
+    PageHeader,
+    Stars,
     ReactiveFormsModule,
     MatButtonModule,
     MatFormFieldModule,
@@ -35,7 +47,7 @@ import {
     RouterLink,
   ],
   templateUrl: './companies-page.html',
-  styleUrl: '../applications/applications-page.scss',
+  styleUrl: './companies-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CompaniesPage implements OnInit {
@@ -44,7 +56,24 @@ export class CompaniesPage implements OnInit {
 
   protected readonly t = de;
   protected readonly kinds = companyKinds;
+  protected readonly compact = toSignal(
+    inject(BreakpointObserver)
+      .observe(compactQuery)
+      .pipe(map((s) => s.matches)),
+    { initialValue: false },
+  );
   protected readonly companies = signal<CompanySummary[] | null>(null);
+
+  /** Location and number of active applications for the phone cards. */
+  protected cardLine(company: CompanySummary): string {
+    const parts = [company.location ?? ''];
+    if (company.activeApplicationCount) {
+      parts.push(
+        `${this.t.companies.columns.activeApplications}: ${company.activeApplicationCount}`,
+      );
+    }
+    return parts.filter((p) => p).join(' · ');
+  }
   protected readonly search = signal('');
   protected readonly showArchived = signal(false);
   protected readonly creating = signal(false);

@@ -1,31 +1,37 @@
-<a mat-button routerLink="/companies" class="back">← {{ t.companyDetail.back }}</a>
-
 @if (company(); as c) {
-  <header class="detail-header">
-    <div>
-      <h1>{{ c.name }}</h1>
-      <p class="company">{{ t.companyKind[c.kind] }}</p>
-    </div>
-    <div class="header-actions">
+  <app-page-header [heading]="c.name" back="/companies" [backLabel]="t.companyDetail.back">
+    <p subtitle class="kind">
+      <span class="chip">{{ t.companyKind[c.kind] }}</span>
+    </p>
+    <a mat-stroked-button class="merge" [routerLink]="['/companies', c.id, 'merge']">
+      <mat-icon>merge</mat-icon>{{ t.companyDetail.merge }}
+    </a>
+    <button
+      mat-icon-button
+      type="button"
+      class="more-actions"
+      [matMenuTriggerFor]="moreMenu"
+      [attr.aria-label]="t.applicationDetail.moreActions"
+    >
+      <mat-icon>more_vert</mat-icon>
+    </button>
+    <mat-menu #moreMenu="matMenu" xPosition="before">
       @if (c.archivedAt) {
-        <button mat-stroked-button type="button" class="restore" (click)="restore()">
-          {{ t.common.restore }}
+        <button mat-menu-item type="button" class="restore" (click)="restore()">
+          <mat-icon>unarchive</mat-icon><span>{{ t.common.restore }}</span>
         </button>
       } @else {
-        <button mat-stroked-button type="button" class="archive" (click)="archive()">
-          {{ t.common.archive }}
+        <button mat-menu-item type="button" class="archive" (click)="archive()">
+          <mat-icon>archive</mat-icon><span>{{ t.common.archive }}</span>
         </button>
       }
-      <a mat-button class="merge" [routerLink]="['/companies', c.id, 'merge']">
-        {{ t.companyDetail.merge }}
-      </a>
       @if (canDelete()) {
-        <button mat-button type="button" class="delete" (click)="remove()">
-          {{ t.common.delete }}
+        <button mat-menu-item type="button" class="delete" (click)="remove()">
+          <mat-icon>delete</mat-icon><span>{{ t.common.delete }}</span>
         </button>
       }
-    </div>
-  </header>
+    </mat-menu>
+  </app-page-header>
 
   @if (c.archivedAt) {
     <p class="archived-note">{{ archivedSince(c) }}</p>
@@ -34,117 +40,158 @@
     <p class="error" role="alert">{{ message }}</p>
   }
 
-  <section class="card">
-    <h2>{{ t.companyDetail.data }}</h2>
-    <form [formGroup]="form" (ngSubmit)="save()" class="grid" novalidate>
-      <mat-form-field>
-        <mat-label>{{ t.companyDetail.name }}</mat-label>
-        <input matInput formControlName="name" />
-        @if (form.controls.name.hasError('required')) {
-          <mat-error>{{ t.errors.required }}</mat-error>
-        }
-      </mat-form-field>
-      <mat-form-field>
-        <mat-label>{{ t.companyDetail.kind }}</mat-label>
-        <mat-select formControlName="kind">
-          @for (k of kinds; track k) {
-            <mat-option [value]="k">{{ t.companyKind[k] }}</mat-option>
+  <div class="detail-columns">
+    <div class="side-column">
+      <section class="card company-data">
+        <div class="posting-head">
+          <h2>{{ t.companyDetail.data }}</h2>
+          @if (!editing()) {
+            <button mat-button type="button" class="edit" (click)="startEdit()">
+              <mat-icon>edit</mat-icon>{{ t.common.edit }}
+            </button>
           }
-        </mat-select>
-      </mat-form-field>
-      <mat-form-field>
-        <mat-label>{{ t.companyDetail.location }}</mat-label>
-        <input matInput formControlName="location" />
-      </mat-form-field>
-      <mat-form-field>
-        <mat-label>{{ t.companyDetail.website }}</mat-label>
-        <input matInput type="url" formControlName="website" />
-        @if (form.controls.website.hasError('pattern')) {
-          <mat-error>{{ t.errors.invalid_url }}</mat-error>
-        }
-      </mat-form-field>
-      <mat-form-field>
-        <mat-label>{{ t.companyDetail.rating }}</mat-label>
-        <mat-select formControlName="rating">
-          <mat-option [value]="null">{{ t.common.none }}</mat-option>
-          @for (r of ratings; track r) {
-            <mat-option [value]="r">{{ r }}</mat-option>
+        </div>
+        @if (editing()) {
+          <form [formGroup]="form" (ngSubmit)="save()" class="grid" novalidate>
+            <mat-form-field>
+              <mat-label>{{ t.companyDetail.name }}</mat-label>
+              <input matInput formControlName="name" />
+              @if (form.controls.name.hasError('required')) {
+                <mat-error>{{ t.errors.required }}</mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>{{ t.companyDetail.kind }}</mat-label>
+              <mat-select formControlName="kind">
+                @for (k of kinds; track k) {
+                  <mat-option [value]="k">{{ t.companyKind[k] }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>{{ t.companyDetail.location }}</mat-label>
+              <input matInput formControlName="location" />
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>{{ t.companyDetail.website }}</mat-label>
+              <input matInput type="url" formControlName="website" />
+              @if (form.controls.website.hasError('pattern')) {
+                <mat-error>{{ t.errors.invalid_url }}</mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>{{ t.companyDetail.rating }}</mat-label>
+              <mat-select formControlName="rating">
+                <mat-option [value]="null">{{ t.common.none }}</mat-option>
+                @for (r of ratings; track r) {
+                  <mat-option [value]="r">{{ r }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field class="wide">
+              <mat-label>{{ t.companyDetail.notes }}</mat-label>
+              <textarea matInput rows="3" formControlName="notes"></textarea>
+            </mat-form-field>
+            <div class="actions wide">
+              <button mat-button type="button" class="cancel" (click)="cancelEdit()">
+                {{ t.common.cancel }}
+              </button>
+              <button mat-flat-button type="submit" class="save" [disabled]="busy()">
+                {{ t.common.save }}
+              </button>
+            </div>
+          </form>
+        } @else {
+          @if (saved()) {
+            <p class="muted saved" role="status">{{ t.common.saved }}</p>
           }
-        </mat-select>
-      </mat-form-field>
-      <mat-form-field class="wide">
-        <mat-label>{{ t.companyDetail.notes }}</mat-label>
-        <textarea matInput rows="3" formControlName="notes"></textarea>
-      </mat-form-field>
-      <div class="actions wide">
-        @if (saved()) {
-          <span class="muted saved">{{ t.common.saved }}</span>
+          <dl class="facts">
+            <dt>{{ t.companyDetail.location }}</dt>
+            <dd>{{ c.location ?? t.common.none }}</dd>
+            <dt>{{ t.companyDetail.website }}</dt>
+            <dd>
+              @if (c.website) {
+                <a [href]="c.website" target="_blank" rel="noopener noreferrer">{{ c.website }}</a>
+              } @else {
+                {{ t.common.none }}
+              }
+            </dd>
+            <dt>{{ t.companyDetail.rating }}</dt>
+            <dd>
+              @if (c.rating) {
+                <app-stars [value]="c.rating" />
+              } @else {
+                {{ t.common.none }}
+              }
+            </dd>
+          </dl>
+          @if (c.notes) {
+            <h3>{{ t.companyDetail.notes }}</h3>
+            <p class="notes">{{ c.notes }}</p>
+          }
         }
-        <button mat-flat-button type="submit" class="save" [disabled]="busy()">
-          {{ t.common.save }}
-        </button>
-      </div>
-    </form>
-  </section>
-
-  <app-contacts-card [companyId]="c.id" [contacts]="c.contacts" (changed)="reload()" />
-
-  <section class="card">
-    <h2>{{ t.companyDetail.applications }}</h2>
-    @if (applications().length === 0) {
-      <p class="muted">{{ t.companyDetail.noApplications }}</p>
-    } @else {
-      <ul class="links company-applications">
-        @for (a of applications(); track a.id) {
-          <li [class.muted]="!!a.archivedAt">
-            <a [routerLink]="['/applications', a.id]">{{
-              a.title ?? t.applications.unsolicited
-            }}</a>
-            · {{ t.applicationStatus[a.status] }}
-            @if (a.appliedOn) {
-              · {{ formatDate(a.appliedOn) }}
+      </section>
+      <app-contacts-card [companyId]="c.id" [contacts]="c.contacts" (changed)="reload()" />
+    </div>
+    <div class="main-column">
+      <section class="card">
+        <h2>{{ t.companyDetail.applications }}</h2>
+        @if (applications().length === 0) {
+          <p class="muted">{{ t.companyDetail.noApplications }}</p>
+        } @else {
+          <ul class="item-list company-applications">
+            @for (a of applications(); track a.id) {
+              <li [class.muted]="!!a.archivedAt">
+                <a [routerLink]="['/applications', a.id]">{{
+                  a.title ?? t.applications.unsolicited
+                }}</a>
+                <app-status-chip [status]="a.status" />
+                @if (a.appliedOn) {
+                  · {{ formatDate(a.appliedOn) }}
+                }
+                @if (a.archivedAt) {
+                  · {{ t.common.archived }}
+                }
+              </li>
             }
-            @if (a.archivedAt) {
-              · {{ t.common.archived }}
-            }
-          </li>
+          </ul>
         }
-      </ul>
-    }
-  </section>
+      </section>
 
-  <section class="card">
-    <h2>{{ t.companyDetail.postings }}</h2>
-    @if (postings().length === 0) {
-      <p class="muted">{{ t.companyDetail.noPostings }}</p>
-    } @else {
-      <ul class="links company-postings">
-        @for (p of postings(); track p.id) {
-          <li [class.muted]="!!p.archivedAt">
-            <a [routerLink]="['/postings', p.id]">{{ p.title }}</a>
-            @if (p.location) {
-              ({{ p.location }})
+      <section class="card">
+        <h2>{{ t.companyDetail.postings }}</h2>
+        @if (postings().length === 0) {
+          <p class="muted">{{ t.companyDetail.noPostings }}</p>
+        } @else {
+          <ul class="item-list company-postings">
+            @for (p of postings(); track p.id) {
+              <li [class.muted]="!!p.archivedAt">
+                <a [routerLink]="['/postings', p.id]">{{ p.title }}</a>
+                @if (p.location) {
+                  ({{ p.location }})
+                }
+                @if (p.url) {
+                  ·
+                  <a [href]="p.url" target="_blank" rel="noopener noreferrer">{{
+                    t.companyDetail.openAd
+                  }}</a>
+                }
+                @for (applicationId of p.applicationIds; track applicationId) {
+                  ·
+                  <a [routerLink]="['/applications', applicationId]">{{
+                    t.companyDetail.toApplication
+                  }}</a>
+                } @empty {
+                  · {{ t.companyDetail.noApplication }}
+                }
+              </li>
             }
-            @if (p.url) {
-              ·
-              <a [href]="p.url" target="_blank" rel="noopener noreferrer">{{
-                t.companyDetail.openAd
-              }}</a>
-            }
-            @for (applicationId of p.applicationIds; track applicationId) {
-              ·
-              <a [routerLink]="['/applications', applicationId]">{{
-                t.companyDetail.toApplication
-              }}</a>
-            } @empty {
-              · {{ t.companyDetail.noApplication }}
-            }
-          </li>
+          </ul>
         }
-      </ul>
-    }
-  </section>
-  <app-activity-section [companyId]="c.id" />
+      </section>
+      <app-activity-section [companyId]="c.id" />
+    </div>
+  </div>
 } @else if (error(); as message) {
   <p class="error" role="alert">{{ message }}</p>
 } @else {

@@ -106,7 +106,9 @@ describe('SavedPostingsPage', () => {
     await settle();
 
     expect(element.textContent).toContain(de.common.archived);
-    expect(element.textContent).toContain(de.common.restore);
+    expect(element.querySelector('button.archive')?.getAttribute('aria-label')).toBe(
+      de.common.restore,
+    );
     expect(element.querySelector('button.create-application')).toBeNull();
   });
 });

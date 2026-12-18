@@ -1,9 +1,8 @@
-<header class="page-header">
-  <h1>{{ t.savedPostings.title }}</h1>
-  <a mat-flat-button routerLink="/capture">{{ t.nav.capture }}</a>
-</header>
+<app-page-header [heading]="t.savedPostings.title">
+  <a mat-flat-button routerLink="/capture"><mat-icon>add_link</mat-icon>{{ t.nav.capture }}</a>
+</app-page-header>
 
-<div class="filters">
+<div class="toolbar">
   <mat-slide-toggle [checked]="showArchived()" (change)="setShowArchived($event.checked)">
     {{ t.common.showArchived }}
   </mat-slide-toggle>
@@ -15,9 +14,62 @@
 
 @if (postings(); as all) {
   @if (all.length === 0) {
-    <p class="empty">{{ t.savedPostings.empty }}</p>
+    <app-empty-state icon="bookmark" [message]="t.savedPostings.empty" />
+  } @else if (compact()) {
+    <ul class="list-cards">
+      @for (p of all; track p.id) {
+        <li [class.archived]="!!p.archivedAt">
+          <a [routerLink]="['/postings', p.id]"
+            ><strong>{{ p.title }}</strong></a
+          >
+          <span class="muted">
+            {{ p.companyName }}{{ p.location ? ' · ' + p.location : '' }} ·
+            {{ p.createdAt | date: 'dd.MM.yyyy' }}
+          </span>
+          <span class="card-actions">
+            @if (p.url) {
+              <a
+                mat-icon-button
+                class="open-ad"
+                [href]="p.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                [matTooltip]="t.savedPostings.openAd"
+                [attr.aria-label]="t.savedPostings.openAd"
+              >
+                <mat-icon>open_in_new</mat-icon>
+              </a>
+            }
+            @if (!p.archivedAt) {
+              <button
+                mat-icon-button
+                type="button"
+                class="create-application"
+                [disabled]="busy()"
+                [matTooltip]="t.savedPostings.createApplication"
+                [attr.aria-label]="t.savedPostings.createApplication"
+                (click)="createApplication(p)"
+              >
+                <mat-icon>post_add</mat-icon>
+              </button>
+            }
+            <button
+              mat-icon-button
+              type="button"
+              class="archive"
+              [disabled]="busy()"
+              [matTooltip]="p.archivedAt ? t.common.restore : t.common.archive"
+              [attr.aria-label]="p.archivedAt ? t.common.restore : t.common.archive"
+              (click)="archive(p)"
+            >
+              <mat-icon>{{ p.archivedAt ? 'unarchive' : 'archive' }}</mat-icon>
+            </button>
+          </span>
+        </li>
+      }
+    </ul>
   } @else {
-    <table class="applications">
+    <table class="data-table">
       <thead>
         <tr>
           <th>{{ t.savedPostings.columns.title }}</th>
@@ -33,7 +85,7 @@
             <td>
               <a [routerLink]="['/postings', p.id]">{{ p.title }}</a>
               @if (p.archivedAt) {
-                <span class="tag">{{ t.common.archived }}</span>
+                <span class="chip outline">{{ t.common.archived }}</span>
               }
             </td>
             <td>
@@ -41,31 +93,43 @@
             </td>
             <td>{{ p.location ?? '' }}</td>
             <td>{{ p.createdAt | date: 'dd.MM.yyyy' }}</td>
-            <td class="row-actions">
+            <td class="actions-cell row-actions">
               @if (p.url) {
-                <a mat-button [href]="p.url" target="_blank" rel="noopener noreferrer">
-                  {{ t.savedPostings.openAd }}
+                <a
+                  mat-icon-button
+                  class="open-ad"
+                  [href]="p.url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  [matTooltip]="t.savedPostings.openAd"
+                  [attr.aria-label]="t.savedPostings.openAd"
+                >
+                  <mat-icon>open_in_new</mat-icon>
                 </a>
               }
               @if (!p.archivedAt) {
                 <button
-                  mat-button
+                  mat-icon-button
                   type="button"
                   class="create-application"
                   [disabled]="busy()"
+                  [matTooltip]="t.savedPostings.createApplication"
+                  [attr.aria-label]="t.savedPostings.createApplication"
                   (click)="createApplication(p)"
                 >
-                  {{ t.savedPostings.createApplication }}
+                  <mat-icon>post_add</mat-icon>
                 </button>
               }
               <button
-                mat-button
+                mat-icon-button
                 type="button"
                 class="archive"
                 [disabled]="busy()"
+                [matTooltip]="p.archivedAt ? t.common.restore : t.common.archive"
+                [attr.aria-label]="p.archivedAt ? t.common.restore : t.common.archive"
                 (click)="archive(p)"
               >
-                {{ p.archivedAt ? t.common.restore : t.common.archive }}
+                <mat-icon>{{ p.archivedAt ? 'unarchive' : 'archive' }}</mat-icon>
               </button>
             </td>
           </tr>

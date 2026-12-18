@@ -1,14 +1,13 @@
-<header class="page-header">
-  <h1>{{ t.companies.title }}</h1>
+<app-page-header [heading]="t.companies.title">
   @if (!creating()) {
     <button mat-flat-button type="button" class="new-company" (click)="creating.set(true)">
-      {{ t.companies.new }}
+      <mat-icon>add</mat-icon>{{ t.companies.new }}
     </button>
   }
-</header>
+</app-page-header>
 
 @if (creating()) {
-  <form [formGroup]="form" (ngSubmit)="create()" class="filters" novalidate>
+  <form [formGroup]="form" (ngSubmit)="create()" class="card form-grid new-form" novalidate>
     <mat-form-field>
       <mat-label>{{ t.companyDetail.name }}</mat-label>
       <input matInput formControlName="name" />
@@ -16,7 +15,7 @@
         <mat-error>{{ t.errors.required }}</mat-error>
       }
     </mat-form-field>
-    <mat-form-field>
+    <mat-form-field class="narrow">
       <mat-label>{{ t.companyDetail.kind }}</mat-label>
       <mat-select formControlName="kind">
         @for (k of kinds; track k) {
@@ -24,14 +23,19 @@
         }
       </mat-select>
     </mat-form-field>
-    <button mat-button type="button" (click)="creating.set(false)">{{ t.common.cancel }}</button>
-    <button mat-flat-button type="submit" [disabled]="busy()">{{ t.companyDetail.create }}</button>
+    <div class="actions">
+      <button mat-button type="button" (click)="creating.set(false)">{{ t.common.cancel }}</button>
+      <button mat-flat-button type="submit" [disabled]="busy()">
+        {{ t.companyDetail.create }}
+      </button>
+    </div>
   </form>
 }
 
-<div class="filters">
-  <mat-form-field subscriptSizing="dynamic">
+<div class="toolbar">
+  <mat-form-field class="search-field" subscriptSizing="dynamic">
     <mat-label>{{ t.companies.search }}</mat-label>
+    <mat-icon matPrefix>search</mat-icon>
     <input matInput class="search" [value]="search()" (input)="onSearch($event)" />
   </mat-form-field>
   <mat-slide-toggle [checked]="showArchived()" (change)="setShowArchived($event.checked)">
@@ -45,18 +49,40 @@
 
 @if (companies(); as all) {
   @if (visible().length === 0) {
-    <p class="empty">
-      {{ all.length === 0 && !showArchived() ? t.companies.empty : t.companies.emptyFiltered }}
-    </p>
+    <app-empty-state
+      icon="apartment"
+      [message]="
+        all.length === 0 && !showArchived() ? t.companies.empty : t.companies.emptyFiltered
+      "
+    />
+  } @else if (compact()) {
+    <ul class="list-cards">
+      @for (c of visible(); track c.id) {
+        <li [class.archived]="!!c.archivedAt">
+          <span class="card-head">
+            <a [routerLink]="['/companies', c.id]"
+              ><strong>{{ c.name }}</strong></a
+            >
+            <span class="chip">{{ t.companyKind[c.kind] }}</span>
+          </span>
+          @if (c.location || c.activeApplicationCount) {
+            <span class="muted">{{ cardLine(c) }}</span>
+          }
+          @if (c.rating) {
+            <app-stars [value]="c.rating" />
+          }
+        </li>
+      }
+    </ul>
   } @else {
-    <table class="applications">
+    <table class="data-table companies">
       <thead>
         <tr>
           <th>{{ t.companies.columns.name }}</th>
           <th>{{ t.companies.columns.kind }}</th>
           <th>{{ t.companies.columns.location }}</th>
           <th>{{ t.companies.columns.rating }}</th>
-          <th>{{ t.companies.columns.activeApplications }}</th>
+          <th class="number">{{ t.companies.columns.activeApplications }}</th>
         </tr>
       </thead>
       <tbody>
@@ -65,13 +91,19 @@
             <td>
               <a [routerLink]="['/companies', c.id]">{{ c.name }}</a>
               @if (c.archivedAt) {
-                <span class="tag">{{ t.common.archived }}</span>
+                <span class="chip outline tag">{{ t.common.archived }}</span>
               }
             </td>
-            <td>{{ t.companyKind[c.kind] }}</td>
+            <td>
+              <span class="chip">{{ t.companyKind[c.kind] }}</span>
+            </td>
             <td>{{ c.location ?? '' }}</td>
-            <td>{{ c.rating ?? '' }}</td>
-            <td>{{ c.activeApplicationCount }}</td>
+            <td>
+              @if (c.rating) {
+                <app-stars [value]="c.rating" />
+              }
+            </td>
+            <td class="number">{{ c.activeApplicationCount || '' }}</td>
           </tr>
         }
       </tbody>

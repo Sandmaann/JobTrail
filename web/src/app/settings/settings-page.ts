@@ -14,7 +14,12 @@ import { VersionLine } from './version-line';
 import { CoverLetterLayoutSection } from './cover-letter-layout-section';
 import { CoverLetterSection } from './cover-letter-section';
 import { DocumentSettingsSection } from './document-settings-section';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { MatIconModule } from '@angular/material/icon';
+import { map } from 'rxjs';
+import { PageHeader } from '../shared/page-header';
+import { settingsAreas, toSettingsArea } from './settings-areas';
 import { MailSection } from './mail-section';
 import { SourceRunsSection } from './source-runs-section';
 import { confirm } from '../shared/confirm-dialog';
@@ -31,7 +36,7 @@ import {
 } from './api-tokens.service';
 import { McpFunctionPicker } from './mcp-function-picker';
 
-/** Settings: search profile, job source status and personal API tokens. */
+/** Settings in areas (search profile, AI, sources, documents, access, system), each with its own URL. */
 @Component({
   selector: 'app-settings-page',
   imports: [
@@ -40,7 +45,9 @@ import { McpFunctionPicker } from './mcp-function-picker';
     ReactiveFormsModule,
     MatButtonModule,
     MatFormFieldModule,
+    MatIconModule,
     MatInputModule,
+    PageHeader,
     MatSelectModule,
     MailSection,
     McpFunctionPicker,
@@ -58,6 +65,12 @@ import { McpFunctionPicker } from './mcp-function-picker';
 })
 export class SettingsPage implements OnInit {
   private readonly service = inject(ApiTokensService);
+
+  protected readonly areas = settingsAreas;
+  protected readonly area = toSignal(
+    inject(ActivatedRoute).paramMap.pipe(map((p) => toSettingsArea(p.get('area')))),
+    { initialValue: 'profile' as const },
+  );
   private readonly dialog = inject(MatDialog);
   private readonly clipboard = inject(Clipboard);
 

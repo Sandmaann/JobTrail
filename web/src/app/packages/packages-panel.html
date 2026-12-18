@@ -47,7 +47,9 @@
             {{ copied() === package.id ? t.packages.copied : t.packages.copyPath }}
           </button>
         } @else {
-          <a mat-button routerLink="/settings" class="set-path">{{ t.packages.setNetworkPath }}</a>
+          <a mat-button routerLink="/settings/documents" class="set-path">{{
+            t.packages.setNetworkPath
+          }}</a>
         }
       </p>
 

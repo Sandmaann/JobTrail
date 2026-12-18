@@ -190,7 +190,7 @@ describe('InboxPage', () => {
     const status = element.querySelector('.ai-status')!;
     expect(status.textContent).toContain('Bewertung 12/50 (3 warten)');
     expect(status.textContent).toContain('Alert-Mails lesen 4/20 (2 warten)');
-    expect(status.querySelector('a.limits')?.getAttribute('href')).toBe('/settings');
+    expect(status.querySelector('a.limits')?.getAttribute('href')).toBe('/settings/ai');
     expect(element.querySelector('.budget')).toBeNull();
     expect(element.textContent).not.toContain('40 gefunden');
   });

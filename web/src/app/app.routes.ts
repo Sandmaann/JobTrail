@@ -77,8 +77,9 @@ export const routes: Routes = [
     loadComponent: () => import('./wizard/wizard-page').then((m) => m.WizardPage),
     canActivate: [authGuard],
   },
+  { path: 'settings', redirectTo: 'settings/profile', pathMatch: 'full' },
   {
-    path: 'settings',
+    path: 'settings/:area',
     loadComponent: () => import('./settings/settings-page').then((m) => m.SettingsPage),
     canActivate: [authGuard],
   },

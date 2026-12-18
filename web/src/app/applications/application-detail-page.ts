@@ -130,7 +130,7 @@ export class ApplicationDetailPage implements OnInit {
     }
     const result = await this.service.delete(this.id);
     if (result.ok) {
-      await this.router.navigateByUrl('/');
+      await this.router.navigateByUrl('/applications');
     } else {
       this.error.set(problemMessage(result.error));
     }

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, Router } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { API_CLIENT } from '../api/api-client';
 import { de } from '../i18n/de';
 import { FakeApiClient } from '../testing/fake-api-client';
@@ -103,10 +103,17 @@ function api(items: () => InboxPosting[] = () => [scored, unscored]): FakeApiCli
     });
 }
 
-async function render(fake: FakeApiClient) {
+async function render(fake: FakeApiClient, query: Record<string, string> = {}) {
   TestBed.configureTestingModule({
     imports: [InboxPage],
-    providers: [provideRouter([]), { provide: API_CLIENT, useValue: fake.asClient() }],
+    providers: [
+      provideRouter([]),
+      { provide: API_CLIENT, useValue: fake.asClient() },
+      {
+        provide: ActivatedRoute,
+        useValue: { snapshot: { queryParamMap: convertToParamMap(query) } },
+      },
+    ],
   });
   const fixture = TestBed.createComponent(InboxPage);
   const settle = async () => {
@@ -124,48 +131,75 @@ function click(element: HTMLElement, selector: string, index = 0): void {
   element.querySelectorAll<HTMLButtonElement>(selector)[index].click();
 }
 
+/** Opens the "more" menu of the posting at `index` and returns its panel. */
+async function openMenu(
+  element: HTMLElement,
+  index: number,
+  settle: () => Promise<void>,
+): Promise<HTMLElement | null> {
+  const button = element.querySelectorAll('li.posting')[index].querySelector<HTMLElement>('.more');
+  if (!button) {
+    return null;
+  }
+  button.click();
+  await settle();
+  return [...document.querySelectorAll<HTMLElement>('.mat-mdc-menu-panel')].at(-1) ?? null;
+}
+
+async function closeMenu(settle: () => Promise<void>): Promise<void> {
+  document.querySelector<HTMLElement>('.cdk-overlay-backdrop')?.click();
+  await settle();
+}
+
 describe('InboxPage', () => {
   it('lists new postings with score, reasoning, gaps, sources and links', async () => {
-    const { element } = await render(api());
+    const { element, settle } = await render(api());
 
     const items = element.querySelectorAll('li.posting');
     expect(items.length).toBe(2);
+    expect(items[0].textContent).not.toContain('Passt gut zum Profil.');
+    click(element, 'button.toggle-reasoning');
+    await settle();
     expect(items[0].textContent).toContain('87');
     expect(items[0].textContent).toContain('Passt gut zum Profil.');
     expect(items[0].textContent).toContain('Kubernetes');
     expect(items[0].textContent).toContain('Bundesagentur, Adzuna');
-    expect(items[1].textContent).toContain(de.inbox.unscored);
+    expect(items[1].querySelector('.badge')?.getAttribute('aria-label')).toBe(de.score.unscored);
     expect(element.querySelector('a[href="/postings/posting-1"]')).not.toBeNull();
     expect(element.querySelector('a[href="/companies/company-1"]')).not.toBeNull();
-    expect(element.querySelector('a[href="https://jobs.example.com/1"]')).not.toBeNull();
+    const menu = await openMenu(element, 0, settle);
+    expect(menu?.querySelector('a[href="https://jobs.example.com/1"]')).not.toBeNull();
+    await closeMenu(settle);
   });
 
   it('shows state, distance and remote share next to the place, and nothing unknown', async () => {
     const { element } = await render(api());
 
-    const metas = Array.from(element.querySelectorAll('li.posting .meta')).map((m) =>
-      m.textContent?.replace(/\s+/g, ' '),
-    );
-    expect(metas[0]).toContain('Example City (NRW, 35 km) · Remote: Hybrid');
-    expect(metas[1]).not.toContain('(');
-    expect(metas[1]).not.toContain('Remote');
+    const [first, second] = element.querySelectorAll('li.posting');
+    expect(first.querySelector('.place')?.textContent).toContain('Example City, NRW');
+    expect(first.querySelector('.distance')?.textContent).toContain('35 km');
+    expect(first.querySelector('.remote')?.textContent).toContain('Remote: Hybrid');
+    expect(second.querySelector('.place')?.textContent).toContain('Example City');
+    expect(second.querySelector('.distance')).toBeNull();
+    expect(second.querySelector('.remote')).toBeNull();
   });
 
-  it('shows the three AI limits in order and the last fetch runs', async () => {
+  it('sums up today’s AI use in one line with a link to the limits', async () => {
     const { element } = await render(api());
 
-    const titles = Array.from(element.querySelectorAll('.budget h3')).map((h) =>
-      h.textContent?.trim(),
-    );
-    expect(titles).toEqual(['Alert-Mails lesen', 'Web-Recherche', 'Bewertung']);
-    expect(element.textContent).toContain('Heute 4 von 20 Mails gelesen · 2 warten im Postfach');
-    expect(element.textContent).toContain(
-      'Heute 7 von 20 Recherchen · 5 Stellen warten auf Recherche',
-    );
-    expect(element.textContent).toContain(
-      'Heute 12 von 50 Bewertungen genutzt · 3 Stellen ohne Bewertung',
-    );
-    expect(element.textContent).toContain('40 gefunden, 3 neu, 5 aussortiert');
+    const status = element.querySelector('.ai-status')!;
+    expect(status.textContent).toContain('Bewertung 12/50 (3 warten)');
+    expect(status.textContent).toContain('Alert-Mails lesen 4/20 (2 warten)');
+    expect(status.querySelector('a.limits')?.getAttribute('href')).toBe('/settings');
+    expect(element.querySelector('.budget')).toBeNull();
+    expect(element.textContent).not.toContain('40 gefunden');
+  });
+
+  it('says so when there is no AI', async () => {
+    const fake = api().on('GET', '/api/ai-budgets', { status: 200, data: budgets(50, false) });
+    const { element } = await render(fake);
+
+    expect(element.querySelector('.ai-status')?.textContent).toContain(de.inbox.status.noAi);
   });
 
   it('shows the data state only for postings that need research, with distinct labels', async () => {
@@ -188,7 +222,9 @@ describe('InboxPage', () => {
       id: 'posting-6',
       data: { state: 'Contradictory', note: 'Anderer Ort.', researchedAt: '2026-12-14T08:00:00Z' },
     };
-    const { element } = await render(api(() => [scored, unscored, found, notFound, contradictory]));
+    const { element, settle } = await render(
+      api(() => [scored, unscored, found, notFound, contradictory]),
+    );
 
     const items = element.querySelectorAll('li.posting');
     expect(items[0].querySelector('.data-state')).toBeNull();
@@ -203,20 +239,20 @@ describe('InboxPage', () => {
     expect(items[4].querySelector('.data-state-Contradictory')?.textContent).toContain(
       'Angaben widersprüchlich',
     );
-    expect([...items].map((i) => i.querySelector('button.research') !== null)).toEqual([
-      false,
-      true,
-      false,
-      true,
-      true,
-    ]);
+    const researchable: boolean[] = [];
+    for (let i = 0; i < items.length; i++) {
+      const menu = await openMenu(element, i, settle);
+      researchable.push(!!menu?.querySelector('button.research'));
+      await closeMenu(settle);
+    }
+    expect(researchable).toEqual([false, true, false, true, true]);
   });
 
   it('researches a posting now and reloads the list and limits', async () => {
     const fake = api().on('POST', '/api/postings/{id}/research', { status: 200, data: {} });
     const { element, settle } = await render(fake);
 
-    click(element, 'button.research');
+    (await openMenu(element, 1, settle))!.querySelector<HTMLElement>('button.research')!.click();
     await settle();
 
     const call = fake.calls.find((c) => c.path === '/api/postings/{id}/research')!;
@@ -231,7 +267,7 @@ describe('InboxPage', () => {
     });
     const { element, settle } = await render(fake);
 
-    click(element, 'button.research');
+    (await openMenu(element, 1, settle))!.querySelector<HTMLElement>('button.research')!.click();
     await settle();
 
     expect(element.textContent).toContain(de.errors.budget_exhausted);
@@ -304,35 +340,47 @@ describe('InboxPage', () => {
     expect(last.params?.query).toEqual({ dismissed: false, source: 'Adzuna' });
   });
 
-  it('allows more of one kind or raises today’s limit for it', async () => {
-    const fake = api()
-      .on('POST', '/api/ai-budgets/{kind}/more', { status: 200, data: budgets(60) })
-      .on('PUT', '/api/ai-budgets/{kind}/today-limit', { status: 200, data: budgets(80) });
-    const { element, settle } = await render(fake);
+  it('filters by score, distance and remote share in the browser and keeps it in the URL', async () => {
+    const far: InboxPosting = { ...scored, id: 'posting-7', title: 'Far away', distanceKm: 140 };
+    const { element, settle, navigate } = await render(api(() => [scored, unscored, far]));
+    const titles = () =>
+      [...element.querySelectorAll('li.posting h2')].map((h) => h.textContent?.trim());
 
-    click(element, '.budget-Scoring button.allow-more');
-    await settle();
-    const more = fake.calls.find((c) => c.path === '/api/ai-budgets/{kind}/more')!;
-    expect([more.params?.path?.['kind'], more.body]).toEqual(['Scoring', { count: 10 }]);
-    expect(element.textContent).toContain('Heute 12 von 60 Bewertungen genutzt');
-    expect(element.querySelector('.budget-Scoring')!.textContent).toContain(de.inbox.budgets.saved);
+    const select = async (field: string, option: string) => {
+      element.querySelector<HTMLElement>(`.${field} .mat-mdc-select-trigger`)!.click();
+      await settle();
+      [...document.querySelectorAll<HTMLElement>('mat-option')]
+        .find((o) => o.textContent?.trim() === option)!
+        .click();
+      await settle();
+    };
 
-    const limit = element.querySelector<HTMLInputElement>('.budget-Research input.limit-input')!;
-    limit.value = '80';
-    limit.dispatchEvent(new Event('input'));
+    await select('distance-filter', '100 km');
+    // unknown distance stays
+    expect(titles()).toEqual(['Backend Developer', 'Frontend Developer']);
+    await select('score-filter', '60');
+    expect(titles()).toEqual(['Backend Developer']);
+    expect(element.querySelector('.count')?.textContent).toContain('1 von 3 Stellen');
+    expect(navigate).toHaveBeenLastCalledWith(
+      [],
+      expect.objectContaining({
+        queryParams: { dismissed: null, source: null, minScore: 60, remote: null, maxKm: 100 },
+      }),
+    );
+
+    click(element, 'button.reset');
     await settle();
-    click(element, '.budget-Research button.set-limit');
-    await settle();
-    const set = fake.calls.find((c) => c.path === '/api/ai-budgets/{kind}/today-limit')!;
-    expect([set.params?.path?.['kind'], set.body]).toEqual(['Research', { limit: 80 }]);
-    expect(element.textContent).toContain('Tageslimit für heute angepasst (sonst 50).');
+    expect(titles().length).toBe(3);
   });
 
-  it('explains what waits without AI', async () => {
-    const fake = api().on('GET', '/api/ai-budgets', { status: 200, data: budgets(50, false) });
-    const { element } = await render(fake);
+  it('restores the filters from the URL', async () => {
+    const fake = api();
+    const { element } = await render(fake, { remote: 'true', source: 'Adzuna' });
 
-    expect(element.textContent).toContain(de.inbox.budgets.noAi);
-    expect(element.querySelector('button.allow-more')).toBeNull();
+    expect(
+      [...element.querySelectorAll('li.posting h2')].map((h) => h.textContent?.trim()),
+    ).toEqual(['Backend Developer']);
+    const last = fake.calls.filter((c) => c.path === '/api/postings/inbox').at(-1)!;
+    expect(last.params?.query).toEqual({ dismissed: false, source: 'Adzuna' });
   });
 });

@@ -80,8 +80,8 @@ JobTrail writes the cover letter onto the first page of a PDF that you provide, 
 
 | File | Needed | Notes |
 | --- | --- | --- |
-| Vorlage | yes | A PDF with your layout: header, lines, contact details. Export it from any program. |
-| Schrift Titel, Schrift Text, Schrift Betreff | yes | TTF files. You can use the same file more than once. |
+| Vorlage | yes | Your whole page as one PDF: header, lines, contact details. Export it from any program. |
+| Schriftdatei für Titel, Text, Betreff | yes | The fonts JobTrail writes with, as TTF files; not further templates. For one font everywhere, upload the same file three times. |
 | Unterschrift | no | A PNG with a white or transparent background. |
 
 - **Placeholder title:** if the template contains a sample title, enter exactly this text as *Platzhaltertitel*. JobTrail removes it and writes the real title. If that does not work, export the template without a title and leave the field empty.

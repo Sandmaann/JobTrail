@@ -588,19 +588,19 @@ export const de = {
     layout: {
       title: 'Anschreiben-Layout',
       intro:
-        'Damit wird aus dem Anschreiben eine PDF in deinem Layout: Der Text kommt auf die erste Seite deiner Vorlage.',
+        'Damit wird aus dem Anschreiben eine PDF in deinem Layout. Die Vorlage ist deine komplette Seite als eine PDF (Briefkopf, Absender, Gestaltung); JobTrail schreibt Titel, Datum, Betreff, Text und Unterschrift darauf.',
       slots: {
-        Template: 'Vorlage (PDF)',
-        TitleFont: 'Schrift Titel',
-        BodyFont: 'Schrift Text',
-        BoldFont: 'Schrift Betreff (fett)',
+        Template: 'Vorlage: deine ganze Seite (PDF)',
+        TitleFont: 'Schriftdatei für den Titel (TTF)',
+        BodyFont: 'Schriftdatei für den Text (TTF)',
+        BoldFont: 'Schriftdatei für den Betreff, fett (TTF)',
         Signature: 'Unterschrift (optional)',
       },
       noFile: 'Keine Datei',
       choose: 'Datei wählen',
       remove: 'Entfernen',
       filesHint:
-        'Schriften als TTF, die Unterschrift als eng zugeschnittenes PNG mit weißem oder transparentem Hintergrund.',
+        'Die drei Schriftdateien sind keine weiteren Vorlagen, sondern die Schriften, mit denen JobTrail schreibt. Soll alles in einer Schrift sein, lade dieselbe TTF-Datei dreimal hoch. OTF-Schriften vorher in TTF umwandeln (Anleitung in der Dokumentation). Die Unterschrift als eng zugeschnittenes PNG mit weißem oder transparentem Hintergrund.',
       senderName: 'Dein Name',
       senderNameHint: 'Steht unter dem Anschreiben.',
       place: 'Ort (optional)',

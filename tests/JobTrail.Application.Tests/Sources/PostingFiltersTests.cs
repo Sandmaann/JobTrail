@@ -52,6 +52,27 @@ public class PostingFiltersTests
     }
 
     [Theory]
+    [InlineData("Fragen an info@firma.net")]
+    [InlineData("Mehr unter www.firma.net/karriere")]
+    [InlineData("Bewerbung über https://jobs.firma.net?id=1")]
+    [InlineData("Kontakt: Max.Muster@beispiel.NET.")]
+    public void Mail_addresses_and_links_do_not_count(string description)
+    {
+        Assert.Equal(
+            new PostingFilter(FilterReason.MissingRequiredWord),
+            PostingFilters.Check(Posting("Backend Developer", description), Profile(required: [".NET"])));
+        Assert.Null(PostingFilters.Check(Posting("Backend Developer", description), Profile(excluded: [".net"])));
+    }
+
+    [Theory]
+    [InlineData("Wir nutzen ASP.NET Core, Mail an info@firma.de")]
+    [InlineData("Erfahrung mit .NET 8 (siehe www.firma.de)")]
+    public void Words_next_to_addresses_still_count(string description)
+    {
+        Assert.Null(PostingFilters.Check(Posting("Backend Developer", description), Profile(required: [".NET"])));
+    }
+
+    [Theory]
     [InlineData(31.4, 30, "31")]
     [InlineData(80, 50, "80")]
     public void Postings_beyond_the_radius_are_dismissed(double distance, int radius, string detail)

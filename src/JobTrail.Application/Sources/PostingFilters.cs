@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using JobTrail.Domain.Postings;
 using JobTrail.Domain.Search;
 
@@ -6,14 +7,15 @@ namespace JobTrail.Application.Sources;
 
 /// <summary>
 /// The filters without AI that run before scoring. Words match case-insensitively as whole words or word beginnings
-/// ("Praktikum" also matches "Praktikumsstelle", not "Pflichtpraktikum"), in title and description.
+/// ("Praktikum" also matches "Praktikumsstelle", not "Pflichtpraktikum"), in title and description. Mail addresses and links
+/// are left out, so ".NET" does not match "info@firma.net".
 /// </summary>
-public static class PostingFilters
+public static partial class PostingFilters
 {
     /// <summary>The first filter the posting fails, or null when it passes all.</summary>
     public static PostingFilter? Check(SourcePosting posting, SearchProfile profile)
     {
-        var text = $"{posting.Title}\n{posting.Description}";
+        var text = AddressOrLink().Replace($"{posting.Title}\n{posting.Description}", " ");
         if (profile.ExcludedWords.FirstOrDefault(word => Contains(text, word)) is { } excluded)
         {
             return new PostingFilter(FilterReason.ExcludedWord, excluded);
@@ -45,4 +47,8 @@ public static class PostingFilters
 
         return false;
     }
+
+    /// <summary>A mail address, or a link starting with a scheme or <c>www.</c>.</summary>
+    [GeneratedRegex(@"[\w.%+-]+@[\w-]+(?:\.[\w-]+)+|\b(?:https?://|www\.)\S+", RegexOptions.IgnoreCase)]
+    private static partial Regex AddressOrLink();
 }

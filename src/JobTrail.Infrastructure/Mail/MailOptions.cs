@@ -21,6 +21,10 @@ public sealed class MailOptions
 
     public string? User { get; set; }
 
+    /// <summary>Address of the mailbox, shown in the settings for copying; only needed when <see cref="User"/> is not the address.</summary>
+    [EmailAddress]
+    public string? Address { get; set; }
+
     /// <summary>Secret: only through the environment (<c>Mail__Imap__Password</c>); ideally an app password.</summary>
     public string? Password { get; set; }
 

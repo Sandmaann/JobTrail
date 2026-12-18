@@ -12,6 +12,18 @@ p.failed {
   color: var(--mat-sys-error);
 }
 
+.address {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.mailbox-address {
+  user-select: all;
+  word-break: break-all;
+}
+
 .senders {
   width: 100%;
   max-width: 480px;

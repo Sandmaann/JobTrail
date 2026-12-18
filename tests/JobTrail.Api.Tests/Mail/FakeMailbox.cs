@@ -17,6 +17,8 @@ internal sealed class FakeMailbox : IMailbox
 
     public bool IsConfigured => Configured;
 
+    public string? Address { get; set; } = "alerts@mail.example.com";
+
     public void Add(string id, string from, string subject, string? text = null, string? messageId = null) =>
         _mails.Add(new MailContent(
             new MailSummary(id, messageId ?? $"<{id}@mail.example.com>", from, subject, new DateTimeOffset(2026, 12, 14, 8, 0, 0, TimeSpan.Zero)),

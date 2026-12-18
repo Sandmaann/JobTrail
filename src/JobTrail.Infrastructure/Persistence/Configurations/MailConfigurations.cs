@@ -14,6 +14,7 @@ internal sealed class MailRunConfiguration : IEntityTypeConfiguration<MailRun>
         builder.Property(r => r.StartedAt).AsSortableTimestamp();
         builder.Property(r => r.FinishedAt).AsSortableTimestamp();
         builder.Property(r => r.Error).HasMaxLength(MailRun.ErrorMaxLength);
+        builder.Property(r => r.MailboxAddress).HasMaxLength(MailRun.AddressMaxLength);
         builder.HasIndex(r => r.StartedAt);
     }
 }

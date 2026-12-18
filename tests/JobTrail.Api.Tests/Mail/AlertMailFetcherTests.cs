@@ -152,6 +152,15 @@ public sealed class AlertMailFetcherTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task The_run_keeps_the_mailbox_address()
+    {
+        await FetchAsync();
+
+        await using var db = _database.CreateContext();
+        Assert.Equal("alerts@mail.example.com", (await db.MailRuns.SingleAsync(Ct)).MailboxAddress);
+    }
+
+    [Fact]
     public async Task Nothing_runs_without_a_mailbox()
     {
         _mailbox.Configured = false;

@@ -1,3 +1,4 @@
+import { Clipboard } from '@angular/cdk/clipboard';
 import { TestBed } from '@angular/core/testing';
 import { API_CLIENT } from '../api/api-client';
 import { de } from '../i18n/de';
@@ -17,9 +18,15 @@ const run: MailRunSummary = {
   error: null,
 };
 
-function api(latestRun: MailRunSummary | null = run): FakeApiClient {
+function api(
+  latestRun: MailRunSummary | null = run,
+  mailboxAddress: string | null = 'x7k2q@mail.example.com',
+): FakeApiClient {
   return new FakeApiClient()
-    .on('GET', '/api/mail/status', { status: 200, data: { latestRun, unrecognizedTotal: 9 } })
+    .on('GET', '/api/mail/status', {
+      status: 200,
+      data: { latestRun, unrecognizedTotal: 9, mailboxAddress },
+    })
     .on('GET', '/api/mail/senders', {
       status: 200,
       data: { allowedSenders: ['stepstone.de', 'indeed.com'] },
@@ -42,6 +49,24 @@ async function render(fake: FakeApiClient) {
 }
 
 describe('MailSection', () => {
+  it('shows the mailbox address and copies it', async () => {
+    const { element, settle } = await render(api());
+    const copy = vi.spyOn(TestBed.inject(Clipboard), 'copy').mockReturnValue(true);
+
+    expect(element.querySelector('.mailbox-address')!.textContent).toBe('x7k2q@mail.example.com');
+    (element.querySelector('.copy-address') as HTMLElement).click();
+    await settle();
+
+    expect(copy).toHaveBeenCalledWith('x7k2q@mail.example.com');
+    expect(element.textContent).toContain(de.settings.mail.addressCopied);
+  });
+
+  it('shows no address before the first run', async () => {
+    const { element } = await render(api(null, null));
+
+    expect(element.querySelector('.mailbox-address')).toBeNull();
+  });
+
   it('shows the last run with its counts and the unrecognized mails', async () => {
     const { element } = await render(api());
 

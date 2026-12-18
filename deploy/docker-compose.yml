@@ -86,6 +86,7 @@ services:
       Mail__Imap__Port: ${JOBTRAIL_MAIL_IMAP_PORT:-993}
       Mail__Imap__Security: ${JOBTRAIL_MAIL_IMAP_SECURITY:-Tls}
       Mail__Imap__User: ${JOBTRAIL_MAIL_IMAP_USER:-}
+      Mail__Imap__Address: ${JOBTRAIL_MAIL_ADDRESS:-}
       Mail__Imap__Password: ${JOBTRAIL_MAIL_IMAP_PASSWORD:-}
       Mail__Imap__SourceFolder: ${JOBTRAIL_MAIL_IMAP_FOLDER:-INBOX}
       Sources__Bundesagentur__Enabled: ${JOBTRAIL_SOURCES_BUNDESAGENTUR_ENABLED:-true}

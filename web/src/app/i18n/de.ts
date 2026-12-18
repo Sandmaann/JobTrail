@@ -646,6 +646,11 @@ export const de = {
         'Der Worker liest ein eigenes Postfach nur für JobTrail. Nur Mails dieser Absender gehen an die KI; alle anderen landen im Ordner „JobTrail/Nicht erkannt“.',
       noRun:
         'Noch kein Abruf. Das Postfach wird im Worker eingerichtet (JOBTRAIL_MAIL_IMAP_* in der .env); ohne diese Angaben ist die Quelle aus.',
+      address: 'Adresse des Postfachs',
+      addressHint:
+        'An diese Adresse Job-Alerts abonnieren oder per Weiterleitung schicken. Die Adresse für dich behalten.',
+      copyAddress: 'Kopieren',
+      addressCopied: 'Kopiert.',
       lastRun: 'Letzter Abruf: {date}',
       running: 'Abruf läuft …',
       counts:

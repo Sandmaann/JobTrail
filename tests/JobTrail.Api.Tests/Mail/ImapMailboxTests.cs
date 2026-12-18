@@ -19,6 +19,18 @@ public sealed class ImapMailboxTests
         await Assert.ThrowsAsync<MailboxException>(() => mailbox.OpenAsync(TestContext.Current.CancellationToken));
     }
 
+    [Theory]
+    [InlineData("alerts@example.com", null, "alerts@example.com")]
+    [InlineData("x7k2-user", null, null)]
+    [InlineData("x7k2-user", " q9z.alerts@example.com ", "q9z.alerts@example.com")]
+    [InlineData("alerts@example.com", "other@example.com", "other@example.com")]
+    public void Address_is_the_configured_address_or_the_user_name_if_it_is_one(string user, string? address, string? expected)
+    {
+        var options = new MailOptions { Host = "imap.example.com", User = user, Address = address, Password = "secret" };
+
+        Assert.Equal(expected, new ImapMailbox(Options.Create(options)).Address);
+    }
+
     [Fact]
     public void Mailbox_is_on_with_host_user_and_password()
     {

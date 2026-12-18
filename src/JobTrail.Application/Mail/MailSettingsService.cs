@@ -43,7 +43,11 @@ internal sealed class MailSettingsService(IJobTrailDbContext db) : IMailSettings
             .OrderByDescending(r => r.StartedAt)
             .Select(r => new MailRunSummary(r.StartedAt, r.FinishedAt, r.Read, r.Extracted, r.Unrecognized, r.Postings, r.New, r.Waiting, r.Error))
             .FirstOrDefaultAsync(cancellationToken);
+        var address = await db.MailRuns.AsNoTracking()
+            .OrderByDescending(r => r.StartedAt)
+            .Select(r => r.MailboxAddress)
+            .FirstOrDefaultAsync(cancellationToken);
         var unrecognized = await db.MailRuns.SumAsync(r => r.Unrecognized, cancellationToken);
-        return new MailStatus(latest, unrecognized);
+        return new MailStatus(latest, unrecognized, address);
     }
 }

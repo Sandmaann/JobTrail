@@ -8073,7 +8073,8 @@
       "MailStatus": {
         "required": [
           "latestRun",
-          "unrecognizedTotal"
+          "unrecognizedTotal",
+          "mailboxAddress"
         ],
         "type": "object",
         "properties": {
@@ -8090,9 +8091,15 @@
           "unrecognizedTotal": {
             "type": "integer",
             "format": "int32"
+          },
+          "mailboxAddress": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
-        "description": "State of the alert mail source for the settings page. `LatestRun` is null until the worker has read the mailbox\nonce (it does not run without IMAP settings); `UnrecognizedTotal` counts the mails moved to the \"not recognized\"\nfolder in the runs kept (90 days)."
+        "description": "State of the alert mail source for the settings page. `LatestRun` is null until the worker has read the mailbox\nonce (it does not run without IMAP settings); `UnrecognizedTotal` counts the mails moved to the \"not recognized\"\nfolder in the runs kept (90 days). `MailboxAddress` is the address of the mailbox as of the latest run, for copying."
       },
       "MarkPackageSentInput": {
         "required": [

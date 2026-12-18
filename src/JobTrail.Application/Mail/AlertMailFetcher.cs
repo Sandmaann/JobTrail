@@ -36,7 +36,7 @@ internal sealed partial class AlertMailFetcher(
             return null;
         }
 
-        var run = new MailRun(time.GetUtcNow());
+        var run = new MailRun(time.GetUtcNow(), mailbox.Address);
         db.MailRuns.Add(run);
         var counts = new Counter();
         string? error = null;

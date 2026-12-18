@@ -1,0 +1,134 @@
+<app-page-header [heading]="t.dashboard.title">
+  <a mat-stroked-button routerLink="/capture" class="capture">
+    <mat-icon>add_link</mat-icon>{{ t.dashboard.capture }}
+  </a>
+  <a mat-flat-button routerLink="/applications/new" class="new-application">
+    <mat-icon>add</mat-icon>{{ t.dashboard.newApplication }}
+  </a>
+</app-page-header>
+
+@if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
+<div class="layout">
+  <section class="card open" aria-labelledby="open-title">
+    <h2 id="open-title">{{ t.dashboard.open }}</h2>
+    @if (applications() === null) {
+      <p class="muted">{{ t.common.loading }}</p>
+    } @else if (nothingOpen()) {
+      <app-empty-state icon="task_alt" [message]="t.dashboard.nothingOpen" />
+    } @else {
+      @if (overdue().length) {
+        <h3 class="danger-text">{{ t.dashboard.overdue }}</h3>
+        <ul class="items overdue">
+          @for (a of overdue(); track a.id) {
+            <li>
+              <a [routerLink]="['/applications', a.id]">
+                <span class="main">{{ a.companyName }}</span>
+                <span class="muted">{{ a.nextStep ?? a.title }}</span>
+              </a>
+              <span class="chip danger">{{ formatDate(a.nextStepDue) }}</span>
+            </li>
+          }
+        </ul>
+      }
+      @if (dueSoon().length) {
+        <h3>{{ t.dashboard.dueSoon }}</h3>
+        <ul class="items due-soon">
+          @for (a of dueSoon(); track a.id) {
+            <li>
+              <a [routerLink]="['/applications', a.id]">
+                <span class="main">{{ a.companyName }}</span>
+                <span class="muted">{{ a.nextStep ?? a.title }}</span>
+              </a>
+              <span class="chip primary">{{ formatDate(a.nextStepDue) }}</span>
+            </li>
+          }
+        </ul>
+      }
+      @if (waiting().length) {
+        <h3>{{ waitingTitle }}</h3>
+        <ul class="items waiting">
+          @for (a of waiting(); track a.id) {
+            <li>
+              <a [routerLink]="['/applications', a.id]">
+                <span class="main">{{ a.companyName }}</span>
+                <span class="muted">{{ lastContact(a) }}</span>
+              </a>
+              <app-status-chip [status]="a.status" />
+            </li>
+          }
+        </ul>
+      }
+      @if (saved()?.length) {
+        <h3>{{ t.dashboard.saved }}</h3>
+        <ul class="items saved">
+          @for (p of saved(); track p.id) {
+            <li>
+              <a [routerLink]="['/postings', p.id]">
+                <span class="main">{{ p.title }}</span>
+                <span class="muted">{{ p.companyName }}</span>
+              </a>
+            </li>
+          }
+        </ul>
+      }
+    }
+  </section>
+
+  <section class="card calendar">
+    <app-calendar-view />
+  </section>
+
+  <section class="card inbox" aria-labelledby="inbox-title">
+    <div class="section-head">
+      <h2 id="inbox-title">{{ t.dashboard.inbox }}</h2>
+      <a mat-button routerLink="/inbox">{{ t.dashboard.showAll }}</a>
+    </div>
+    @if (inbox() === null) {
+      <p class="muted">{{ t.common.loading }}</p>
+    } @else if (topInbox().length === 0) {
+      <app-empty-state icon="inbox" [message]="t.dashboard.inboxEmpty" />
+    } @else {
+      <ul class="items postings">
+        @for (p of topInbox(); track p.id) {
+          <li>
+            <app-score-badge [value]="p.score?.value" />
+            <a [routerLink]="['/postings', p.id]" class="posting">
+              <span class="main">{{ p.title }}</span>
+              <span class="muted">{{ p.companyName }}</span>
+              <app-place-chips
+                [location]="p.location"
+                [state]="p.state"
+                [distanceKm]="p.distanceKm"
+                [remoteShare]="p.remote"
+              />
+            </a>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section class="card statuses" aria-labelledby="statuses-title">
+    <div class="section-head">
+      <h2 id="statuses-title">{{ t.dashboard.statuses }}</h2>
+      <a mat-button routerLink="/applications">{{ t.dashboard.showAll }}</a>
+    </div>
+    @if (applications() === null) {
+      <p class="muted">{{ t.common.loading }}</p>
+    } @else if (statusCounts().length === 0) {
+      <app-empty-state icon="work" [message]="t.dashboard.noApplications" />
+    } @else {
+      <ul class="counts">
+        @for (s of statusCounts(); track s.status) {
+          <li>
+            <app-status-chip [status]="s.status" />
+            <span class="count">{{ s.count }}</span>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</div>

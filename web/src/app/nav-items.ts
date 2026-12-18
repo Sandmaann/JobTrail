@@ -10,6 +10,8 @@ export interface NavItem {
   inboxBadge?: boolean;
   /** Shown in the bottom bar on small screens. */
   primary?: boolean;
+  /** Active only on exactly this path (for the start page). */
+  exact?: boolean;
 }
 
 export interface NavGroup {
@@ -24,6 +26,7 @@ export const navGroups: readonly NavGroup[] = [
   {
     label: nav.groups.work,
     items: [
+      { path: '/', label: nav.overview, icon: 'dashboard', primary: true, exact: true },
       { path: '/applications', label: nav.applications, icon: 'work', primary: true },
       { path: '/inbox', label: nav.inbox, icon: 'inbox', inboxBadge: true, primary: true },
       {
@@ -31,7 +34,6 @@ export const navGroups: readonly NavGroup[] = [
         label: nav.savedPostings,
         icon: 'bookmark',
         short: nav.savedPostingsShort,
-        primary: true,
       },
       {
         path: '/capture',

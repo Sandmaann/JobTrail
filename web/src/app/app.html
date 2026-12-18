@@ -34,6 +34,7 @@
                 [class.inbox-link]="item.inboxBadge"
                 [routerLink]="item.path"
                 routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: !!item.exact }"
                 ariaCurrentWhenActive="page"
                 [attr.title]="collapsed() ? item.label : null"
               >
@@ -67,6 +68,7 @@
           [class.inbox-link]="item.inboxBadge"
           [routerLink]="item.path"
           routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: !!item.exact }"
           ariaCurrentWhenActive="page"
         >
           <span class="icon-wrap">

@@ -2,6 +2,7 @@ using JobTrail.Application.Activity;
 using JobTrail.Application.Ai;
 using JobTrail.Application.Applications;
 using JobTrail.Application.Budgets;
+using JobTrail.Application.Calendar;
 using JobTrail.Application.Capture;
 using JobTrail.Application.Companies;
 using JobTrail.Application.CoverLetters;
@@ -35,6 +36,7 @@ public static class DependencyInjection
         services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<ICompanyService, CompanyService>();
         services.AddScoped<IJobApplicationService, JobApplicationService>();
+        services.AddScoped<ICalendarService, CalendarService>();
         services.AddScoped<IJobPostingService, JobPostingService>();
         services.AddSingleton<PlaceService>();
         services.AddScoped<ITrackerImportService, TrackerImportService>();

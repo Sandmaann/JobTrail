@@ -599,6 +599,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Entries of active applications from `from` to `to` (both inclusive, at most 62 days), ordered by date. */
+        get: operations["ListCalendar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/import/preview": {
         parameters: {
             query?: never;
@@ -1511,6 +1528,29 @@ export interface components {
         AppVersion: {
             version: string;
         };
+        /**
+         * @description One entry in the calendar. `HistoryType` and `HistoryEntryId` are set for history entries only; `Text` is
+         *     the next step or the content of the history entry.
+         */
+        CalendarEntry: {
+            /** Format: date */
+            date: string;
+            kind: components["schemas"]["CalendarEntryKind"];
+            /** Format: uuid */
+            applicationId: string;
+            companyName: string;
+            title: null | string;
+            status: components["schemas"]["ApplicationStatus"];
+            text: null | string;
+            historyType?: null | components["schemas"]["HistoryEntryType"];
+            /** Format: uuid */
+            historyEntryId?: null | string;
+        };
+        /**
+         * @description What a calendar entry stands for.
+         * @enum {unknown}
+         */
+        CalendarEntryKind: "NextStep" | "History";
         /** @description An application created together with the captured posting. */
         CaptureApplicationInput: {
             status?: components["schemas"]["ApplicationStatus"];
@@ -4318,6 +4358,38 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListCalendar: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarEntry"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };

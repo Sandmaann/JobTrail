@@ -1,52 +1,97 @@
 :host {
   display: block;
-  max-width: 1080px;
-}
-
-.back {
-  margin-bottom: 8px;
-}
-
-.detail-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
-
-  h1 {
-    margin: 0;
-  }
 }
 
 .company {
-  font: var(--mat-sys-title-medium);
-  color: var(--mat-sys-on-surface-variant);
-  margin: 4px 0 0;
-}
-
-.header-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.status {
-  font: var(--mat-sys-label-large);
-  padding: 6px 12px;
-  border-radius: 16px;
-  background-color: var(--mat-sys-secondary-container);
-  color: var(--mat-sys-on-secondary-container);
+  font: var(--mat-sys-title-small);
+  margin: 2px 0 0;
 }
 
 .archived-note {
-  padding: 8px 16px;
-  border-radius: 8px;
+  padding: var(--app-space-2) var(--app-space-4);
+  border-radius: var(--app-radius-small);
   background-color: var(--mat-sys-surface-container-high);
 }
 
-.saved {
-  align-self: center;
+// Desktop: history on the left, everything else on the right; one column below 1100px.
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: var(--app-space-4);
+  align-items: start;
+
+  // one column: details first, then the history, then the rest
+  @media (max-width: 1099.98px) {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+
+    .details,
+    app-history-timeline,
+    app-posting-card,
+    app-cover-letter-panel,
+    app-packages-panel,
+    app-activity-section {
+      min-width: 0;
+    }
+
+    .main-column,
+    .side-column {
+      display: contents;
+    }
+
+    .details {
+      order: 1;
+    }
+
+    app-history-timeline {
+      order: 2;
+    }
+
+    app-posting-card {
+      order: 3;
+    }
+
+    app-cover-letter-panel {
+      order: 4;
+    }
+
+    app-packages-panel {
+      order: 5;
+    }
+
+    app-activity-section {
+      order: 6;
+    }
+  }
+}
+
+.facts dd {
+  overflow-wrap: anywhere;
+}
+
+.next-step .chip {
+  margin-right: var(--app-space-1);
+}
+
+.notes {
+  white-space: pre-wrap;
+  margin: 0;
+}
+
+.star {
+  color: var(--mat-sys-outline-variant);
+
+  &.on {
+    color: var(--mat-sys-primary);
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
 }

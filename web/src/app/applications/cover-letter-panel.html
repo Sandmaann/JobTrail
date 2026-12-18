@@ -36,7 +36,7 @@
   @if (letter(); as current) {
     <mat-form-field class="text">
       <mat-label>{{ t.coverLetter.text }}</mat-label>
-      <textarea matInput [formControl]="text" rows="16"></textarea>
+      <textarea matInput [formControl]="text" [rows]="text.value ? 16 : 4"></textarea>
       @if (current.updatedAt; as at) {
         <mat-hint>{{
           t.coverLetter.updatedAt.replace('{date}', (at | date: 'dd.MM.yyyy HH:mm') ?? '')

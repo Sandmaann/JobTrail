@@ -102,8 +102,14 @@ async function render(fake: FakeApiClient, confirmed = true) {
     element.querySelector<HTMLElement>(selector)!.click();
     await settle();
   };
+  /** Clicks an entry of the "more actions" menu. */
+  const menuClick = async (selector: string) => {
+    await click('.more-actions');
+    document.querySelector<HTMLElement>(`.mat-mdc-menu-panel ${selector}`)!.click();
+    await settle();
+  };
   const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
-  return { fixture, element, settle, click, dialogOpen, navigate };
+  return { fixture, element, settle, click, menuClick, dialogOpen, navigate };
 }
 
 describe('ApplicationDetailPage', () => {
@@ -116,6 +122,7 @@ describe('ApplicationDetailPage', () => {
     dialogOpen.mockReturnValue({
       afterClosed: () => of({ package: samplePackage(), notCombined: [], historyChanged: true }),
     } as ReturnType<MatDialog['open']>);
+    await click('button.edit');
     const notes = element.querySelector<HTMLTextAreaElement>('[formControlName=notes]')!;
     notes.value = 'Not saved yet';
     notes.dispatchEvent(new Event('input'));
@@ -144,9 +151,10 @@ describe('ApplicationDetailPage', () => {
     expect(element.querySelector<HTMLAnchorElement>('.links a')?.href).toBe(
       'https://jobs.example.com/1',
     );
-    expect(element.querySelector<HTMLInputElement>('[formControlName=nextStep]')?.value).toBe(
+    expect(element.querySelector('.details .next-step')?.textContent).toContain(
       'Wait for feedback',
     );
+    expect(element.querySelector('[formControlName=nextStep]')).toBeNull();
   });
 
   it('offers only the allowed status transitions', async () => {
@@ -200,6 +208,7 @@ describe('ApplicationDetailPage', () => {
     }));
     const { element, fixture, settle, click } = await render(fake);
 
+    await click('button.edit');
     const notes = element.querySelector<HTMLTextAreaElement>('[formControlName=notes]')!;
     notes.value = 'Strong team';
     notes.dispatchEvent(new Event('input'));
@@ -221,6 +230,9 @@ describe('ApplicationDetailPage', () => {
     expect(body.recruiterContactId).toBe('recruiter-1');
     expect(body.salaryExpectation).toBe(65000);
     expect(element.textContent).toContain(de.common.saved);
+    // back in read mode, with the saved notes
+    expect(element.querySelector('[formControlName=notes]')).toBeNull();
+    expect(element.querySelector('.details .notes')?.textContent).toContain('Strong team');
   });
 
   it('archives and restores', async () => {
@@ -232,25 +244,25 @@ describe('ApplicationDetailPage', () => {
       }))
       .on('POST', '/api/applications/{id}/archive', () => ((archived = true), { status: 204 }))
       .on('POST', '/api/applications/{id}/restore', () => ((archived = false), { status: 204 }));
-    const { element, click } = await render(fake);
+    const { element, menuClick } = await render(fake);
 
-    await click('.archive');
+    await menuClick('.archive');
     expect(element.textContent).toContain('Archiviert seit 01.12.2026');
-    await click('.restore');
-    expect(element.querySelector('.archive')).not.toBeNull();
+    await menuClick('.restore');
+    expect(element.querySelector('.archived-note')).toBeNull();
   });
 
   it('deletes only after confirmation', async () => {
     const fake = api().on('DELETE', '/api/applications/{id}', { status: 204 });
     const declined = await render(fake, false);
 
-    await declined.click('.delete');
+    await declined.menuClick('.delete');
     expect(declined.dialogOpen).toHaveBeenCalled();
     expect(fake.calls.some((c) => c.method === 'DELETE')).toBe(false);
 
     TestBed.resetTestingModule();
     const accepted = await render(fake, true);
-    await accepted.click('.delete');
+    await accepted.menuClick('.delete');
     expect(fake.calls.some((c) => c.method === 'DELETE')).toBe(true);
     expect(accepted.navigate).toHaveBeenCalledWith('/applications');
   });
@@ -291,5 +303,22 @@ describe('ApplicationDetailPage', () => {
     expect(entries[0].textContent).toContain(de.historyType.Call);
     expect(entries[0].textContent).toContain('Went well');
     expect(entries[1].textContent).toContain(de.historyType.Application);
+  });
+
+  it('discards edits on cancel and returns to the read view', async () => {
+    const fake = api();
+    const { element, click } = await render(fake);
+
+    await click('button.edit');
+    const nextStep = element.querySelector<HTMLInputElement>('[formControlName=nextStep]')!;
+    nextStep.value = 'Changed';
+    nextStep.dispatchEvent(new Event('input'));
+    await click('button.cancel');
+
+    expect(element.querySelector('[formControlName=nextStep]')).toBeNull();
+    expect(element.querySelector('.details .next-step')?.textContent).toContain(
+      'Wait for feedback',
+    );
+    expect(fake.calls.some((c) => c.method === 'PUT')).toBe(false);
   });
 });

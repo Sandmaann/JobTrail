@@ -1,51 +1,55 @@
-<a mat-button routerLink="/applications" class="back">← {{ t.common.back }}</a>
-
 @if (application(); as a) {
-  <header class="detail-header">
-    <div>
-      <h1>{{ a.posting?.title ?? t.applications.unsolicited }}</h1>
-      <p class="company">
-        <a [routerLink]="['/companies', a.company.id]">{{ a.company.name }}</a>
-      </p>
-    </div>
-    <div class="header-actions">
-      <span class="status">{{ t.applicationStatus[a.status] }}</span>
-      @if (a.nextStatuses.length > 0) {
-        <button
-          mat-stroked-button
-          type="button"
-          class="change-status"
-          [matMenuTriggerFor]="statusMenu"
-        >
-          {{ t.applicationDetail.changeStatus }}
-        </button>
-        <mat-menu #statusMenu="matMenu">
-          @for (s of a.nextStatuses; track s) {
-            <button mat-menu-item type="button" class="status-option" (click)="changeStatus(s)">
-              {{ t.applicationStatus[s] }}
-            </button>
-          }
-        </mat-menu>
-      } @else {
-        <span class="muted">{{ t.applicationDetail.noTransitions }}</span>
-      }
-      <a mat-stroked-button class="reply" [routerLink]="['/applications', a.id, 'reply']">
-        {{ t.reply.open }}
-      </a>
-      @if (a.archivedAt) {
-        <button mat-stroked-button type="button" class="restore" (click)="restore()">
-          {{ t.common.restore }}
-        </button>
-      } @else {
-        <button mat-stroked-button type="button" class="archive" (click)="archive()">
-          {{ t.common.archive }}
-        </button>
-      }
-      <button mat-button type="button" class="delete" (click)="remove()">
-        {{ t.common.delete }}
+  <app-page-header [heading]="a.posting?.title ?? t.applications.unsolicited" back="/applications">
+    <p subtitle class="company">
+      <a [routerLink]="['/companies', a.company.id]">{{ a.company.name }}</a>
+    </p>
+    <app-status-chip class="status" [status]="a.status" />
+    @if (a.nextStatuses.length > 0) {
+      <button
+        mat-stroked-button
+        type="button"
+        class="change-status"
+        [matMenuTriggerFor]="statusMenu"
+      >
+        {{ t.applicationDetail.changeStatus }}
       </button>
-    </div>
-  </header>
+      <mat-menu #statusMenu="matMenu">
+        @for (s of a.nextStatuses; track s) {
+          <button mat-menu-item type="button" class="status-option" (click)="changeStatus(s)">
+            {{ t.applicationStatus[s] }}
+          </button>
+        }
+      </mat-menu>
+    } @else {
+      <span class="muted">{{ t.applicationDetail.noTransitions }}</span>
+    }
+    <a mat-flat-button class="reply" [routerLink]="['/applications', a.id, 'reply']">
+      <mat-icon>reply</mat-icon>{{ t.reply.open }}
+    </a>
+    <button
+      mat-icon-button
+      type="button"
+      class="more-actions"
+      [matMenuTriggerFor]="moreMenu"
+      [attr.aria-label]="t.applicationDetail.moreActions"
+    >
+      <mat-icon>more_vert</mat-icon>
+    </button>
+    <mat-menu #moreMenu="matMenu" xPosition="before">
+      @if (a.archivedAt) {
+        <button mat-menu-item type="button" class="restore" (click)="restore()">
+          <mat-icon>unarchive</mat-icon><span>{{ t.common.restore }}</span>
+        </button>
+      } @else {
+        <button mat-menu-item type="button" class="archive" (click)="archive()">
+          <mat-icon>archive</mat-icon><span>{{ t.common.archive }}</span>
+        </button>
+      }
+      <button mat-menu-item type="button" class="delete" (click)="remove()">
+        <mat-icon>delete</mat-icon><span>{{ t.common.delete }}</span>
+      </button>
+    </mat-menu>
+  </app-page-header>
 
   @if (a.archivedAt) {
     <p class="archived-note">{{ archivedSince(a) }}</p>
@@ -54,87 +58,158 @@
     <p class="error" role="alert">{{ message }}</p>
   }
 
-  <section class="card">
-    <h2>{{ t.applicationDetail.details }}</h2>
-    @if (a.lastContactOn) {
-      <p class="muted">{{ t.applicationDetail.lastContact }}: {{ formatDate(a.lastContactOn) }}</p>
-    }
-    <form [formGroup]="form" (ngSubmit)="save()" class="grid details-form" novalidate>
-      <mat-form-field>
-        <mat-label>{{ t.newApplication.appliedOn }}</mat-label>
-        <input matInput type="date" formControlName="appliedOn" />
-      </mat-form-field>
-      <mat-form-field>
-        <mat-label>{{ t.newApplication.interest }}</mat-label>
-        <mat-select formControlName="interest">
-          <mat-option [value]="null">{{ t.common.none }}</mat-option>
-          @for (i of interests; track i) {
-            <mat-option [value]="i">{{ i }}</mat-option>
+  <div class="columns">
+    <div class="main-column">
+      <app-history-timeline [application]="a" (changed)="historyChanged($event)" />
+      <app-activity-section [applicationId]="a.id" />
+    </div>
+    <div class="side-column">
+      <section class="card details">
+        <div class="posting-head">
+          <h2>{{ t.applicationDetail.details }}</h2>
+          @if (!editing()) {
+            <button mat-button type="button" class="edit" (click)="startEdit()">
+              <mat-icon>edit</mat-icon>{{ t.common.edit }}
+            </button>
           }
-        </mat-select>
-      </mat-form-field>
-      <mat-form-field>
-        <mat-label>{{ t.applicationDetail.source }}</mat-label>
-        <input matInput formControlName="source" />
-      </mat-form-field>
-      <mat-form-field>
-        <mat-label>{{ t.newApplication.nextStep }}</mat-label>
-        <input matInput formControlName="nextStep" />
-      </mat-form-field>
-      <mat-form-field>
-        <mat-label>{{ t.newApplication.nextStepDue }}</mat-label>
-        <input matInput type="date" formControlName="nextStepDue" />
-      </mat-form-field>
-      <mat-form-field>
-        <mat-label>{{ t.applicationDetail.contactPerson }}</mat-label>
-        <mat-select formControlName="contactPersonId">
-          <mat-option [value]="null">{{ t.common.none }}</mat-option>
-          @for (c of contacts(); track c.id) {
-            <mat-option [value]="c.id">{{ c.label }}</mat-option>
+        </div>
+        @if (editing()) {
+          <form [formGroup]="form" (ngSubmit)="save()" class="grid details-form" novalidate>
+            <mat-form-field>
+              <mat-label>{{ t.newApplication.appliedOn }}</mat-label>
+              <input matInput type="date" formControlName="appliedOn" />
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>{{ t.newApplication.interest }}</mat-label>
+              <mat-select formControlName="interest">
+                <mat-option [value]="null">{{ t.common.none }}</mat-option>
+                @for (i of interests; track i) {
+                  <mat-option [value]="i">{{ i }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>{{ t.applicationDetail.source }}</mat-label>
+              <input matInput formControlName="source" />
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>{{ t.newApplication.nextStep }}</mat-label>
+              <input matInput formControlName="nextStep" />
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>{{ t.newApplication.nextStepDue }}</mat-label>
+              <input matInput type="date" formControlName="nextStepDue" />
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>{{ t.applicationDetail.contactPerson }}</mat-label>
+              <mat-select formControlName="contactPersonId">
+                <mat-option [value]="null">{{ t.common.none }}</mat-option>
+                @for (c of contacts(); track c.id) {
+                  <mat-option [value]="c.id">{{ c.label }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>{{ t.applicationDetail.recruiter }}</mat-label>
+              <mat-select formControlName="recruiterContactId">
+                <mat-option [value]="null">{{ t.common.none }}</mat-option>
+                @for (c of recruiters(); track c.id) {
+                  <mat-option [value]="c.id">{{ c.label }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>{{ t.applicationDetail.postedSalary }}</mat-label>
+              <input matInput type="number" min="0" formControlName="postedSalary" />
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>{{ t.applicationDetail.salaryExpectation }}</mat-label>
+              <input matInput type="number" min="0" formControlName="salaryExpectation" />
+            </mat-form-field>
+            <mat-form-field class="wide">
+              <mat-label>{{ t.applicationDetail.documentsSent }}</mat-label>
+              <input matInput formControlName="documentsSent" />
+            </mat-form-field>
+            <mat-form-field class="wide">
+              <mat-label>{{ t.newApplication.notes }}</mat-label>
+              <textarea matInput rows="3" formControlName="notes"></textarea>
+            </mat-form-field>
+            <div class="actions wide">
+              <button mat-button type="button" class="cancel" (click)="cancelEdit()">
+                {{ t.common.cancel }}
+              </button>
+              <button mat-flat-button type="submit" class="save" [disabled]="busy()">
+                {{ t.common.save }}
+              </button>
+            </div>
+          </form>
+        } @else {
+          @if (saved()) {
+            <p class="muted saved" role="status">{{ t.common.saved }}</p>
           }
-        </mat-select>
-      </mat-form-field>
-      <mat-form-field>
-        <mat-label>{{ t.applicationDetail.recruiter }}</mat-label>
-        <mat-select formControlName="recruiterContactId">
-          <mat-option [value]="null">{{ t.common.none }}</mat-option>
-          @for (c of recruiters(); track c.id) {
-            <mat-option [value]="c.id">{{ c.label }}</mat-option>
+          <dl class="facts">
+            <dt>{{ t.applicationDetail.nextStep }}</dt>
+            <dd class="next-step">
+              @if (a.nextStepDue) {
+                <span class="chip" [class.danger]="isOverdue(a)" [class.primary]="!isOverdue(a)">
+                  {{ formatDate(a.nextStepDue) }}
+                </span>
+              }
+              {{ a.nextStep ?? t.common.none }}
+            </dd>
+            <dt>{{ t.applicationDetail.appliedOn }}</dt>
+            <dd>{{ formatDate(a.appliedOn) || t.common.none }}</dd>
+            @if (a.lastContactOn) {
+              <dt>{{ t.applicationDetail.lastContact }}</dt>
+              <dd>{{ formatDate(a.lastContactOn) }}</dd>
+            }
+            <dt>{{ t.applicationDetail.interest }}</dt>
+            <dd>
+              @if (a.interest; as i) {
+                @for (n of interests; track n) {
+                  <span class="star" [class.on]="n <= i" aria-hidden="true">★</span>
+                }
+                <span class="visually-hidden">{{ i }}/5</span>
+              } @else {
+                {{ t.common.none }}
+              }
+            </dd>
+            @if (a.source) {
+              <dt>{{ t.applicationDetail.source }}</dt>
+              <dd>{{ a.source }}</dd>
+            }
+            @if (contactLabel(a.contactPersonId); as label) {
+              <dt>{{ t.applicationDetail.contactPerson }}</dt>
+              <dd>{{ label }}</dd>
+            }
+            @if (recruiterLabel(a.recruiterContactId); as label) {
+              <dt>{{ t.applicationDetail.recruiter }}</dt>
+              <dd>{{ label }}</dd>
+            }
+            @if (a.postedSalary) {
+              <dt>{{ t.applicationDetail.postedSalary }}</dt>
+              <dd>{{ formatMoney(a.postedSalary) }}</dd>
+            }
+            @if (a.salaryExpectation) {
+              <dt>{{ t.applicationDetail.salaryExpectation }}</dt>
+              <dd>{{ formatMoney(a.salaryExpectation) }}</dd>
+            }
+            @if (a.documentsSent) {
+              <dt>{{ t.applicationDetail.documentsSent }}</dt>
+              <dd>{{ a.documentsSent }}</dd>
+            }
+          </dl>
+          @if (a.notes) {
+            <h3>{{ t.applicationDetail.notes }}</h3>
+            <p class="notes">{{ a.notes }}</p>
           }
-        </mat-select>
-      </mat-form-field>
-      <mat-form-field>
-        <mat-label>{{ t.applicationDetail.postedSalary }}</mat-label>
-        <input matInput type="number" min="0" formControlName="postedSalary" />
-      </mat-form-field>
-      <mat-form-field>
-        <mat-label>{{ t.applicationDetail.salaryExpectation }}</mat-label>
-        <input matInput type="number" min="0" formControlName="salaryExpectation" />
-      </mat-form-field>
-      <mat-form-field class="wide">
-        <mat-label>{{ t.applicationDetail.documentsSent }}</mat-label>
-        <input matInput formControlName="documentsSent" />
-      </mat-form-field>
-      <mat-form-field class="wide">
-        <mat-label>{{ t.newApplication.notes }}</mat-label>
-        <textarea matInput rows="3" formControlName="notes"></textarea>
-      </mat-form-field>
-      <div class="actions wide">
-        @if (saved()) {
-          <span class="muted saved">{{ t.common.saved }}</span>
         }
-        <button mat-flat-button type="submit" class="save" [disabled]="busy()">
-          {{ t.common.save }}
-        </button>
-      </div>
-    </form>
-  </section>
-
-  <app-history-timeline [application]="a" (changed)="historyChanged($event)" />
-  <app-posting-card [posting]="a.posting" (changed)="postingChanged($event)" />
-  <app-cover-letter-panel [applicationId]="a.id" />
-  <app-packages-panel [applicationId]="a.id" (historyChanged)="reloadHistory()" />
-  <app-activity-section [applicationId]="a.id" />
+      </section>
+      <app-posting-card [posting]="a.posting" (changed)="postingChanged($event)" />
+      <app-cover-letter-panel [applicationId]="a.id" />
+      <app-packages-panel [applicationId]="a.id" (historyChanged)="reloadHistory()" />
+    </div>
+  </div>
 } @else if (error(); as message) {
   <p class="error" role="alert">{{ message }}</p>
 } @else {

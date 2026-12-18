@@ -27,7 +27,9 @@ const pageSize = 20;
       } @else if (items().length === 0) {
         <p class="muted">{{ t.activity.emptySection }}</p>
       } @else {
-        <app-activity-table [items]="items()" />
+        <div class="table-scroll">
+          <app-activity-table [items]="items()" />
+        </div>
         @if (items().length < total()) {
           <button mat-button type="button" class="more" (click)="loadMore()">
             {{ t.activity.more }}

@@ -8,7 +8,7 @@ The worker fetches job postings for you, filters them, scores them with AI again
 2. **Fetch** (job `FetchPostings`, default 07:00, 12:00 and 17:00). Each active source is searched once per search term. Results that were seen before are skipped. For the Bundesagentur, the full description of each new posting is loaded.
 3. **Company.** The company is matched by its normalized name or by an alias left by an earlier merge; otherwise a new company is created. Duplicates can be fixed by hand: merge two companies on the company page, or move a posting to another company on the posting page.
 4. **Same posting from another source.** If the company already has a posting with the same title (ignoring "(m/w/d)" and similar notes) in the same place, the result becomes a new *sighting* of that posting and keeps its status.
-5. **Filters without AI.** Excluded words, required words (one is enough) and the radius (only when the source reports a distance) are checked against title and description. A word matches at the beginning of a word ("Praktikum" also matches "Praktikumsstelle", not "Pflichtpraktikum"); a word starting with a sign such as ".NET" also matches inside words ("ASP.NET"). Mail addresses and links are ignored, so ".NET" does not match "info@firma.net". Postings that fail are stored as dismissed with the reason, so they are not fetched again. In the inbox, *Aussortierte anzeigen* shows them; *Zurück in die Inbox* undoes a filter decision.
+5. **Filters without AI.** Excluded words, required words (one is enough) and the radius are checked against title and description. A word matches at the beginning of a word ("Praktikum" also matches "Praktikumsstelle", not "Pflichtpraktikum"); a word starting with a sign such as ".NET" also matches inside words ("ASP.NET"). Mail addresses and links are ignored, so ".NET" does not match "info@firma.net". Postings that fail are stored as dismissed with the reason, so they are not fetched again. In the inbox, *Aussortierte anzeigen* shows them; *Zurück in die Inbox* undoes a filter decision.
 6. **AI scoring** (job `ScorePostings`, every 10 minutes). Unscored new postings get a score from 0 to 100, a short reasoning and the gaps, newest first, within the daily limit (see below).
 7. **Inbox.** New postings, best score first. Mark them *Interessant* (they move to *Gemerkte Stellen*), *Aussortieren*, or create an application right away.
 
@@ -69,3 +69,13 @@ Postings from job alert mails go through the same steps; see [docs/alert-mails.m
 ## Terms of use and scraping
 
 JobTrail does not scrape job portals. The worker only uses the interfaces the sources offer for this purpose, only for your own job search, at a low rate, and it does not publish the postings anywhere. Adzuna's free API is meant for personal job search; publishing its listings would need attribution and other uses need Adzuna's agreement (see their terms). Check the terms of a source yourself before you raise the limits or schedules. The browser extension reads only the page you are looking at, and only when you click it.
+
+## Places and distances
+
+Sources such as job alert mails give a place but no distance. JobTrail then looks the places up in a list of about 12,000 places in Germany from [GeoNames](https://www.geonames.org) (CC BY 4.0) and measures the straight-line distance from the place in the search profile to the nearest place of the posting.
+
+- **Radius filter:** a posting farther away than the radius is dismissed with *Aussortiert: … km entfernt*. Postings that mention remote work, home office or mobile work anywhere are not filtered by place; the scoring decides.
+- **Inbox:** next to the place it shows the state (e.g. NRW), the distance and the remote share, e.g. *Lüdenscheid (NRW, 35 km) · Remote: Hybrid*.
+- **Unknown places** (spelling the list does not know, "Bundesweit", places abroad) never filter anything and show no state or distance.
+- Names are matched ignoring case; for names shared by several places the largest wins ("Mülheim" is Mülheim an der Ruhr). "Garching bei München" falls back to "Garching", "Bonn, Augsburg + 7 weitere" counts as Bonn and Augsburg.
+- The list is `src/JobTrail.Infrastructure/Places/places-de.tsv`; `scripts/update-places.sh` rebuilds it from GeoNames.

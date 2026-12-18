@@ -12,6 +12,9 @@ const scored: InboxPosting = {
   companyId: 'company-1',
   companyName: 'Example Software GmbH',
   location: 'Example City',
+  state: 'NRW',
+  distanceKm: 35,
+  remote: 'Hybrid',
   url: 'https://jobs.example.com/1',
   sources: ['Bundesagentur', 'Adzuna'],
   createdAt: '2026-12-14T07:00:00Z',
@@ -30,6 +33,9 @@ const unscored: InboxPosting = {
   ...scored,
   id: 'posting-2',
   title: 'Frontend Developer',
+  state: null,
+  distanceKm: null,
+  remote: null,
   url: null,
   sources: ['Adzuna'],
   score: null,
@@ -132,6 +138,17 @@ describe('InboxPage', () => {
     expect(element.querySelector('a[href="/postings/posting-1"]')).not.toBeNull();
     expect(element.querySelector('a[href="/companies/company-1"]')).not.toBeNull();
     expect(element.querySelector('a[href="https://jobs.example.com/1"]')).not.toBeNull();
+  });
+
+  it('shows state, distance and remote share next to the place, and nothing unknown', async () => {
+    const { element } = await render(api());
+
+    const metas = Array.from(element.querySelectorAll('li.posting .meta')).map((m) =>
+      m.textContent?.replace(/\s+/g, ' '),
+    );
+    expect(metas[0]).toContain('Example City (NRW, 35 km) · Remote: Hybrid');
+    expect(metas[1]).not.toContain('(');
+    expect(metas[1]).not.toContain('Remote');
   });
 
   it('shows the three AI limits in order and the last fetch runs', async () => {

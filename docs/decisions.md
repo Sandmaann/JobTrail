@@ -286,3 +286,8 @@ Short log of decisions: date, question, decision, reason. One entry per decision
 - **Question:** Where does the web app get the address of the JobTrail mailbox to show it for copying?
 - **Decision:** The worker reports it with the status of its mailbox run: `JOBTRAIL_MAIL_IMAP_USER`, or the optional `JOBTRAIL_MAIL_ADDRESS`. Settings in `.env` are not editable from the app.
 - **Reason:** One place to maintain the address; secrets and the container setup stay out of reach of the web app.
+
+## 2026-12-18 – Place list for distances
+- **Question:** How are postings without a distance from their source (alert mails) checked against the radius, and where do state and distance in the inbox come from?
+- **Decision:** A place list for Germany from GeoNames (`cities500`, CC BY 4.0) is shipped with the app; JobTrail computes the straight-line distance to the nearest place of a posting. Postings that mention remote work are not filtered by place. Licenses that only require attribution are fine; GeoNames is credited in README, docs and the search profile settings.
+- **Reason:** Exact and free of extra AI calls or external services; works for existing postings too.

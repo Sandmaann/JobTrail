@@ -4,6 +4,7 @@ using JobTrail.Api.Tests.Infrastructure;
 using JobTrail.Application.Postings;
 using JobTrail.Domain.Companies;
 using JobTrail.Domain.Postings;
+using JobTrail.Domain.Search;
 using JobTrail.Infrastructure.Persistence;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -58,6 +59,24 @@ public sealed class InboxEndpointTests : IAsyncLifetime
         Assert.Equal(["Good", "Unscored new"], adzuna.Select(p => p.Title));
         var praktikum = Assert.Single(dismissed);
         Assert.Equal((PostingStatus.Dismissed, new PostingFilter(FilterReason.ExcludedWord, "Praktikum")), (praktikum.Status, praktikum.Filter));
+    }
+
+    [Fact]
+    public async Task Postings_show_state_distance_and_remote_share()
+    {
+        await WithDbAsync(db =>
+        {
+            db.SearchProfiles.Add(new SearchProfile(new SearchProfileDetails(["Developer"], "Dortmund", 30, [], [], null)));
+            db.JobPostings.Add(new JobPosting(_companyId, new JobPostingDetails("Placed", "Lüdenscheid", "Hybrid"), Start, PostingStatus.New));
+        });
+
+        var inbox = await InboxAsync("/api/postings/inbox");
+
+        var placed = inbox.Single(p => p.Title == "Placed");
+        Assert.Equal(("NRW", "Hybrid"), (placed.State, placed.Remote));
+        Assert.InRange(placed.DistanceKm!.Value, 30, 40);
+        var unknown = inbox.Single(p => p.Title == "Good");
+        Assert.Equal((null, null, null), (unknown.State, unknown.DistanceKm, unknown.Remote));
     }
 
     [Fact]

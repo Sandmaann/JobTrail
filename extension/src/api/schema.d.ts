@@ -2018,7 +2018,9 @@ export interface components {
         };
         /**
          * @description A posting in the inbox: new postings from the job sources, or dismissed ones. `Url` is the link of the first
-         *     sighting that has one; `Sources` lists every source that found the posting.
+         *     sighting that has one; `Sources` lists every source that found the posting. `State` ("NRW", "BY, BW") and
+         *     `DistanceKm` (from the search profile's place, rounded) come from the place list and are null for unknown places;
+         *     `Remote` is the remote share as the posting states it.
          */
         InboxPosting: {
             /** Format: uuid */
@@ -2028,6 +2030,10 @@ export interface components {
             companyId: string;
             companyName: string;
             location: null | string;
+            state: null | string;
+            /** Format: int32 */
+            distanceKm: null | number;
+            remote: null | string;
             url: null | string;
             sources: string[];
             /** Format: date-time */

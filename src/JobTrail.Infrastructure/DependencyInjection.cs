@@ -4,12 +4,14 @@ using JobTrail.Application.Budgets;
 using JobTrail.Application.Documents;
 using JobTrail.Application.Pdf;
 using JobTrail.Application.Persistence;
+using JobTrail.Application.Places;
 using JobTrail.Application.Research;
 using JobTrail.Infrastructure.Ai;
 using JobTrail.Infrastructure.Backups;
 using JobTrail.Infrastructure.Mail;
 using JobTrail.Infrastructure.Pdf;
 using JobTrail.Infrastructure.Persistence;
+using JobTrail.Infrastructure.Places;
 using JobTrail.Infrastructure.Sources;
 using JobTrail.Infrastructure.Storage;
 using JobTrail.Infrastructure.Web;
@@ -38,6 +40,7 @@ public static class DependencyInjection
         services.AddSingleton<IDatabaseBackup, SqliteDatabaseBackup>();
         services.AddSingleton<IPdfTemplateEngine, PdfPigTemplateEngine>();
         services.AddSingleton<IPdfMerger, PdfPigMerger>();
+        services.AddSingleton<IPlaceDirectory, GeoNamesPlaceDirectory>();
         services.AddOptions<ActivityOptions>()
             .Bind(configuration.GetSection(ActivityOptions.SectionName))
             .ValidateDataAnnotations()

@@ -7665,6 +7665,9 @@
           "companyId",
           "companyName",
           "location",
+          "state",
+          "distanceKm",
+          "remote",
           "url",
           "sources",
           "createdAt",
@@ -7690,6 +7693,25 @@
             "type": "string"
           },
           "location": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "state": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "distanceKm": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "remote": {
             "type": [
               "null",
               "string"
@@ -7738,7 +7760,7 @@
             "$ref": "#/components/schemas/PostingData"
           }
         },
-        "description": "A posting in the inbox: new postings from the job sources, or dismissed ones. `Url` is the link of the first\nsighting that has one; `Sources` lists every source that found the posting."
+        "description": "A posting in the inbox: new postings from the job sources, or dismissed ones. `Url` is the link of the first\nsighting that has one; `Sources` lists every source that found the posting. `State` (\"NRW\", \"BY, BW\") and\n`DistanceKm` (from the search profile's place, rounded) come from the place list and are null for unknown places;\n`Remote` is the remote share as the posting states it."
       },
       "JobPostingInput": {
         "required": [

@@ -84,3 +84,5 @@ What was checked and what the results are: [docs/security.md](docs/security.md).
 ## License
 
 [GNU Affero General Public License v3.0](LICENSE)
+
+Place data: [GeoNames](https://www.geonames.org), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (see [job sources](docs/job-sources.md#places-and-distances)).

@@ -1,6 +1,7 @@
 using JobTrail.Application.Activity;
 using JobTrail.Application.Common;
 using JobTrail.Application.Persistence;
+using JobTrail.Application.Places;
 using JobTrail.Domain.Activity;
 using JobTrail.Domain.Common;
 using JobTrail.Domain.Postings;
@@ -8,7 +9,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace JobTrail.Application.Postings;
 
-internal sealed class JobPostingService(IJobTrailDbContext db, TimeProvider time, ActivityScope activity) : IJobPostingService
+internal sealed class JobPostingService(IJobTrailDbContext db, TimeProvider time, ActivityScope activity, PlaceService places)
+    : IJobPostingService
 {
     public async Task<IReadOnlyList<JobPostingSummary>> ListAsync(
         Guid companyId, bool includeArchived, CancellationToken cancellationToken)
@@ -85,6 +87,7 @@ internal sealed class JobPostingService(IJobTrailDbContext db, TimeProvider time
         var companies = await db.Companies.IncludeArchived()
             .Where(c => companyIds.Contains(c.Id))
             .ToDictionaryAsync(c => c.Id, c => c.Name, cancellationToken);
+        var searchPlace = await db.SearchProfiles.Select(s => s.Location).FirstOrDefaultAsync(cancellationToken);
 
         return postings
             .OrderBy(p => p.Score is null)
@@ -99,6 +102,9 @@ internal sealed class JobPostingService(IJobTrailDbContext db, TimeProvider time
                     p.CompanyId,
                     companies.GetValueOrDefault(p.CompanyId, string.Empty),
                     p.Location,
+                    places.States(p.Location),
+                    places.DistanceKm(searchPlace, p.Location) is { } distance ? (int)Math.Round(distance) : null,
+                    p.Remote,
                     sightings.Select(s => s.Url).FirstOrDefault(u => u != null),
                     sightings.Select(s => s.Source).Distinct().ToList(),
                     p.CreatedAt,

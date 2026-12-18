@@ -379,6 +379,8 @@ export const de = {
     allSources: 'Alle Quellen',
     unscored: 'ohne Bewertung',
     gaps: 'Lücken',
+    distance: '{km} km',
+    remote: 'Remote: {remote}',
     markInteresting: 'Interessant',
     dismiss: 'Aussortieren',
     backToInbox: 'Zurück in die Inbox',
@@ -553,6 +555,9 @@ export const de = {
       locationHint: 'Von hier aus wird der Umkreis gemessen.',
       radiusKm: 'Umkreis (km)',
       radiusError: 'Bitte 0 bis 200 km.',
+      placesCredit:
+        'Für Quellen ohne eigene Entfernung (z. B. Alert-Mails) rechnet JobTrail mit Ortsdaten von GeoNames (CC BY 4.0).',
+      placesCreditLink: 'geonames.org',
       requiredWords: 'Pflichtwörter',
       requiredWordsHint: 'Einer pro Zeile. Mindestens eines muss in der Anzeige vorkommen.',
       excludedWords: 'Ausschlusswörter',

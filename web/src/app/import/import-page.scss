@@ -1,19 +1,48 @@
 .intro {
   max-width: 760px;
+  margin: 0 0 var(--app-space-3);
 }
 
 .files {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 24px;
-  margin: 16px 0 24px;
+  align-items: stretch;
+  gap: var(--app-space-3);
 }
 
 .file {
   display: flex;
+  flex: 1 1 220px;
   flex-direction: column;
-  gap: 4px;
+  align-items: center;
+  gap: var(--app-space-1);
+  padding: var(--app-space-4);
+  border: 1px dashed var(--mat-sys-outline);
+  border-radius: var(--app-radius);
+  text-align: center;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--mat-sys-surface-container);
+  }
+
+  &:focus-within {
+    outline: 2px solid var(--mat-sys-primary);
+    outline-offset: 2px;
+  }
+
+  &.chosen {
+    border-style: solid;
+    border-color: var(--mat-sys-primary);
+
+    mat-icon {
+      color: var(--mat-sys-primary);
+    }
+  }
+
+  mat-icon {
+    color: var(--mat-sys-on-surface-variant);
+  }
 }
 
 .file-label {
@@ -23,6 +52,11 @@
 .file-name {
   font: var(--mat-sys-body-small);
   color: var(--mat-sys-on-surface-variant);
+  overflow-wrap: anywhere;
+}
+
+.show-preview {
+  align-self: center;
 }
 
 .summary {

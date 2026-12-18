@@ -26,6 +26,18 @@ Day to day, the agent works through the issues by itself. It opens pull requests
 
 See [docs/plan.md](docs/plan.md) for the roadmap and architecture.
 
+## Screenshots
+
+All data in the screenshots is invented sample data.
+
+| Overview (light) | Overview (dark) |
+| --- | --- |
+| ![Overview with open items, inbox and calendar](docs/screenshots/dashboard-light.png) | ![Overview in dark mode](docs/screenshots/dashboard-dark.png) |
+| **Inbox** | **Applications** |
+| ![Inbox with scores, place and remote chips](docs/screenshots/inbox-light.png) | ![Applications list in dark mode](docs/screenshots/applications-dark.png) |
+| **Application detail** | **Phone** |
+| ![Application detail in two columns](docs/screenshots/application-detail-light.png) | ![Overview on a phone](docs/screenshots/mobile-dashboard-dark.png) ![Inbox on a phone](docs/screenshots/mobile-inbox-light.png) |
+
 ## A note on job portals
 
 JobTrail does not scrape job portals. The worker only uses the interfaces the job sources offer for this, at a low rate, for your own search ([details](docs/job-sources.md#terms-of-use-and-scraping)). The [browser extension](extension/README.md) reads only the page you are looking at, and only when you click it. Some portals' terms of use forbid extensions that read their content; check the terms of the portals you use.

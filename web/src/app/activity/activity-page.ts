@@ -12,6 +12,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { de } from '../i18n/de';
+import { EmptyState } from '../shared/empty-state';
 import { problemMessage } from '../shared/problems';
 import { ActivityTable } from './activity-table';
 import {
@@ -29,6 +30,7 @@ const pageSize = 50;
 @Component({
   selector: 'app-activity-page',
   imports: [
+    EmptyState,
     ReactiveFormsModule,
     MatButtonModule,
     MatFormFieldModule,

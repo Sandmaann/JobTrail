@@ -61,7 +61,7 @@
 
 @if (documents(); as list) {
   @if (list.length === 0) {
-    <p class="empty">{{ t.documents.empty }}</p>
+    <app-empty-state class="empty" icon="description" [message]="t.documents.empty" />
   } @else {
     <ul class="documents">
       @for (document of list; track document.id) {

@@ -13,6 +13,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { de } from '../i18n/de';
+import { EmptyState } from '../shared/empty-state';
 import { confirm } from '../shared/confirm-dialog';
 import { problemMessage } from '../shared/problems';
 import {
@@ -28,6 +29,7 @@ const pageSize = 50;
 @Component({
   selector: 'app-server-log-page',
   imports: [
+    EmptyState,
     DatePipe,
     KeyValuePipe,
     ReactiveFormsModule,

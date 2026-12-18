@@ -9,6 +9,7 @@ import {
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { de } from '../i18n/de';
+import { PageHeader } from '../shared/page-header';
 import { problemMessage } from '../shared/problems';
 import { AiLogService, relatedLink, type AiLogEntry } from './ai-log.service';
 
@@ -27,7 +28,7 @@ export function prettyJson(text: string | null | undefined): string {
 /** One AI call in full: instructions, input, response, metadata. */
 @Component({
   selector: 'app-ai-log-entry-page',
-  imports: [DatePipe, DecimalPipe, RouterLink],
+  imports: [PageHeader, DatePipe, DecimalPipe, RouterLink],
   templateUrl: './ai-log-entry-page.html',
   styleUrl: './ai-log-entry-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

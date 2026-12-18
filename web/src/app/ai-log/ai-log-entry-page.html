@@ -1,7 +1,9 @@
-<a class="back" routerLink="/ai-log">{{ t.aiLog.back }}</a>
-
 @if (entry(); as e) {
-  <h1>{{ purposeLabel(e.purpose) }} · {{ e.createdAt | date: 'dd.MM.yyyy HH:mm:ss' }}</h1>
+  <app-page-header
+    [heading]="purposeLabel(e.purpose) + ' · ' + (e.createdAt | date: 'dd.MM.yyyy HH:mm:ss')"
+    back="/ai-log"
+    [backLabel]="t.aiLog.back"
+  />
 
   <dl class="meta">
     <dt>{{ t.aiLog.columns.result }}</dt>

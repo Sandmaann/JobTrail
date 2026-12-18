@@ -8,6 +8,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { de } from '../i18n/de';
+import { EmptyState } from '../shared/empty-state';
 import { confirm } from '../shared/confirm-dialog';
 import { problemMessage } from '../shared/problems';
 import {
@@ -38,6 +39,7 @@ function documentForm() {
 @Component({
   selector: 'app-master-documents-page',
   imports: [
+    EmptyState,
     DatePipe,
     ReactiveFormsModule,
     MatButtonModule,

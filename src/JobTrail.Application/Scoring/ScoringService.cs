@@ -2,6 +2,7 @@ using System.Text.Json;
 using JobTrail.Application.Ai;
 using JobTrail.Application.Budgets;
 using JobTrail.Application.Persistence;
+using JobTrail.Application.Places;
 using JobTrail.Domain.Budgets;
 using JobTrail.Domain.Postings;
 using Microsoft.EntityFrameworkCore;
@@ -24,6 +25,7 @@ internal sealed partial class ScoringService(
     IJobTrailDbContext db,
     IAiClient ai,
     IAiBudgets budgets,
+    PlaceService places,
     TimeProvider time,
     ILogger<ScoringService> logger) : IScoringService
 {
@@ -102,7 +104,7 @@ internal sealed partial class ScoringService(
             new AiRequest(
                 PostingScoringPrompt.Purpose,
                 PostingScoringPrompt.Instructions,
-                PostingScoringPrompt.BuildInput(profile, posting, company),
+                PostingScoringPrompt.BuildInput(profile, posting, company, places.DistanceKm(profile.Location, posting.Location)),
                 PostingScoringPrompt.Schema,
                 new AiRelatedEntity(nameof(JobPosting), posting.Id),
                 MaxOutputTokens: 2000),

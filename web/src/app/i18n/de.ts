@@ -640,7 +640,21 @@ export const de = {
   },
   settings: {
     title: 'Einstellungen',
+    areasLabel: 'Bereiche der Einstellungen',
+    areas: {
+      profile: 'Suchprofil',
+      ai: 'KI und Budgets',
+      sources: 'Quellen und Mail',
+      documents: 'Dokumente und Anschreiben',
+      access: 'Zugang und Tokens',
+      system: 'System',
+    },
     openWizard: 'Einrichtung öffnen',
+    wizard: {
+      title: 'Einrichtung',
+      intro:
+        'Der Assistent führt noch einmal durch Suchprofil, KI, Quellen und Browser-Erweiterung.',
+    },
     releaseNotes: 'Was ist neu?',
     searchProfile: {
       title: 'Suchprofil',

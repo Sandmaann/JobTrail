@@ -109,7 +109,7 @@ describe('PackagesPanel', () => {
     const { element } = await render(api([samplePackage()]));
 
     expect(element.querySelector('.copy-path')).toBeNull();
-    expect(element.querySelector('.set-path')?.getAttribute('href')).toBe('/settings');
+    expect(element.querySelector('.set-path')?.getAttribute('href')).toBe('/settings/documents');
   });
 
   it('adds a created package on top and names the files left out of the combined PDF', async () => {

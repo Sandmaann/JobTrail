@@ -124,6 +124,6 @@ describe('CoverLetterPanel', () => {
     const { element, button } = await render(api({ cv: null }));
 
     expect(button('create').disabled).toBe(true);
-    expect(element.querySelector('.no-cv a')?.getAttribute('href')).toBe('/settings');
+    expect(element.querySelector('.no-cv a')?.getAttribute('href')).toBe('/settings/documents');
   });
 });

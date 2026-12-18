@@ -1,13 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 import { Clipboard } from '@angular/cdk/clipboard';
 import { MatDialog } from '@angular/material/dialog';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter, type ParamMap } from '@angular/router';
+import { BehaviorSubject } from 'rxjs';
 import { of } from 'rxjs';
 import { API_CLIENT } from '../api/api-client';
 import { de } from '../i18n/de';
 import { FakeApiClient } from '../testing/fake-api-client';
 import { SettingsPage } from './settings-page';
 import { expiresAt, type ApiTokenSummary } from './api-tokens.service';
+import { toSettingsArea } from './settings-areas';
 
 function checkbox(element: Element, label: string): HTMLInputElement {
   const box = [...element.querySelectorAll('mat-checkbox')].find((c) =>
@@ -45,10 +47,18 @@ const revoked: ApiTokenSummary = {
   isActive: false,
 };
 
-async function render(fake: FakeApiClient, confirmed = true) {
+async function render(fake: FakeApiClient, confirmed = true, area = 'access') {
+  const params = new BehaviorSubject<ParamMap>(convertToParamMap({ area }));
   TestBed.configureTestingModule({
     imports: [SettingsPage],
-    providers: [provideRouter([]), { provide: API_CLIENT, useValue: fake.asClient() }],
+    providers: [
+      provideRouter([]),
+      { provide: API_CLIENT, useValue: fake.asClient() },
+      {
+        provide: ActivatedRoute,
+        useValue: { paramMap: params, snapshot: { paramMap: params.value } },
+      },
+    ],
   });
   const open = vi
     .spyOn(TestBed.inject(MatDialog), 'open')
@@ -72,10 +82,56 @@ async function render(fake: FakeApiClient, confirmed = true) {
     element.querySelector('form.create')!.dispatchEvent(new Event('submit'));
     await settle();
   };
-  return { element, settle, type, submit, open, copy };
+  const showArea = async (next: string) => {
+    params.next(convertToParamMap({ area: next }));
+    await settle();
+  };
+  return { element, settle, type, submit, open, copy, showArea };
 }
 
 describe('SettingsPage', () => {
+  it('shows only the area from the URL and links every area', async () => {
+    const { element, showArea } = await render(
+      new FakeApiClient().on('GET', '/api/tokens', { status: 200, data: [] }),
+      true,
+      'system',
+    );
+    const visible = () =>
+      [...element.querySelectorAll<HTMLElement>('.area')]
+        .filter((a) => !a.hidden)
+        .map((a) => a.dataset['area']);
+
+    expect(visible()).toEqual(['system']);
+    expect(element.querySelector('.area-link.active')?.getAttribute('href')).toBe(
+      '/settings/system',
+    );
+    expect([...element.querySelectorAll('.area-link')].map((a) => a.getAttribute('href'))).toEqual([
+      '/settings/profile',
+      '/settings/ai',
+      '/settings/sources',
+      '/settings/documents',
+      '/settings/access',
+      '/settings/system',
+    ]);
+
+    await showArea('documents');
+    expect(visible()).toEqual(['documents']);
+  });
+
+  it('keeps unsaved input when switching areas', async () => {
+    const { element, type, showArea } = await render(
+      new FakeApiClient().on('GET', '/api/tokens', { status: 200, data: [] }),
+    );
+
+    await type('name', 'Half typed');
+    await showArea('profile');
+    await showArea('access');
+
+    expect(element.querySelector<HTMLInputElement>('[formControlName=name]')!.value).toBe(
+      'Half typed',
+    );
+  });
+
   it('links to the server log', async () => {
     const { element } = await render(
       new FakeApiClient().on('GET', '/api/tokens', { status: 200, data: [] }),
@@ -220,6 +276,14 @@ describe('SettingsPage', () => {
     await settle();
 
     expect(fake.calls.some((c) => c.path === '/api/tokens/{id}/revoke')).toBe(false);
+  });
+});
+
+describe('toSettingsArea', () => {
+  it('falls back to the search profile for unknown areas', () => {
+    expect(toSettingsArea('ai')).toBe('ai');
+    expect(toSettingsArea('nope')).toBe('profile');
+    expect(toSettingsArea(null)).toBe('profile');
   });
 });
 

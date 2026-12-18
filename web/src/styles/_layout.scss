@@ -1,0 +1,96 @@
+// Page layout helpers: widths, headers, cards and form grids.
+// Breakpoints: compact < 600px, medium < 960px, expanded >= 960px.
+
+.page {
+  max-width: var(--app-width-list);
+  margin: 0 auto;
+
+  &.form-page {
+    max-width: var(--app-width-form);
+  }
+
+  &.reading-page {
+    max-width: var(--app-width-reading);
+  }
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--app-space-3);
+  margin-bottom: var(--app-space-4);
+}
+
+.card {
+  margin-bottom: var(--app-space-4);
+  padding: var(--app-space-4);
+  border-radius: var(--app-radius);
+  background-color: var(--mat-sys-surface-container-low);
+  border: 1px solid var(--mat-sys-outline-variant);
+
+  > h2:first-child {
+    font: var(--mat-sys-title-medium);
+    margin: 0 0 var(--app-space-3);
+  }
+
+  @media (max-width: 599.98px) {
+    padding: var(--app-space-3);
+  }
+}
+
+// Form fields keep a width that fits their content instead of the full row.
+.form-grid {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--app-space-4);
+  row-gap: var(--app-space-1);
+  align-items: flex-start;
+
+  > mat-form-field,
+  > .field {
+    width: var(--app-field-medium);
+  }
+
+  > .narrow {
+    width: var(--app-field-narrow);
+  }
+
+  > .wide {
+    width: var(--app-field-wide);
+  }
+
+  > .full {
+    width: 100%;
+  }
+
+  @media (max-width: 599.98px) {
+    > mat-form-field,
+    > .field,
+    > .narrow,
+    > .wide {
+      width: 100%;
+    }
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--app-space-2);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-2);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--app-space-2);
+}

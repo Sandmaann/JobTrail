@@ -1,0 +1,55 @@
+// Small shared visual elements used across pages.
+
+.muted {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.error {
+  color: var(--mat-sys-error);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--app-space-1);
+  padding: 2px 8px;
+  border-radius: 999px;
+  font: var(--mat-sys-label-medium);
+  white-space: nowrap;
+  background-color: var(--mat-sys-surface-container-high);
+  color: var(--mat-sys-on-surface-variant);
+
+  .material-symbols-outlined {
+    font-size: 16px;
+  }
+
+  &.primary {
+    background-color: var(--mat-sys-primary-container);
+    color: var(--mat-sys-on-primary-container);
+  }
+
+  &.tertiary {
+    background-color: var(--mat-sys-tertiary-container);
+    color: var(--mat-sys-on-tertiary-container);
+  }
+
+  &.success {
+    background-color: var(--app-success-container);
+    color: var(--app-success);
+  }
+
+  &.warning {
+    background-color: var(--app-warning-container);
+    color: var(--app-warning);
+  }
+
+  &.danger {
+    background-color: var(--mat-sys-error-container);
+    color: var(--mat-sys-on-error-container);
+  }
+
+  &.outline {
+    background: transparent;
+    border: 1px dashed var(--mat-sys-outline);
+  }
+}

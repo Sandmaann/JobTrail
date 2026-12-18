@@ -28,9 +28,9 @@
 }
 
 .muted {
-  color: rgba(0, 0, 0, 0.6);
+  color: var(--mat-sys-on-surface-variant);
 }
 
 .error {
-  color: #b00020;
+  color: var(--mat-sys-error);
 }

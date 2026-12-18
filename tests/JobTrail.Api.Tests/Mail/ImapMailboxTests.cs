@@ -55,6 +55,29 @@ public sealed class ImapMailboxTests
     }
 
     [Fact]
+    public void Text_part_with_links_is_used_even_when_the_html_has_links()
+    {
+        Assert.Equal(
+            "Backend Developer: https://jobs.example.com/1",
+            ImapMailbox.ToText("Backend Developer: https://jobs.example.com/1", """<a href="https://jobs.example.com/1">Backend Developer</a>"""));
+    }
+
+    [Fact]
+    public void Html_is_used_when_only_it_has_the_links()
+    {
+        // forwarded alerts: the text part lost the links, the HTML part still has them
+        const string text = "> Backend Developer (m/w/d)\n> Muster GmbH\n> Example City";
+        const string html = """
+            <blockquote><a href="https://www.portal.example.com/m/abc123"><b>Backend Developer (m/w/d)</b></a><br>
+            Muster GmbH<br>Example City</blockquote>
+            """;
+
+        Assert.Equal(
+            "Backend Developer (m/w/d) (https://www.portal.example.com/m/abc123)\nMuster GmbH\nExample City",
+            ImapMailbox.ToText(text, html));
+    }
+
+    [Fact]
     public void Html_is_reduced_to_text_with_links_kept()
     {
         const string html = """

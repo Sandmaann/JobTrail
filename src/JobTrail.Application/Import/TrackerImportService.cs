@@ -27,6 +27,8 @@ internal sealed partial class TrackerImportService(IJobTrailDbContext db, TimePr
         ["Interesse"] = ApplicationStatus.Preparing,
         ["Beworben"] = ApplicationStatus.Applied,
         ["Gespräch"] = ApplicationStatus.Interview,
+        ["Erstgespräch"] = ApplicationStatus.Interview,
+        ["Fachinterview"] = ApplicationStatus.TechnicalInterview,
         ["Angebot"] = ApplicationStatus.Offer,
         ["Absage"] = ApplicationStatus.Rejected,
     };

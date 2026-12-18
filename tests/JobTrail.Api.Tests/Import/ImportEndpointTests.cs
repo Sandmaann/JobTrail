@@ -52,6 +52,19 @@ public sealed class ImportEndpointTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
+    [Theory]
+    [InlineData("Erstgespräch", ApplicationStatus.Interview)]
+    [InlineData("Fachinterview", ApplicationStatus.TechnicalInterview)]
+    public async Task Interview_stage_statuses_are_mapped(string status, ApplicationStatus expected)
+    {
+        var cells = SampleApplications[0].Split(';');
+        cells[13] = status;
+
+        var preview = await PreviewAsync(Request([string.Join(';', cells)]));
+
+        Assert.Equal(expected, Assert.Single(preview.Applications).MappedStatus);
+    }
+
     [Fact]
     public async Task Preview_lists_what_would_be_created_and_writes_nothing()
     {

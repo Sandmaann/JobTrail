@@ -1479,8 +1479,13 @@ export interface components {
             archivedAt: null | string;
             history: components["schemas"]["HistoryEntryResponse"][];
         };
-        /** @enum {unknown} */
-        ApplicationStatus: "Preparing" | "Applied" | "Interview" | "Offer" | "Rejected" | "Withdrawn";
+        /**
+         * @description Status of an application. ApplicationStatus.Interview is the first interview; ApplicationStatus.TechnicalInterview and
+         *     ApplicationStatus.FurtherInterview (any later round, e.g. on site) follow it. New values are appended, the status is
+         *     stored as text.
+         * @enum {unknown}
+         */
+        ApplicationStatus: "Preparing" | "Applied" | "Interview" | "Offer" | "Rejected" | "Withdrawn" | "TechnicalInterview" | "FurtherInterview";
         /** @description One row of the applications list. `Title` is the posting title; empty for unsolicited applications. */
         ApplicationSummary: {
             /** Format: uuid */

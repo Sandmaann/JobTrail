@@ -105,7 +105,9 @@ export const de = {
   applicationStatus: {
     Preparing: 'In Vorbereitung',
     Applied: 'Beworben',
-    Interview: 'Gespräch',
+    Interview: 'Erstgespräch',
+    TechnicalInterview: 'Fachinterview',
+    FurtherInterview: 'Weiteres Gespräch',
     Offer: 'Angebot',
     Rejected: 'Absage',
     Withdrawn: 'Zurückgezogen',

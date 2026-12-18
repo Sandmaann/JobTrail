@@ -1,22 +1,63 @@
-<header class="page-header">
-  <h1>{{ t.applications.title }}</h1>
-  <a mat-flat-button routerLink="/applications/new">{{ t.applications.new }}</a>
-</header>
+<app-page-header [heading]="t.applications.title">
+  <a mat-flat-button routerLink="/applications/new" class="new">
+    <mat-icon>add</mat-icon>{{ t.applications.new }}
+  </a>
+</app-page-header>
 
-<div class="filters">
-  <mat-form-field subscriptSizing="dynamic">
-    <mat-label>{{ t.applications.columns.status }}</mat-label>
-    <mat-select [value]="status()" (valueChange)="setStatus($event)">
-      <mat-option [value]="null">{{ t.applications.allStatuses }}</mat-option>
-      @for (s of statuses; track s) {
-        <mat-option [value]="s">{{ t.applicationStatus[s] }}</mat-option>
-      }
-    </mat-select>
+<div class="toolbar">
+  <mat-form-field class="search" subscriptSizing="dynamic">
+    <mat-label>{{ t.applications.search }}</mat-label>
+    <mat-icon matPrefix>search</mat-icon>
+    <input
+      matInput
+      type="search"
+      [placeholder]="t.applications.searchHint"
+      [value]="state().search"
+      (input)="setSearch($any($event.target).value)"
+    />
   </mat-form-field>
-  <mat-slide-toggle [checked]="showArchived()" (change)="setShowArchived($event.checked)">
+  @if (compact()) {
+    <mat-form-field class="sort" subscriptSizing="dynamic">
+      <mat-label>{{ t.applications.sortBy }}</mat-label>
+      <mat-select [value]="state().sort" (selectionChange)="setSort($event.value)">
+        @for (key of sortKeys; track key) {
+          <mat-option [value]="key">{{ t.applications.sort[key] }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  }
+  <mat-slide-toggle [checked]="state().archived" (change)="setShowArchived($event.checked)">
     {{ t.common.showArchived }}
   </mat-slide-toggle>
+  @if (applications()?.length) {
+    <span class="count muted">{{ countLabel() }}</span>
+  }
 </div>
+
+@if (applications()?.length) {
+  <div class="status-filter" role="group" [attr.aria-label]="t.applications.columns.status">
+    <button
+      type="button"
+      class="filter-chip"
+      [class.selected]="state().status === null"
+      [attr.aria-pressed]="state().status === null"
+      (click)="setStatus(null)"
+    >
+      {{ t.applications.all }}
+    </button>
+    @for (s of statusCounts(); track s.status) {
+      <button
+        type="button"
+        class="filter-chip"
+        [class.selected]="state().status === s.status"
+        [attr.aria-pressed]="state().status === s.status"
+        (click)="setStatus(s.status)"
+      >
+        {{ t.applicationStatus[s.status] }} <span class="n">{{ s.count }}</span>
+      </button>
+    }
+  </div>
+}
 
 @if (error(); as message) {
   <p class="error" role="alert">{{ message }}</p>
@@ -24,42 +65,122 @@
 
 @if (applications(); as list) {
   @if (list.length === 0) {
-    <p class="empty">{{ filtered() ? t.applications.emptyFiltered : t.applications.empty }}</p>
+    <app-empty-state
+      icon="work"
+      [message]="state().archived ? t.applications.emptyFiltered : t.applications.empty"
+    >
+      @if (!state().archived) {
+        <a mat-stroked-button routerLink="/applications/new">{{ t.applications.new }}</a>
+      }
+    </app-empty-state>
+  } @else if (shown().length === 0) {
+    <app-empty-state icon="filter_alt_off" [message]="t.applications.emptyFiltered" />
+  } @else if (compact()) {
+    <ul class="cards">
+      @for (a of shown(); track a.id) {
+        <li [class.archived]="!!a.archivedAt">
+          <a [routerLink]="['/applications', a.id]" class="card-link">
+            <span class="head">
+              <strong class="company">{{ a.companyName }}</strong>
+              <app-status-chip [status]="a.status" />
+            </span>
+            <span class="muted">{{ a.title ?? t.applications.unsolicited }}</span>
+            @if (a.nextStep || a.nextStepDue) {
+              <span class="next">
+                <mat-icon>flag</mat-icon>
+                {{ a.nextStep ?? '' }}
+                @if (a.nextStepDue) {
+                  <span class="chip" [class.danger]="isOverdue(a)">{{
+                    formatDate(a.nextStepDue)
+                  }}</span>
+                }
+              </span>
+            }
+          </a>
+        </li>
+      }
+    </ul>
   } @else {
     <table class="applications">
       <thead>
         <tr>
-          <th>{{ t.applications.columns.company }}</th>
+          <th [attr.aria-sort]="ariaSort('company')">
+            <button type="button" class="sort-button" (click)="setSort('company')">
+              {{ t.applications.columns.company }}
+              @if (sortIcon('company'); as icon) {
+                <mat-icon>{{ icon }}</mat-icon>
+              }
+            </button>
+          </th>
           <th>{{ t.applications.columns.title }}</th>
-          <th>{{ t.applications.columns.status }}</th>
-          <th>{{ t.applications.columns.appliedOn }}</th>
-          <th>{{ t.applications.columns.nextStep }}</th>
-          <th>{{ t.applications.columns.due }}</th>
-          <th>{{ t.applications.columns.interest }}</th>
+          <th [attr.aria-sort]="ariaSort('status')">
+            <button type="button" class="sort-button" (click)="setSort('status')">
+              {{ t.applications.columns.status }}
+              @if (sortIcon('status'); as icon) {
+                <mat-icon>{{ icon }}</mat-icon>
+              }
+            </button>
+          </th>
+          <th [attr.aria-sort]="ariaSort('appliedOn')">
+            <button type="button" class="sort-button" (click)="setSort('appliedOn')">
+              {{ t.applications.columns.appliedOn }}
+              @if (sortIcon('appliedOn'); as icon) {
+                <mat-icon>{{ icon }}</mat-icon>
+              }
+            </button>
+          </th>
+          <th [attr.aria-sort]="ariaSort('due')">
+            <button type="button" class="sort-button" (click)="setSort('due')">
+              {{ t.applications.columns.nextStep }}
+              @if (sortIcon('due'); as icon) {
+                <mat-icon>{{ icon }}</mat-icon>
+              }
+            </button>
+          </th>
+          <th [attr.aria-sort]="ariaSort('interest')">
+            <button type="button" class="sort-button" (click)="setSort('interest')">
+              {{ t.applications.columns.interest }}
+              @if (sortIcon('interest'); as icon) {
+                <mat-icon>{{ icon }}</mat-icon>
+              }
+            </button>
+          </th>
         </tr>
       </thead>
       <tbody>
-        @for (a of list; track a.id) {
-          <tr [class.overdue]="isOverdue(a)" [class.archived]="!!a.archivedAt">
-            <td>
+        @for (a of shown(); track a.id) {
+          <tr [class.archived]="!!a.archivedAt" [class.overdue]="isOverdue(a)">
+            <td class="company">
               <a [routerLink]="['/applications', a.id]">{{ a.companyName }}</a>
             </td>
             <td>{{ a.title ?? t.applications.unsolicited }}</td>
             <td>
-              {{ t.applicationStatus[a.status] }}
+              <app-status-chip [status]="a.status" />
               @if (a.archivedAt) {
-                <span class="tag">{{ t.common.archived }}</span>
+                <span class="chip outline">{{ t.common.archived }}</span>
               }
             </td>
-            <td>{{ formatDate(a.appliedOn) }}</td>
-            <td>{{ a.nextStep ?? '' }}</td>
-            <td>
-              {{ formatDate(a.nextStepDue) }}
+            <td class="date">{{ formatDate(a.appliedOn) }}</td>
+            <td class="next-step">
+              @if (a.nextStepDue) {
+                <span class="chip" [class.danger]="isOverdue(a)" [class.primary]="!isOverdue(a)">
+                  {{ formatDate(a.nextStepDue) }}
+                </span>
+              }
+              <span class="next-text">{{ a.nextStep ?? '' }}</span>
               @if (isOverdue(a)) {
-                <span class="tag overdue-tag">{{ t.applications.overdue }}</span>
+                <span class="visually-hidden">{{ t.applications.overdue }}</span>
               }
             </td>
-            <td>{{ a.interest ?? '' }}</td>
+            <td class="interest">
+              @if (a.interest; as i) {
+                <span [attr.aria-label]="interestLabel(i)" [attr.title]="interestLabel(i)">
+                  @for (n of [1, 2, 3, 4, 5]; track n) {
+                    <span class="star" [class.on]="n <= i" aria-hidden="true">★</span>
+                  }
+                </span>
+              }
+            </td>
           </tr>
         }
       </tbody>

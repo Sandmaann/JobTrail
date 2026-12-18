@@ -7,10 +7,13 @@ public sealed class MailRun
 {
     public const int ErrorMaxLength = 500;
 
-    public MailRun(DateTimeOffset startedAt)
+    public const int AddressMaxLength = 320;
+
+    public MailRun(DateTimeOffset startedAt, string? mailboxAddress = null)
     {
         Id = Guid.NewGuid();
         StartedAt = startedAt;
+        MailboxAddress = Guard.Optional(mailboxAddress) is { Length: <= AddressMaxLength } address ? address : null;
     }
 
     private MailRun()
@@ -20,6 +23,9 @@ public sealed class MailRun
     public Guid Id { get; private set; }
 
     public DateTimeOffset StartedAt { get; private set; }
+
+    /// <summary>Address of the mailbox that was read, shown in the settings; null when the user name is not an address.</summary>
+    public string? MailboxAddress { get; private set; }
 
     public DateTimeOffset? FinishedAt { get; private set; }
 

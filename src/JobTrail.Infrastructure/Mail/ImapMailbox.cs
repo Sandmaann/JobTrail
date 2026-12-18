@@ -16,6 +16,12 @@ internal sealed partial class ImapMailbox(IOptions<MailOptions> options) : IMail
 
     public bool IsConfigured => _options.IsConfigured;
 
+    /// <summary>The configured address, else the user name when it is a mail address.</summary>
+    public string? Address =>
+        !string.IsNullOrWhiteSpace(_options.Address) ? _options.Address.Trim()
+        : _options.User?.Trim() is { } user && user.Contains('@', StringComparison.Ordinal) ? user
+        : null;
+
     public async Task<IMailboxSession> OpenAsync(CancellationToken cancellationToken)
     {
         if (!IsConfigured)

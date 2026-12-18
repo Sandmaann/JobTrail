@@ -1,3 +1,4 @@
+import { Clipboard } from '@angular/cdk/clipboard';
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -9,7 +10,7 @@ import { problemMessage } from '../shared/problems';
 import { MailService, type MailRunSummary, type MailStatus } from './mail.service';
 import { lines } from './search-profile.service';
 
-/** Settings section: state of the alert mailbox (last run, unrecognized mails) and the sender allowlist. */
+/** Settings section: state of the alert mailbox (address, last run, unrecognized mails) and the sender allowlist. */
 @Component({
   selector: 'app-mail-section',
   imports: [DatePipe, MatButtonModule, MatFormFieldModule, MatInputModule, ReactiveFormsModule],
@@ -19,11 +20,13 @@ import { lines } from './search-profile.service';
 })
 export class MailSection implements OnInit {
   private readonly service = inject(MailService);
+  private readonly clipboard = inject(Clipboard);
 
   protected readonly t = de;
   protected readonly status = signal<MailStatus | null>(null);
   protected readonly busy = signal(false);
   protected readonly saved = signal(false);
+  protected readonly copied = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly senders = new FormControl('', { nonNullable: true });
 
@@ -39,6 +42,10 @@ export class MailSection implements OnInit {
     if (failed) {
       this.error.set(problemMessage(failed.error));
     }
+  }
+
+  protected copyAddress(address: string): void {
+    this.copied.set(this.clipboard.copy(address));
   }
 
   protected result(run: MailRunSummary): string {

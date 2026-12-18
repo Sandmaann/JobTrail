@@ -40,7 +40,7 @@ public sealed class MailEndpointTests : IAsyncLifetime
     [Fact]
     public async Task No_run_before_the_first_mail_fetch()
     {
-        Assert.Equal(new MailStatus(null, 0), await GetStatusAsync());
+        Assert.Equal(new MailStatus(null, 0, null), await GetStatusAsync());
     }
 
     [Fact]
@@ -50,9 +50,9 @@ public sealed class MailEndpointTests : IAsyncLifetime
         using (var scope = _api.Factory.Services.CreateScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<JobTrailDbContext>();
-            var older = new MailRun(start);
+            var older = new MailRun(start, "old@mail.example.com");
             older.Finish(new MailRunCounts(Read: 3, Extracted: 1, Unrecognized: 2, Postings: 4, New: 4), start.AddMinutes(1));
-            var latest = new MailRun(start.AddMinutes(30));
+            var latest = new MailRun(start.AddMinutes(30), "alerts@mail.example.com");
             latest.Finish(new MailRunCounts(Read: 1, Unrecognized: 1), start.AddMinutes(31), "Login failed");
             db.MailRuns.AddRange(older, latest);
             await db.SaveChangesAsync(Ct);
@@ -61,6 +61,7 @@ public sealed class MailEndpointTests : IAsyncLifetime
         var status = await GetStatusAsync();
 
         Assert.Equal(3, status.UnrecognizedTotal);
+        Assert.Equal("alerts@mail.example.com", status.MailboxAddress);
         Assert.Equal((start.AddMinutes(30), 1, "Login failed"), (status.LatestRun!.StartedAt, status.LatestRun.Read, status.LatestRun.Error));
     }
 

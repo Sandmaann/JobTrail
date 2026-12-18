@@ -2125,12 +2125,13 @@ export interface components {
         /**
          * @description State of the alert mail source for the settings page. `LatestRun` is null until the worker has read the mailbox
          *     once (it does not run without IMAP settings); `UnrecognizedTotal` counts the mails moved to the "not recognized"
-         *     folder in the runs kept (90 days).
+         *     folder in the runs kept (90 days). `MailboxAddress` is the address of the mailbox as of the latest run, for copying.
          */
         MailStatus: {
             latestRun: null | components["schemas"]["MailRunSummary"];
             /** Format: int32 */
             unrecognizedTotal: number;
+            mailboxAddress: null | string;
         };
         MarkPackageSentInput: {
             sent: boolean;

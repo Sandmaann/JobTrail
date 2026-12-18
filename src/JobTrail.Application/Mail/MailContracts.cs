@@ -18,9 +18,9 @@ public sealed record MailRunSummary(
 /// <summary>
 /// State of the alert mail source for the settings page. <c>LatestRun</c> is null until the worker has read the mailbox
 /// once (it does not run without IMAP settings); <c>UnrecognizedTotal</c> counts the mails moved to the "not recognized"
-/// folder in the runs kept (90 days).
+/// folder in the runs kept (90 days). <c>MailboxAddress</c> is the address of the mailbox as of the latest run, for copying.
 /// </summary>
-public sealed record MailStatus(MailRunSummary? LatestRun, int UnrecognizedTotal);
+public sealed record MailStatus(MailRunSummary? LatestRun, int UnrecognizedTotal, string? MailboxAddress);
 
 /// <summary>What the processing of one alert mail found.</summary>
 /// <param name="IsAlert">False when the mail holds no job postings; it then goes to the "not recognized" folder.</param>

@@ -15,7 +15,7 @@ Job portals send job alerts by mail. JobTrail can read these mails from a mailbo
 5. **Web research** (job `ResearchPostings`, every 10 minutes, limit `JOBTRAIL_RESEARCH_DAILY_LIMIT`). Alert mails and Adzuna deliver only a short text. The AI looks for the original posting on the web, see [Web research](#web-research).
 6. **Scoring.** As for the job sources. A posting that waits for research is scored after its research, as long as research is left today, and at the latest after a day.
 
-The settings page (*Einstellungen → Alert-Mails*) shows the last run of the mailbox: how many mails it found, how many the AI read, how many it did not recognize, how many postings it found and how many were new, or the error.
+The settings page (*Einstellungen → Alert-Mails*) shows the address of the mailbox with a button to copy it (after the first run), and the last run of the mailbox: how many mails it found, how many the AI read, how many it did not recognize, how many postings it found and how many were new, or the error.
 
 ## Setting up the mailbox
 
@@ -44,6 +44,7 @@ Prefer an app password where the provider offers one. You can revoke it at any t
 | `JOBTRAIL_MAIL_IMAP_PORT` | `993` | `993` with `Tls`, or `143` with `StartTls` |
 | `JOBTRAIL_MAIL_IMAP_SECURITY` | `Tls` | `Tls` or `StartTls`; unencrypted connections are not supported |
 | `JOBTRAIL_MAIL_IMAP_USER` | empty | Usually the mail address |
+| `JOBTRAIL_MAIL_ADDRESS` | empty | Address shown in the settings for copying; only needed when the user name is not the mail address |
 | `JOBTRAIL_MAIL_IMAP_PASSWORD` | empty | Secret: keep it only in `.env` |
 | `JOBTRAIL_MAIL_IMAP_FOLDER` | `INBOX` | Folder the alerts arrive in |
 | `JOBTRAIL_MAIL_CRON` | `*/30 * * * *` | How often the mailbox is read |

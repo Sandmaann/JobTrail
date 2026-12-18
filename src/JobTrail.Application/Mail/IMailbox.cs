@@ -6,6 +6,9 @@ public interface IMailbox
     /// <summary>False when no mailbox is configured; the mail source is then off.</summary>
     bool IsConfigured { get; }
 
+    /// <summary>The mail address of the mailbox, if known; shown in the settings so alerts can be sent to it.</summary>
+    string? Address { get; }
+
     /// <summary>Connects and makes sure the target folders exist.</summary>
     /// <exception cref="MailboxException">The connection or login failed.</exception>
     Task<IMailboxSession> OpenAsync(CancellationToken cancellationToken);

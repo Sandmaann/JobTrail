@@ -604,6 +604,10 @@ namespace JobTrail.Infrastructure.Persistence.Migrations
                     b.Property<long?>("FinishedAt")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("MailboxAddress")
+                        .HasMaxLength(320)
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("New")
                         .HasColumnType("INTEGER");
 

@@ -14,12 +14,13 @@ import type { JobPostingResponse } from '../applications/applications.service';
 import { CompaniesService, type CompanySummary } from '../companies/companies.service';
 import { confirm } from '../shared/confirm-dialog';
 import { PostingDataBadge } from './posting-data-badge';
+import { InboxService, type PostingStatus } from '../inbox/inbox.service';
 import { PostingsService } from './postings.service';
 import { SalaryEstimatePanel } from './salary-estimate-panel';
 
 /**
- * One posting: company, details, description and links (editable), create application, archive, assign to another
- * company.
+ * One posting: company, details, description and links (editable), create application, archive (saved postings) or
+ * the inbox actions (postings still in the inbox), assign to another company.
  */
 @Component({
   selector: 'app-posting-detail-page',
@@ -42,6 +43,7 @@ import { SalaryEstimatePanel } from './salary-estimate-panel';
 export class PostingDetailPage implements OnInit {
   private readonly service = inject(PostingsService);
   private readonly companies = inject(CompaniesService);
+  private readonly inbox = inject(InboxService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly dialog = inject(MatDialog);
@@ -95,6 +97,21 @@ export class PostingDetailPage implements OnInit {
         ? await this.service.restore(posting.id)
         : await this.service.archive(posting.id);
       if (result.ok) {
+        const reloaded = await this.service.get(posting.id);
+        if (reloaded.ok) {
+          this.posting.set(reloaded.data);
+        }
+      }
+      return result;
+    });
+  }
+
+  /** Inbox actions for a posting that is still in the inbox (not marked interesting). */
+  protected async setStatus(posting: JobPostingResponse, status: PostingStatus): Promise<void> {
+    await this.run(async () => {
+      const result = await this.inbox.changeStatus(posting.id, status);
+      if (result.ok) {
+        await this.inbox.refreshCount();
         const reloaded = await this.service.get(posting.id);
         if (reloaded.ok) {
           this.posting.set(reloaded.data);

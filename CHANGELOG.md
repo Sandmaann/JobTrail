@@ -2,10 +2,36 @@
 
 What changed in each version, and what you have to do when updating. How to update: [installation guide](docs/installation.md#update).
 
-## Unreleased
+## 0.9.1 (2026-12-19)
 
+New user interface and the wishes and fixes from the first test in daily use.
+
+### Updating from 0.9.0
+
+- Download the new `docker-compose.yml` as described in the [installation guide](https://github.com/Sandmaann/JobTrail/blob/v0.9.1/docs/installation.md#update).
+- Optional: `JOBTRAIL_MAIL_ADDRESS` in `.env`, the address of the JobTrail mailbox, shown in the settings for copying. Only needed when the IMAP user name is not the address.
+
+### New user interface
+
+- Dashboard with calendar and open items as the start page; the applications list moved to "Bewerbungen"
+- Side navigation in groups, a bottom bar on the phone, dark mode, new colours and icons
+- Applications list with search, sorting, status chips and cards on the phone
+- Compact inbox cards with a filter bar and an AI status line
+- Application detail in two columns with a read mode; compact forms with steps and the actions always in view
+- Settings split into areas, each with its own address
+
+### Changes
+
+- More interview stages in the application status: Erstgespräch, Fachinterview, Weiteres Gespräch
 - Distances for postings without one (e.g. from alert mails) from a GeoNames place list, so the radius filter applies to them; the inbox shows state, distance and remote share next to the place
 - Scoring: postings outside the radius that are not fully remote get at most 39 points; alert mails also deliver the remote share
+- Clearer labels for the cover letter layout files
+
+### Fixes
+
+- Word filters no longer match inside mail addresses and links
+- Alert mails are read from the HTML part when only it has the links
+- The JobTrail mail folders are subscribed, so mail programs show them
 
 ## 0.9.0 (2026-12-17)
 

@@ -48,6 +48,8 @@ services:
       Services__Mailbox: ${JOBTRAIL_MAIL_IMAP_PASSWORD:+true}
       Services__Adzuna: ${JOBTRAIL_SOURCES_ADZUNA_APP_KEY:+true}
       ReverseProxy__Trusted: ${JOBTRAIL_TRUSTED_PROXY:-}
+      # Once a day: is there a new release on GitHub? Shown in the app; nothing is installed.
+      Updates__Check: ${JOBTRAIL_UPDATE_CHECK:-true}
     volumes:
       - ${JOBTRAIL_DATA_DIR:-./data}:/data
       - ${JOBTRAIL_DOCUMENTS_DIR:-${JOBTRAIL_DATA_DIR:-./data}}:/documents

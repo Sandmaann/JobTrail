@@ -5993,15 +5993,34 @@
       },
       "AppVersion": {
         "required": [
-          "version"
+          "version",
+          "updateCheck",
+          "latest",
+          "updateAvailable"
         ],
         "type": "object",
         "properties": {
           "version": {
             "type": "string"
+          },
+          "updateCheck": {
+            "type": "boolean"
+          },
+          "latest": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LatestRelease"
+              }
+            ]
+          },
+          "updateAvailable": {
+            "type": "boolean"
           }
         },
-        "description": "The running version of JobTrail."
+        "description": "The running version of JobTrail and, when the update check is on and has succeeded, the newest release.\n`UpdateAvailable` is true when that release is newer than the running version."
       },
       "CalendarEntry": {
         "required": [
@@ -8184,6 +8203,30 @@
             }
           }
         }
+      },
+      "LatestRelease": {
+        "required": [
+          "version",
+          "url",
+          "publishedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "publishedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        },
+        "description": "The newest published release of JobTrail."
       },
       "LoginRequest": {
         "required": [

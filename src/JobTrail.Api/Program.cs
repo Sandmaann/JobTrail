@@ -22,6 +22,7 @@ using JobTrail.Api.ServerLogs;
 using JobTrail.Api.Sources;
 using JobTrail.Api.Spa;
 using JobTrail.Api.Tokens;
+using JobTrail.Api.Updates;
 using JobTrail.Application;
 using JobTrail.Domain.ServerLogs;
 using JobTrail.Infrastructure;
@@ -60,6 +61,7 @@ builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict;
 });
 builder.Services.AddApiHealthChecks();
+GitHubReleaseCheck.Register(builder.Services, builder.Configuration);
 builder.Services.AddOpenApi("v1", options =>
 {
     options.AddDocumentTransformer((document, _, _) =>

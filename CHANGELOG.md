@@ -2,6 +2,16 @@
 
 What changed in each version, and what you have to do when updating. How to update: [installation guide](docs/installation.md#update).
 
+## 0.9.2 (2026-12-19)
+
+### Fixes
+
+- The worker did not start with the `docker-compose.yml` of 0.9.1 when `JOBTRAIL_MAIL_ADDRESS` was not in `.env`. An empty address now counts as not set.
+
+### Updating from 0.9.1
+
+Nothing to change. If you added `JOBTRAIL_MAIL_ADDRESS` to `.env` to get the worker running, it can stay.
+
 ## 0.9.1 (2026-12-19)
 
 New user interface and the wishes and fixes from the first test in daily use.

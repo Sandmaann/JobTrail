@@ -21,9 +21,16 @@ public sealed class MailOptions
 
     public string? User { get; set; }
 
-    /// <summary>Address of the mailbox, shown in the settings for copying; only needed when <see cref="User"/> is not the address.</summary>
+    /// <summary>
+    /// Address of the mailbox, shown in the settings for copying; only needed when <see cref="User"/> is not the address.
+    /// Empty counts as not set: docker-compose.yml passes it as an empty string when it is not in .env.
+    /// </summary>
     [EmailAddress]
-    public string? Address { get; set; }
+    public string? Address
+    {
+        get;
+        set => field = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+    }
 
     /// <summary>Secret: only through the environment (<c>Mail__Imap__Password</c>); ideally an app password.</summary>
     public string? Password { get; set; }

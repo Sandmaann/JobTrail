@@ -6,6 +6,15 @@ export const de = {
   app: {
     name: 'Shukatsu',
   },
+  update: {
+    available: 'Version {latest} ist verfügbar. Du nutzt {current}.',
+    releaseNotes: 'Was ist neu?',
+    guide: 'So aktualisierst du',
+    hide: 'Ausblenden',
+    latest: 'Neueste Version: {latest}',
+    upToDate: 'Aktuell',
+    checkOff: 'Die Suche nach neuen Versionen ist ausgeschaltet (JOBTRAIL_UPDATE_CHECK).',
+  },
   nav: {
     overview: 'Übersicht',
     applications: 'Bewerbungen',

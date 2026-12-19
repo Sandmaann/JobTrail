@@ -1,0 +1,34 @@
+# Dependency review for pull requests: new or changed dependencies must not bring known vulnerabilities rated high or
+# critical, and must have a permissive license (see CLAUDE.md, "Dependencies"). Licenses that only require attribution
+# are allowed (decision 2026-12-18).
+fail-on-severity: high
+fail-on-scopes:
+  - runtime
+license-check: true
+allow-licenses:
+  - MIT
+  - MIT-0
+  - Apache-2.0
+  - BSD-2-Clause
+  - BSD-3-Clause
+  - ISC
+  - 0BSD
+  - BlueOak-1.0.0
+  - Unlicense
+  - CC0-1.0
+  - CC-BY-4.0
+  - Python-2.0
+  - Zlib
+# Exceptions, each with its reason:
+# lightningcss (MPL-2.0): CSS tool used only while building and testing (through Vite); nothing of it is shipped.
+allow-dependencies-licenses:
+  - pkg:npm/lightningcss
+  - pkg:npm/lightningcss-linux-x64-gnu
+  - pkg:npm/lightningcss-linux-x64-musl
+  - pkg:npm/lightningcss-linux-arm64-gnu
+  - pkg:npm/lightningcss-linux-arm64-musl
+  - pkg:npm/lightningcss-darwin-x64
+  - pkg:npm/lightningcss-darwin-arm64
+  - pkg:npm/lightningcss-win32-x64-msvc
+  - pkg:npm/lightningcss-win32-arm64-msvc
+comment-summary-in-pr: never

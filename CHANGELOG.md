@@ -9,6 +9,7 @@ What changed in each version, and what you have to do when updating. How to upda
 - AI log: totals of calls, duration, tokens and cost for the selection, overall and per purpose
 - A posting opened from the inbox offers "Interessant" and "Aussortieren" instead of "Archivieren"
 - New guide for Synology NAS without SSH
+- The app shows when a new version is out (dashboard and settings), with release notes and update steps; `JOBTRAIL_UPDATE_CHECK=false` turns the check off
 
 ## 0.9.2 (2026-12-19)
 

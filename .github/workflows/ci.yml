@@ -75,6 +75,10 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
 
+      # The install-script policy (allowScripts, strict-allow-scripts in .npmrc) needs npm 11.21 or later.
+      - name: npm with install-script policy
+        run: npm install-scripts ls
+
       - name: Install
         run: npm ci
 
@@ -113,6 +117,10 @@ jobs:
           node-version-file: extension/.nvmrc
           cache: npm
           cache-dependency-path: extension/package-lock.json
+
+      # The install-script policy (allowScripts, strict-allow-scripts in .npmrc) needs npm 11.21 or later.
+      - name: npm with install-script policy
+        run: npm install-scripts ls
 
       - name: Install
         run: npm ci
@@ -196,3 +204,23 @@ jobs:
 
       - name: Build worker image
         run: docker build -f deploy/Dockerfile.worker -t jobtrail-worker:ci .
+
+      # Grype (Anchore), pinned to a commit. Not trivy-action: its tags were hijacked in March 2026.
+      # Fails on vulnerabilities rated high or critical that have a fix.
+      - name: Scan app image
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        with:
+          image: jobtrail-app:ci
+          fail-build: true
+          severity-cutoff: high
+          only-fixed: true
+          output-format: table
+
+      - name: Scan worker image
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        with:
+          image: jobtrail-worker:ci
+          fail-build: true
+          severity-cutoff: high
+          only-fixed: true
+          output-format: table

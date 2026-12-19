@@ -4,6 +4,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # New versions wait a few days: hijacked packages are usually found and removed within that time.
+    # Security updates are not delayed.
+    cooldown:
+      default-days: 5
     open-pull-requests-limit: 5
     # The project stays on .NET 10 (LTS); a move to the next LTS is a planned step, not a Dependabot PR.
     ignore:
@@ -23,6 +27,10 @@ updates:
     directory: /web
     schedule:
       interval: weekly
+    # New versions wait a few days: hijacked packages are usually found and removed within that time.
+    # Security updates are not delayed.
+    cooldown:
+      default-days: 5
     open-pull-requests-limit: 5
     # Angular supports only specific TypeScript versions; TypeScript majors follow an Angular upgrade.
     ignore:
@@ -40,6 +48,10 @@ updates:
     directory: /extension
     schedule:
       interval: weekly
+    # New versions wait a few days: hijacked packages are usually found and removed within that time.
+    # Security updates are not delayed.
+    cooldown:
+      default-days: 5
     open-pull-requests-limit: 5
     # TypeScript majors follow the web app (Angular support), so both stay on the same version.
     ignore:
@@ -54,6 +66,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # New versions wait a few days: hijacked packages are usually found and removed within that time.
+    # Security updates are not delayed.
+    cooldown:
+      default-days: 5
     groups:
       actions:
         patterns: ["*"]
@@ -62,6 +78,10 @@ updates:
     directory: /deploy
     schedule:
       interval: weekly
+    # New versions wait a few days: hijacked packages are usually found and removed within that time.
+    # Security updates are not delayed.
+    cooldown:
+      default-days: 5
     # .NET images stay on 10.0 together with the SDK and packages.
     ignore:
       # Dependabot names MCR images without the registry, e.g. "dotnet/sdk".

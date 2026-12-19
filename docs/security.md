@@ -156,7 +156,7 @@ HTTPS alone does not make JobTrail fit for the open internet, see [Security mode
 - **Waiting period:** Dependabot proposes a new version only after it has been out for 5 days; hijacked package versions are usually found and removed within that time. Security updates are not delayed.
 - **Base images:** pinned by digest in the Dockerfiles, so a build always uses the same image; Dependabot updates tag and digest together.
 - **Image scan:** Grype (Anchore) scans both images in every CI run and the published images every Monday. Vulnerabilities rated high or critical that have a fix fail the run. (Not trivy-action: its version tags were hijacked in March 2026.)
-- **Licenses:** only permissive licenses (see `CLAUDE.md`); licenses that only require attribution are allowed.
+- **Licenses:** only permissive licenses (see `CLAUDE.md`); licenses that only require attribution are allowed. The page *Einstellungen → System → Open-Source-Lizenzen* lists every package of app, worker and web app with version and license; the list is generated during the image build (`scripts/third-party-licenses.cs`, `web/scripts/third-party-licenses.mjs`).
 
 ## Reporting a problem
 

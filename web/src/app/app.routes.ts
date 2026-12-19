@@ -84,6 +84,11 @@ export const routes: Routes = [
     canActivate: [authGuard],
   },
   {
+    path: 'licenses',
+    loadComponent: () => import('./licenses/licenses-page').then((m) => m.LicensesPage),
+    canActivate: [authGuard],
+  },
+  {
     path: 'server-log',
     loadComponent: () => import('./server-log/server-log-page').then((m) => m.ServerLogPage),
     canActivate: [authGuard],

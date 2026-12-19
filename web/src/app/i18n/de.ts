@@ -571,6 +571,19 @@ export const de = {
       Other: 'Sonstiges',
     },
   },
+  licenses: {
+    title: 'Open-Source-Lizenzen',
+    intro:
+      'Shukatsu baut auf diesen Open-Source-Paketen auf. Die Liste entsteht beim Bauen automatisch aus den installierten Paketen.',
+    search: 'Suchen',
+    columns: { name: 'Paket', version: 'Version', license: 'Lizenz', part: 'Teil' },
+    parts: { server: 'Server', web: 'Web-App', other: 'Daten und Laufzeit' },
+    count: '{count} Einträge',
+    missing:
+      'Ein Teil der Liste fehlt. Sie wird beim Bauen erzeugt und ist in der installierten Version vollständig.',
+    sbom: 'Alle Pakete der Container, auch die des Betriebssystems, stehen in den SBOM-Dateien des Releases.',
+    empty: 'Kein Paket passt zur Suche.',
+  },
   serverLog: {
     title: 'Server-Protokoll',
     intro:
@@ -778,6 +791,11 @@ export const de = {
       title: 'Server-Protokoll',
       intro: 'Warnungen und Fehler von App und Worker, ohne docker logs.',
       open: 'Server-Protokoll öffnen',
+    },
+    licenses: {
+      title: 'Open-Source-Lizenzen',
+      intro: 'Alle Pakete, auf denen Shukatsu aufbaut, mit Version und Lizenz.',
+      open: 'Lizenzen anzeigen',
     },
     mail: {
       title: 'Alert-Mails',

@@ -1,0 +1,47 @@
+<app-page-header [heading]="t.licenses.title" back="/settings/system" />
+
+<p class="muted">{{ t.licenses.intro }}</p>
+@if (incomplete()) {
+  <p class="muted missing" role="status">{{ t.licenses.missing }}</p>
+}
+
+<mat-form-field class="search" subscriptSizing="dynamic">
+  <mat-label>{{ t.licenses.search }}</mat-label>
+  <mat-icon matPrefix>search</mat-icon>
+  <input matInput type="search" [formControl]="search" />
+</mat-form-field>
+
+@if (rows() !== null) {
+  <p class="muted count">{{ countText() }}</p>
+  @if (shown().length === 0) {
+    <p class="muted">{{ t.licenses.empty }}</p>
+  } @else {
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>{{ t.licenses.columns.name }}</th>
+            <th>{{ t.licenses.columns.version }}</th>
+            <th>{{ t.licenses.columns.license }}</th>
+            <th>{{ t.licenses.columns.part }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of shown(); track row.part + row.name + row.version) {
+            <tr>
+              <td>
+                <a [href]="row.url" target="_blank" rel="noopener noreferrer">{{ row.name }}</a>
+              </td>
+              <td>{{ row.version }}</td>
+              <td>{{ row.license }}</td>
+              <td>{{ t.licenses.parts[row.part] }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  <p class="muted sbom">{{ t.licenses.sbom }}</p>
+} @else {
+  <p>{{ t.common.loading }}</p>
+}

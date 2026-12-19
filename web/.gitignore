@@ -42,3 +42,6 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Generated before each build (scripts/third-party-licenses.mjs)
+/public/third-party-licenses

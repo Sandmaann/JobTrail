@@ -1,0 +1,18 @@
+.muted {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.search {
+  width: 100%;
+  max-width: 420px;
+  margin: var(--app-space-2) 0;
+}
+
+.count {
+  margin: 0 0 var(--app-space-2);
+}
+
+.sbom {
+  margin-top: var(--app-space-3);
+  font: var(--mat-sys-body-small);
+}

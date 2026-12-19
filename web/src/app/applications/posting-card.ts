@@ -1,3 +1,4 @@
+import { MarkdownText } from '../shared/markdown-text';
 import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -11,7 +12,7 @@ import { orNull, webUrlPattern } from './form-values';
 /** The posting of an application: details, description, links where it was found; editable. */
 @Component({
   selector: 'app-posting-card',
-  imports: [ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule],
+  imports: [ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MarkdownText],
   templateUrl: './posting-card.html',
   styleUrl: './detail-sections.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

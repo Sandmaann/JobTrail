@@ -98,7 +98,7 @@
       }
       <h3>{{ t.applicationDetail.description }}</h3>
       @if (p.description) {
-        <p class="description">{{ p.description }}</p>
+        <app-markdown-text class="description" [text]="p.description" />
       } @else {
         <p class="muted">{{ t.applicationDetail.noDescription }}</p>
       }

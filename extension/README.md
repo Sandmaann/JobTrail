@@ -33,7 +33,7 @@ Firefox removes temporary add-ons when it restarts; load it again after a restar
 
 ## Set up
 
-1. In JobTrail open **Einstellungen → API-Tokens** and create a token with the scope **Erfassung** (capture). Copy it; it is shown only once.
+1. In JobTrail open **Einstellungen → Zugang und Tokens → API-Tokens** and create a token with the scope **Erfassung** (capture). Copy it; it is shown only once.
 2. Open the extension's options (click the icon, then **Einstellungen öffnen**, or via the browser's add-on page).
 3. Enter the JobTrail address (for example `https://jobtrail.example.org` or `http://192.168.1.20:8080`) and the token, then click **Speichern und Verbindung testen**.
 4. Allow access to that address when the browser asks.

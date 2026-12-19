@@ -2,6 +2,8 @@
 
 This guide sets up JobTrail on a NAS or home server, step by step. You do not need to know Docker. Plan about 30 minutes.
 
+**Synology NAS:** the [Synology guide](install-synology.md) does everything in the web interface of the NAS, without SSH, and makes updates a few clicks.
+
 1. [What you need](#1-what-you-need)
 2. [Create the folders](#2-create-the-folders)
 3. [Get the two files](#3-get-the-two-files)
@@ -123,7 +125,7 @@ JobTrail now starts by itself whenever the NAS starts.
 
 1. On your computer, open `http://192.168.1.20:8080`, with the address of your NAS and your port.
 2. Create your account **right away**. Until it exists, anyone in your network could create it. There is only this one account. Keep the password in a password manager: it cannot be reset in the app.
-3. The setup then leads you through search profile, CV, documents, cover letter layout, network path and browser extension. You can skip every step and open the setup again later under *Einstellungen → Einrichtung öffnen*.
+3. The setup then leads you through search profile, CV, documents, cover letter layout, network path and browser extension. You can skip every step and open the setup again later under *Einstellungen → System → Einrichtung öffnen*.
 
 The first page of the setup shows whether AI, mailbox and Adzuna are set up. If you change `.env` later, run `sudo docker compose up -d` again so that the change takes effect.
 
@@ -137,7 +139,7 @@ The extension takes over the posting you are looking at with one click. Install 
 
 ## Update
 
-New versions and what changed are listed under [Releases](https://github.com/Sandmaann/JobTrail/releases). Read the notes first: they say if you have to change something. Then, in the JobTrail folder:
+New versions and what changed are listed under [Releases](https://github.com/Sandmaann/JobTrail/releases). Read the notes first: they say if you have to change something. On a Synology NAS set up as a project in Container Manager, follow [Update in the Synology guide](install-synology.md#update). Otherwise, in the JobTrail folder:
 
 ```sh
 curl -fLO https://github.com/Sandmaann/JobTrail/releases/latest/download/docker-compose.yml
@@ -173,7 +175,7 @@ sudo docker compose ps
 sudo docker compose logs --tail 50 app
 ```
 
-For the second container use `worker` instead of `app`. Once you can log in, warnings and errors are also under *Einstellungen → Server-Protokoll*.
+For the second container use `worker` instead of `app`. Once you can log in, warnings and errors are also under *Einstellungen → System → Server-Protokoll*.
 
 | Problem | Cause and solution |
 | --- | --- |

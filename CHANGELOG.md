@@ -2,6 +2,14 @@
 
 What changed in each version, and what you have to do when updating. How to update: [installation guide](docs/installation.md#update).
 
+## Unreleased
+
+- The back arrow returns to the page you came from, e.g. the inbox with its filters
+- Posting texts are shown with headings, lists and bold text (Markdown)
+- AI log: totals of calls, duration, tokens and cost for the selection, overall and per purpose
+- A posting opened from the inbox offers "Interessant" and "Aussortieren" instead of "Archivieren"
+- New guide for Synology NAS without SSH
+
 ## 0.9.2 (2026-12-19)
 
 ### Fixes

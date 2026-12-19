@@ -14,7 +14,7 @@ Choose a folder on another disk if you can: if the disk with the data folder bre
 
 If the NAS is off at that time, there is no backup for that night. Choose a time at which it is on.
 
-If a backup fails, the error is under *Einstellungen → Server-Protokoll*, and the old backups stay.
+If a backup fails, the error is under *Einstellungen → System → Server-Protokoll*, and the old backups stay.
 
 ## What you have to back up yourself
 

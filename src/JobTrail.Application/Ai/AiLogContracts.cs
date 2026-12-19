@@ -33,8 +33,23 @@ public sealed record AiLogSummary(
     string? ErrorCode);
 
 /// <summary>
+/// Sums over AI calls. Calls without token or cost data count as zero; <c>EstimatedCostUsd</c> is therefore a lower bound
+/// when some calls have no estimate.
+/// </summary>
+public sealed record AiLogTotals(
+    int Calls,
+    long InputTokens,
+    long OutputTokens,
+    decimal EstimatedCostUsd,
+    long DurationMs);
+
+/// <summary>Sums of one purpose.</summary>
+public sealed record AiLogPurposeTotals(string Purpose, AiLogTotals Totals);
+
+/// <summary>
 /// One page of the AI log, newest first. <c>Purposes</c> are all purposes in the log (for the filter);
-/// <c>RetentionDays</c> is how long entries are kept.
+/// <c>RetentionDays</c> is how long entries are kept. <c>Totals</c> and <c>TotalsByPurpose</c> cover all entries that
+/// match the filter, not only this page; purposes with the highest cost first.
 /// </summary>
 public sealed record AiLogPage(
     IReadOnlyList<AiLogSummary> Items,
@@ -42,7 +57,9 @@ public sealed record AiLogPage(
     int Page,
     int PageSize,
     IReadOnlyList<string> Purposes,
-    int RetentionDays);
+    int RetentionDays,
+    AiLogTotals Totals,
+    IReadOnlyList<AiLogPurposeTotals> TotalsByPurpose);
 
 /// <summary>One AI call in full: what was sent and what came back.</summary>
 public sealed record AiLogEntry(

@@ -22,3 +22,21 @@
   gap: 12px;
   margin-top: 16px;
 }
+
+.totals {
+  margin-bottom: var(--app-space-4);
+
+  h2 {
+    font: var(--mat-sys-title-small);
+    margin: 0 0 var(--app-space-2);
+  }
+
+  .overall td {
+    font-weight: 600;
+  }
+
+  .note {
+    margin: var(--app-space-1) 0 0;
+    font: var(--mat-sys-body-small);
+  }
+}

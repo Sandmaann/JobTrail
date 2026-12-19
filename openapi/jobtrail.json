@@ -5382,7 +5382,9 @@
           "page",
           "pageSize",
           "purposes",
-          "retentionDays"
+          "retentionDays",
+          "totals",
+          "totalsByPurpose"
         ],
         "type": "object",
         "properties": {
@@ -5413,9 +5415,34 @@
           "retentionDays": {
             "type": "integer",
             "format": "int32"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/AiLogTotals"
+          },
+          "totalsByPurpose": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiLogPurposeTotals"
+            }
           }
         },
-        "description": "One page of the AI log, newest first. `Purposes` are all purposes in the log (for the filter);\n`RetentionDays` is how long entries are kept."
+        "description": "One page of the AI log, newest first. `Purposes` are all purposes in the log (for the filter);\n`RetentionDays` is how long entries are kept. `Totals` and `TotalsByPurpose` cover all entries that\nmatch the filter, not only this page; purposes with the highest cost first."
+      },
+      "AiLogPurposeTotals": {
+        "required": [
+          "purpose",
+          "totals"
+        ],
+        "type": "object",
+        "properties": {
+          "purpose": {
+            "type": "string"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/AiLogTotals"
+          }
+        },
+        "description": "Sums of one purpose."
       },
       "AiLogSummary": {
         "required": [
@@ -5501,6 +5528,39 @@
           }
         },
         "description": "One AI call in the list, without the texts."
+      },
+      "AiLogTotals": {
+        "required": [
+          "calls",
+          "inputTokens",
+          "outputTokens",
+          "estimatedCostUsd",
+          "durationMs"
+        ],
+        "type": "object",
+        "properties": {
+          "calls": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "inputTokens": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "outputTokens": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "estimatedCostUsd": {
+            "type": "number",
+            "format": "double"
+          },
+          "durationMs": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "description": "Sums over AI calls. Calls without token or cost data count as zero; `EstimatedCostUsd` is therefore a lower bound\nwhen some calls have no estimate."
       },
       "AiStatus": {
         "required": [

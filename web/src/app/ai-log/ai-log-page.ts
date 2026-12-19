@@ -96,6 +96,29 @@ export class AiLogPage implements OnInit {
     return labels[purpose] ?? purpose;
   }
 
+  protected readonly totalRows = computed(() => {
+    const p = this.page();
+    if (!p || p.totalCount === 0) {
+      return [];
+    }
+    const rows = p.totalsByPurpose.map((row) => ({
+      label: this.purposeLabel(row.purpose),
+      totals: row.totals,
+      overall: false,
+    }));
+    return [{ label: this.t.aiLog.totals.all, totals: p.totals, overall: true }, ...rows];
+  });
+
+  /** Seconds below a minute, else minutes and seconds. */
+  protected duration(ms: number): string {
+    const seconds = Math.round(ms / 100) / 10;
+    if (seconds < 60) {
+      return `${seconds.toLocaleString('de-DE')} s`;
+    }
+    const whole = Math.round(seconds);
+    return `${Math.floor(whole / 60)} min ${whole % 60} s`;
+  }
+
   protected tokens(item: AiLogSummary): string {
     return item.inputTokens == null && item.outputTokens == null
       ? ''

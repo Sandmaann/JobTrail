@@ -62,7 +62,33 @@ internal sealed class AiLogService(IJobTrailDbContext db, IOptions<AiOptions> op
             .ToListAsync(cancellationToken);
         var purposes = await db.AiCallLogs.Select(l => l.Purpose).Distinct().OrderBy(p => p).ToListAsync(cancellationToken);
 
-        return new AiLogPage(items, total, query.Page, query.PageSize, purposes, options.Value.LogRetentionDays);
+        // Summed in memory: SQLite cannot sum decimals, and the log holds at most the retention period.
+        var figures = await logs
+            .Select(l => new CallFigures(l.Purpose, l.InputTokens, l.OutputTokens, l.EstimatedCostUsd, l.DurationMs))
+            .ToListAsync(cancellationToken);
+        var byPurpose = figures
+            .GroupBy(f => f.Purpose)
+            .Select(g => new AiLogPurposeTotals(g.Key, Sum(g)))
+            .OrderByDescending(p => p.Totals.EstimatedCostUsd)
+            .ThenByDescending(p => p.Totals.Calls)
+            .ThenBy(p => p.Purpose, StringComparer.Ordinal)
+            .ToList();
+
+        return new AiLogPage(
+            items, total, query.Page, query.PageSize, purposes, options.Value.LogRetentionDays, Sum(figures), byPurpose);
+    }
+
+    private sealed record CallFigures(string Purpose, int? InputTokens, int? OutputTokens, decimal? EstimatedCostUsd, int DurationMs);
+
+    private static AiLogTotals Sum(IEnumerable<CallFigures> figures)
+    {
+        var list = figures as IReadOnlyCollection<CallFigures> ?? figures.ToList();
+        return new AiLogTotals(
+            list.Count,
+            list.Sum(f => (long)(f.InputTokens ?? 0)),
+            list.Sum(f => (long)(f.OutputTokens ?? 0)),
+            list.Sum(f => f.EstimatedCostUsd ?? 0m),
+            list.Sum(f => (long)f.DurationMs));
     }
 
     public async Task<AiLogEntry> GetAsync(Guid id, CancellationToken cancellationToken)

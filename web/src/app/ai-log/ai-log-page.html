@@ -49,6 +49,39 @@
   <p class="error" role="alert">{{ message }}</p>
 }
 
+@if (totalRows().length > 0) {
+  <section class="totals">
+    <h2>{{ t.aiLog.totals.title }}</h2>
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>{{ t.aiLog.columns.purpose }}</th>
+            <th class="number">{{ t.aiLog.totals.calls }}</th>
+            <th class="number">{{ t.aiLog.columns.duration }}</th>
+            <th class="number">{{ t.aiLog.columns.tokens }}</th>
+            <th class="number">{{ t.aiLog.columns.cost }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of totalRows(); track row.label) {
+            <tr [class.overall]="row.overall">
+              <td>{{ row.label }}</td>
+              <td class="number">{{ row.totals.calls | number }}</td>
+              <td class="number">{{ duration(row.totals.durationMs) }}</td>
+              <td class="number">
+                {{ row.totals.inputTokens | number }} / {{ row.totals.outputTokens | number }}
+              </td>
+              <td class="number">{{ row.totals.estimatedCostUsd | number: '1.2-4' }} $</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="muted note">{{ t.aiLog.totals.costNote }}</p>
+  </section>
+}
+
 @if (page(); as p) {
   @if (p.items.length === 0) {
     <app-empty-state class="empty" icon="smart_toy" [message]="t.aiLog.empty" />

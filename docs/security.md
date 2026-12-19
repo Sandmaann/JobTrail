@@ -142,9 +142,10 @@ HTTPS alone does not make JobTrail fit for the open internet, see [Security mode
 
 ### Dependencies
 
-- **Audit at review time:** `dotnet list package --vulnerable --include-transitive` and `npm audit` for `web/` and `extension/` reported no known vulnerabilities.
-- **Ongoing:** Dependabot opens update PRs weekly for NuGet, both npm projects, the GitHub Actions and the Docker base images. CI restores NuGet packages in locked mode.
-- **Licenses:** only permissive licenses (see `CLAUDE.md`).
+- **Known vulnerabilities:** every CI run checks the shipped dependencies: `dotnet list package --vulnerable --include-transitive` for the projects in `src/`, and `npm audit --omit=dev --audit-level=high` for `web/` and `extension/`. A vulnerability rated high or critical fails the build.
+- **Dependency review:** in pull requests, GitHub's dependency review checks every added or changed dependency: known vulnerabilities rated high or critical in runtime dependencies, and the license against the allowlist in `.github/dependency-review-config.yml`. Exceptions are listed there with their reason (only `lightningcss`, MPL-2.0, a build tool that is not shipped).
+- **Ongoing:** Dependabot opens update PRs weekly for NuGet, both npm projects, the GitHub Actions and the Docker base images. CI restores NuGet packages in locked mode and npm packages with `npm ci`. GitHub Actions are pinned to full commit SHAs, so a moved tag cannot change what runs.
+- **Licenses:** only permissive licenses (see `CLAUDE.md`); licenses that only require attribution are allowed.
 
 ## Reporting a problem
 

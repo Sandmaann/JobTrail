@@ -184,7 +184,7 @@ export class ReplyPage implements OnInit {
     const changed = await firstValueFrom(ref.afterClosed());
     if (changed) {
       this.completed = true;
-      await this.router.navigate(['/applications', application.id]);
+      await this.router.navigate(['/applications', application.id], { replaceUrl: true });
     }
   }
 

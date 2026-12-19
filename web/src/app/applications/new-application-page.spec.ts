@@ -99,7 +99,7 @@ describe('NewApplicationPage', () => {
     expect(input.newPosting?.location).toBeNull();
     expect(input.status).toBe('Applied');
     expect(input.details.nextStep).toBe('Wait for feedback');
-    expect(navigate).toHaveBeenCalledWith(['/applications', 'new-id']);
+    expect(navigate).toHaveBeenCalledWith(['/applications', 'new-id'], { replaceUrl: true });
   });
 
   it('uses an existing company when the name matches', async () => {

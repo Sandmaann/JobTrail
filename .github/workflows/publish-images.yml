@@ -20,6 +20,9 @@ jobs:
     permissions:
       contents: read
       packages: write
+      # For the build provenance attestation (signed with a short-lived GitHub identity, no keys to keep).
+      id-token: write
+      attestations: write
     strategy:
       fail-fast: false
       matrix:
@@ -59,7 +62,8 @@ jobs:
             type=semver,pattern={{major}}.{{minor}}
             type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') }}
 
-      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+      - id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: ${{ matrix.dockerfile }}
@@ -69,6 +73,17 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=${{ matrix.image }}
           cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+          # SBOM (all packages in the image) and build provenance as attestations next to the image.
+          sbom: true
+          provenance: mode=max
+
+      # Signed statement that this image was built by this workflow from this commit; check with
+      # gh attestation verify oci://ghcr.io/sandmaann/<image>:<version> --repo Sandmaann/JobTrail
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ghcr.io/sandmaann/${{ matrix.image }}
+          subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: true
 
   release:
     name: Create the release
@@ -93,6 +108,14 @@ jobs:
           zip -r ../../jobtrail-extension-firefox.zip firefox
           zip -r ../../jobtrail-extension-chrome.zip chrome
 
+      # The SBOM that BuildKit attached to each image, as a file for the release.
+      - name: SBOMs of the images
+        run: |
+          for image in jobtrail-app jobtrail-worker; do
+            docker buildx imagetools inspect "ghcr.io/sandmaann/${image}:${GITHUB_REF_NAME#v}" --format '{{ json .SBOM }}' > raw.json
+            jq -e 'if has("SPDX") then .SPDX else .["linux/amd64"].SPDX end' raw.json > "${image}-sbom.spdx.json"
+          done
+
       - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -102,4 +125,5 @@ jobs:
           awk -v heading="## ${GITHUB_REF_NAME#v} " 'index($0, "## ") == 1 { on = index($0, heading) == 1; next } on' CHANGELOG.md > notes.md
           test -s notes.md
           gh release create "$GITHUB_REF_NAME" --verify-tag --title "Shukatsu ${GITHUB_REF_NAME#v}" --notes-file notes.md \
-            deploy/docker-compose.yml env.example jobtrail-extension-firefox.zip jobtrail-extension-chrome.zip
+            deploy/docker-compose.yml env.example jobtrail-extension-firefox.zip jobtrail-extension-chrome.zip \
+            jobtrail-app-sbom.spdx.json jobtrail-worker-sbom.spdx.json

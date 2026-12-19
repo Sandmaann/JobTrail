@@ -10,6 +10,8 @@ What changed in each version, and what you have to do when updating. How to upda
 - A posting opened from the inbox offers "Interessant" and "Aussortieren" instead of "Archivieren"
 - New guide for Synology NAS without SSH
 - The app shows when a new version is out (dashboard and settings), with release notes and update steps; `JOBTRAIL_UPDATE_CHECK=false` turns the check off
+- New page *Open-Source-Lizenzen* (Einstellungen → System): all packages with version and license
+- Supply chain: dependencies checked for known vulnerabilities and licenses, images scanned weekly, base images pinned, published images with SBOM and a signed build provenance (check with `gh attestation verify`, see docs/security.md)
 
 ## 0.9.2 (2026-12-19)
 

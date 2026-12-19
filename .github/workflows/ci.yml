@@ -205,6 +205,13 @@ jobs:
       - name: Build worker image
         run: docker build -f deploy/Dockerfile.worker -t jobtrail-worker:ci .
 
+      - name: License lists in the app image
+        run: |
+          for list in server web; do
+            docker run --rm --entrypoint cat jobtrail-app:ci "/app/wwwroot/third-party-licenses/${list}.json" > "${list}.json"
+            jq -e 'length > 5' "${list}.json" > /dev/null || { echo "::error::The ${list} license list is missing or empty."; exit 1; }
+          done
+
       # Grype (Anchore), pinned to a commit. Not trivy-action: its tags were hijacked in March 2026.
       # Fails on vulnerabilities rated high or critical that have a fix.
       - name: Scan app image

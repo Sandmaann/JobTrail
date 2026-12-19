@@ -617,6 +617,18 @@ export const de = {
     noResponse: 'Keine Antwort erhalten.',
     purposes: {
       capture: 'Stelle erfassen',
+      scoring: 'Bewertung',
+      'alert-mail': 'Jobalarm-Mail lesen',
+      research: 'Recherche',
+      salary: 'Gehaltsschätzung',
+      'cover-letter': 'Anschreiben',
+      'reply-draft': 'Antwortentwurf',
+    },
+    totals: {
+      title: 'Summen für diese Auswahl',
+      all: 'Gesamt',
+      calls: 'Aufrufe',
+      costNote: 'Kosten sind Schätzungen; Aufrufe ohne Schätzung zählen mit 0.',
     },
     filters: {
       purpose: 'Zweck',

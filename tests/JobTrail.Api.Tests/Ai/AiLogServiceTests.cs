@@ -50,6 +50,38 @@ public sealed class AiLogServiceTests : IAsyncLifetime
         Assert.False(await context.AiCallLogs.AnyAsync(Ct));
     }
 
+    [Fact]
+    public async Task Sums_all_matching_entries_overall_and_per_purpose()
+    {
+        await using var context = _database.CreateContext();
+        context.AiCallLogs.AddRange(
+            Entry(Now, "scoring", new AiCallOutcome(1000, "{}", InputTokens: 100, OutputTokens: 20, EstimatedCostUsd: 0.010m)),
+            Entry(Now, "scoring", new AiCallOutcome(3000, "{}", InputTokens: 300, OutputTokens: 40, EstimatedCostUsd: 0.025m)),
+            Entry(Now, "research", new AiCallOutcome(5000, "{}", InputTokens: 50, OutputTokens: 10, EstimatedCostUsd: 0.100m)));
+        await context.SaveChangesAsync(Ct);
+        var service = new AiLogService(context, Options.Create(new AiOptions()), new FakeTimeProvider(Now));
+
+        // Page size 1: the sums still cover every matching entry.
+        var page = await service.ListAsync(new AiLogQuery(From: Now.AddMinutes(-1), PageSize: 1), Ct);
+
+        Assert.Single(page.Items);
+        // The "today" entry from the setup has no token or cost data and counts as zero.
+        Assert.Equal(new AiLogTotals(4, 450, 70, 0.135m, 9100), page.Totals);
+        Assert.Equal(["research", "scoring", "today"], page.TotalsByPurpose.Select(p => p.Purpose));
+        Assert.Equal(new AiLogTotals(2, 400, 60, 0.035m, 4000), page.TotalsByPurpose[1].Totals);
+
+        var scoringOnly = await service.ListAsync(new AiLogQuery(Purpose: "scoring"), Ct);
+        Assert.Equal(new AiLogTotals(2, 400, 60, 0.035m, 4000), scoringOnly.Totals);
+        Assert.Equal("scoring", Assert.Single(scoringOnly.TotalsByPurpose).Purpose);
+    }
+
+    private static AiCallLog Entry(DateTimeOffset createdAt, string purpose, AiCallOutcome outcome)
+    {
+        var log = new AiCallLog(new AiCallData(purpose, null, null, "Fake", "fake-model", "Instructions", "Input"), createdAt);
+        log.Complete(outcome);
+        return log;
+    }
+
     private static AiCallLog Entry(DateTimeOffset createdAt, string purpose)
     {
         var log = new AiCallLog(new AiCallData(purpose, null, null, "Fake", "fake-model", "Instructions", "Input"), createdAt);

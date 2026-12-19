@@ -32,6 +32,14 @@ function page(items: AiLogSummary[], overrides: Partial<Page> = {}): Page {
     pageSize: 50,
     purposes: ['capture'],
     retentionDays: 90,
+    totals: {
+      calls: items.length,
+      inputTokens: 0,
+      outputTokens: 0,
+      estimatedCostUsd: 0,
+      durationMs: 0,
+    },
+    totalsByPurpose: [],
     ...overrides,
   };
 }
@@ -83,6 +91,61 @@ describe('AiLogPage', () => {
     expect(text).toContain(de.aiLog.failed);
     expect(element.querySelector('a[href="/ai-log/log-1"]')).not.toBeNull();
     expect(element.querySelector('a[href="/postings/posting-1"]')).not.toBeNull();
+  });
+
+  it('shows the totals overall and per purpose for the selection', async () => {
+    const fake = new FakeApiClient().on('GET', '/api/ai/log', {
+      status: 200,
+      data: page([item], {
+        totalCount: 120,
+        totals: {
+          calls: 120,
+          inputTokens: 250000,
+          outputTokens: 40000,
+          estimatedCostUsd: 0.4321,
+          durationMs: 185000,
+        },
+        totalsByPurpose: [
+          {
+            purpose: 'scoring',
+            totals: {
+              calls: 100,
+              inputTokens: 200000,
+              outputTokens: 30000,
+              estimatedCostUsd: 0.3,
+              durationMs: 150000,
+            },
+          },
+          {
+            purpose: 'capture',
+            totals: {
+              calls: 20,
+              inputTokens: 50000,
+              outputTokens: 10000,
+              estimatedCostUsd: 0.1321,
+              durationMs: 35000,
+            },
+          },
+        ],
+      }),
+    });
+    const { element } = await render(fake);
+
+    const rows = [...element.querySelectorAll('.totals tbody tr')].map((row) =>
+      [...row.querySelectorAll('td')].map((cell) => cell.textContent?.trim()),
+    );
+    expect(rows).toEqual([
+      [de.aiLog.totals.all, '120', '3 min 5 s', '250,000 / 40,000', '0.4321 $'],
+      [de.aiLog.purposes.scoring, '100', '2 min 30 s', '200,000 / 30,000', '0.30 $'],
+      [de.aiLog.purposes.capture, '20', '35 s', '50,000 / 10,000', '0.1321 $'],
+    ]);
+  });
+
+  it('shows no totals without entries', async () => {
+    const fake = new FakeApiClient().on('GET', '/api/ai/log', { status: 200, data: page([]) });
+    const { element } = await render(fake);
+
+    expect(element.querySelector('.totals')).toBeNull();
   });
 
   it('sends the filters and starts again on page 1', async () => {

@@ -1372,7 +1372,8 @@ export interface components {
         };
         /**
          * @description One page of the AI log, newest first. `Purposes` are all purposes in the log (for the filter);
-         *     `RetentionDays` is how long entries are kept.
+         *     `RetentionDays` is how long entries are kept. `Totals` and `TotalsByPurpose` cover all entries that
+         *     match the filter, not only this page; purposes with the highest cost first.
          */
         AiLogPage: {
             items: components["schemas"]["AiLogSummary"][];
@@ -1385,6 +1386,13 @@ export interface components {
             purposes: string[];
             /** Format: int32 */
             retentionDays: number;
+            totals: components["schemas"]["AiLogTotals"];
+            totalsByPurpose: components["schemas"]["AiLogPurposeTotals"][];
+        };
+        /** @description Sums of one purpose. */
+        AiLogPurposeTotals: {
+            purpose: string;
+            totals: components["schemas"]["AiLogTotals"];
         };
         /** @description One AI call in the list, without the texts. */
         AiLogSummary: {
@@ -1408,6 +1416,22 @@ export interface components {
             estimatedCostUsd: null | number;
             succeeded: boolean;
             errorCode: null | string;
+        };
+        /**
+         * @description Sums over AI calls. Calls without token or cost data count as zero; `EstimatedCostUsd` is therefore a lower bound
+         *     when some calls have no estimate.
+         */
+        AiLogTotals: {
+            /** Format: int32 */
+            calls: number;
+            /** Format: int64 */
+            inputTokens: number;
+            /** Format: int64 */
+            outputTokens: number;
+            /** Format: double */
+            estimatedCostUsd: number;
+            /** Format: int64 */
+            durationMs: number;
         };
         /** @description Whether AI features can be used, and with which provider and model. */
         AiStatus: {

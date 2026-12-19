@@ -128,7 +128,7 @@ export class NewApplicationPage implements OnInit {
     const result = await this.service.create(this.toInput());
     this.busy.set(false);
     if (result.ok) {
-      await this.router.navigate(['/applications', result.data.id]);
+      await this.router.navigate(['/applications', result.data.id], { replaceUrl: true });
     } else {
       this.error.set(problemMessage(result.error));
     }

@@ -149,7 +149,7 @@ describe('ReplyPage', () => {
     expect(data.reply).toBe(`${de.reply.subjectPrefix} Re: Einladung\n\n${drafted.body}`);
     expect(data.suggestions).toEqual(drafted.suggestions);
     expect(data.contacts.map((c) => c.name)).toEqual(['Max Muster']);
-    expect(navigate).toHaveBeenCalledWith(['/applications', changed.id]);
+    expect(navigate).toHaveBeenCalledWith(['/applications', changed.id], { replaceUrl: true });
   });
 
   it('opens the completion dialog after opening the mail', async () => {

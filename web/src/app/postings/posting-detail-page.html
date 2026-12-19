@@ -1,11 +1,13 @@
 @if (posting(); as p) {
-  <app-page-header [heading]="p.title" back="/postings" [backLabel]="t.postingDetail.back">
+  <app-page-header [heading]="p.title" back="/postings">
     <p subtitle class="subtitle">
       @if (companyName(); as name) {
         <a class="company" [routerLink]="['/companies', p.companyId]">{{ name }}</a>
       }
       @if (p.archivedAt) {
         <span class="chip outline tag">{{ t.common.archived }}</span>
+      } @else if (p.status === 'Dismissed') {
+        <span class="chip outline tag dismissed">{{ t.postingDetail.dismissed }}</span>
       }
     </p>
     <button
@@ -17,16 +19,50 @@
     >
       <mat-icon>swap_horiz</mat-icon>{{ t.postingDetail.move }}
     </button>
-    <button
-      mat-stroked-button
-      type="button"
-      class="archive"
-      [disabled]="busy()"
-      (click)="toggleArchive(p)"
-    >
-      <mat-icon>{{ p.archivedAt ? 'unarchive' : 'archive' }}</mat-icon>
-      {{ p.archivedAt ? t.common.restore : t.common.archive }}
-    </button>
+    @if (p.archivedAt || p.status === 'Interesting') {
+      <button
+        mat-stroked-button
+        type="button"
+        class="archive"
+        [disabled]="busy()"
+        (click)="toggleArchive(p)"
+      >
+        <mat-icon>{{ p.archivedAt ? 'unarchive' : 'archive' }}</mat-icon>
+        {{ p.archivedAt ? t.common.restore : t.common.archive }}
+      </button>
+    } @else {
+      <!-- A posting in the inbox: the same actions as there. -->
+      @if (p.status === 'Dismissed') {
+        <button
+          mat-stroked-button
+          type="button"
+          class="back-to-inbox"
+          [disabled]="busy()"
+          (click)="setStatus(p, 'New')"
+        >
+          <mat-icon>undo</mat-icon>{{ t.inbox.backToInbox }}
+        </button>
+      } @else {
+        <button
+          mat-stroked-button
+          type="button"
+          class="dismiss"
+          [disabled]="busy()"
+          (click)="setStatus(p, 'Dismissed')"
+        >
+          <mat-icon>block</mat-icon>{{ t.inbox.dismiss }}
+        </button>
+      }
+      <button
+        mat-stroked-button
+        type="button"
+        class="interesting"
+        [disabled]="busy()"
+        (click)="setStatus(p, 'Interesting')"
+      >
+        <mat-icon>star</mat-icon>{{ t.inbox.markInteresting }}
+      </button>
+    }
     <button
       mat-flat-button
       type="button"

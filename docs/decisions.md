@@ -301,3 +301,8 @@ Short log of decisions: date, question, decision, reason. One entry per decision
 - **Question:** How should the web UI be reworked for usability, clarity and mobile use, and what is the start page?
 - **Decision:** A new dashboard becomes the start page (open items, calendar with due next steps and appointments, new inbox hits); the applications list moves to `/applications`. Side navigation on desktop, bottom bar on mobile. Dark mode now, following the system with a manual switch. Accent colour: a pastel, slightly metallic blue. Material Symbols icons (Apache-2.0), served locally. Work split into issues #211–#220.
 - **Reason:** The old toolbar and full-width forms were cluttered on desktop and unusable on phones; a dashboard shows what needs doing at a glance.
+
+## 2026-12-19 – Archive and dismiss for postings
+- **Question:** A posting opened from the inbox only offered "Archivieren", while the inbox offers "Aussortieren". Both hide the posting, but in different places. Which action belongs on the posting page?
+- **Decision:** The posting page shows the actions that fit the posting: a posting still in the inbox (status New or Dismissed) gets "Interessant" and "Aussortieren" / "Zurück in die Inbox" like the inbox; saved postings (status Interesting, which includes postings with an application) and archived postings keep "Archivieren" / "Wiederherstellen". No change to the data model.
+- **Reason:** Removes the confusion without a data migration; merging both concepts would change the schema.

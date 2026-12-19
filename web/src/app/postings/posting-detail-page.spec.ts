@@ -112,6 +112,40 @@ describe('PostingDetailPage', () => {
     expect(element.querySelector('button.archive')?.textContent).toContain(de.common.restore);
   });
 
+  it('offers the inbox actions instead of archive for a posting in the inbox', async () => {
+    let status = 'New';
+    const fake = api()
+      .on('GET', '/api/postings/{id}', () => ({ status: 200, data: { ...posting, status } }))
+      .on('POST', '/api/postings/{id}/status', (body) => {
+        status = (body as { status: string }).status;
+        return { status: 200, data: { ...posting, status } };
+      })
+      .on('GET', '/api/postings/inbox/count', { status: 200, data: { new: 0 } });
+    const { element, settle } = await render(fake);
+
+    expect(element.querySelector('button.archive')).toBeNull();
+    expect(element.querySelector('button.interesting')).not.toBeNull();
+
+    element.querySelector<HTMLButtonElement>('button.dismiss')!.click();
+    await settle();
+
+    expect(status).toBe('Dismissed');
+    expect(element.textContent).toContain(de.postingDetail.dismissed);
+    expect(element.querySelector('button.dismiss')).toBeNull();
+
+    element.querySelector<HTMLButtonElement>('button.back-to-inbox')!.click();
+    await settle();
+    expect(status).toBe('New');
+
+    element.querySelector<HTMLButtonElement>('button.interesting')!.click();
+    await settle();
+
+    expect(status).toBe('Interesting');
+    expect(element.querySelector('button.interesting')).toBeNull();
+    expect(element.querySelector('button.archive')).not.toBeNull();
+    expect(fake.calls.some((c) => c.path === '/api/postings/inbox/count')).toBe(true);
+  });
+
   it('shows no data state for postings with their full text', async () => {
     const { element } = await render(api());
 

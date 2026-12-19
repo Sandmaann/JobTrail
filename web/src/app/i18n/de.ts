@@ -1106,7 +1106,7 @@ export const de = {
     aiOff: 'Für die Schätzung muss ein KI-Schlüssel eingerichtet sein.',
   },
   postingDetail: {
-    back: 'Zurück zu den gemerkten Stellen',
+    dismissed: 'Aussortiert',
     move: 'Andere Firma zuordnen',
     moveTo: 'Neue Firma',
     moveHint: 'Die Stelle und ihre Bewerbungen kommen zu dieser Firma.',

@@ -12,7 +12,7 @@ The worker fetches job postings for you, filters them, scores them with AI again
 6. **AI scoring** (job `ScorePostings`, every 10 minutes). Unscored new postings get a score from 0 to 100, a short reasoning and the gaps, newest first, within the daily limit (see below). A posting outside the radius that is not fully remote gets at most 39 points; hybrid work or some home office days do not count as fully remote. The AI gets the computed distance when the place is known (see [places and distances](#places-and-distances)) and judges the place names itself otherwise.
 7. **Inbox.** New postings, best score first. Mark them *Interessant* (they move to *Gemerkte Stellen*), *Aussortieren*, or create an application right away.
 
-*Einstellungen → Jobquellen* and the inbox show the last run of each source: when it ran, how many postings it found, how many were new, how many were filtered out, or the error.
+*Einstellungen → Quellen und Mail → Jobquellen* and the inbox show the last run of each source: when it ran, how many postings it found, how many were new, how many were filtered out, or the error.
 
 ## Sources
 

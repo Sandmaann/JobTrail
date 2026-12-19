@@ -50,7 +50,7 @@ The container runs as the user `JOBTRAIL_UID` and group `JOBTRAIL_GID` from `.en
 3. Put both numbers into `.env` as `JOBTRAIL_UID` and `JOBTRAIL_GID`. The files then belong to your user, so you can also open and delete them over the network. The same user must own the data folder.
 4. If the folder belongs to someone else, change that on the NAS: `sudo chown -R 1026:100 /volume1/JobTrail-Dokumente` (with your own numbers and path).
 
-If uploads fail, look under *Einstellungen → Server-Protokoll*. "Permission denied" or "Access to the path … is denied" means that the container user may not write to the folder.
+If uploads fail, look under *Einstellungen → System → Server-Protokoll*. "Permission denied" or "Access to the path … is denied" means that the container user may not write to the folder.
 
 ### Move the folder later
 
@@ -62,7 +62,7 @@ The nightly backup covers only the database, not the documents. Include the docu
 
 A browser cannot open a folder on your computer. Instead, JobTrail copies the path, and you paste it into the Explorer or Finder.
 
-Under *Einstellungen → Dokumentenordner*, enter the path under which **your computer** reaches the documents folder:
+Under *Einstellungen → Dokumente und Anschreiben → Dokumentenordner*, enter the path under which **your computer** reaches the documents folder:
 
 | Computer | Example |
 | --- | --- |
@@ -74,7 +74,7 @@ On an application, *Netzwerkpfad kopieren* then copies the full path of the pack
 
 ## Cover letter layout
 
-JobTrail writes the cover letter onto the first page of a PDF that you provide, for example the stationery you already use. Set it up once under *Einstellungen → Anschreiben-Layout*.
+JobTrail writes the cover letter onto the first page of a PDF that you provide, for example the stationery you already use. Set it up once under *Einstellungen → Dokumente und Anschreiben → Anschreiben-Layout*.
 
 ### Files
 

@@ -15,7 +15,7 @@ Job portals send job alerts by mail. JobTrail can read these mails from a mailbo
 5. **Web research** (job `ResearchPostings`, every 10 minutes, limit `JOBTRAIL_RESEARCH_DAILY_LIMIT`). Alert mails and Adzuna deliver only a short text. The AI looks for the original posting on the web, see [Web research](#web-research).
 6. **Scoring.** As for the job sources. A posting that waits for research is scored after its research, as long as research is left today, and at the latest after a day.
 
-The settings page (*Einstellungen → Alert-Mails*) shows the address of the mailbox with a button to copy it (after the first run), and the last run of the mailbox: how many mails it found, how many the AI read, how many it did not recognize, how many postings it found and how many were new, or the error.
+The settings page (*Einstellungen → Quellen und Mail → Alert-Mails*) shows the address of the mailbox with a button to copy it (after the first run), and the last run of the mailbox: how many mails it found, how many the AI read, how many it did not recognize, how many postings it found and how many were new, or the error.
 
 ## Setting up the mailbox
 
@@ -66,7 +66,7 @@ Forward by **sender only**, never everything: the rule decides what leaves your 
 
 ## Sender allowlist
 
-*Einstellungen → Alert-Mails → Erlaubte Absender*: one address (`jobs@example.com`) or domain (`stepstone.de`, which also covers subdomains such as `mail.stepstone.de`) per line. The list starts with the common German job portals.
+*Einstellungen → Quellen und Mail → Alert-Mails → Erlaubte Absender*: one address (`jobs@example.com`) or domain (`stepstone.de`, which also covers subdomains such as `mail.stepstone.de`) per line. The list starts with the common German job portals.
 
 The allowlist is a filter for costs and privacy, not a security boundary: anyone who knows the address of the JobTrail mailbox can send a mail that claims to be forwarded from a portal. Keep the address to yourself. The worst such a mail can do is put postings into your inbox and cost one AI call.
 

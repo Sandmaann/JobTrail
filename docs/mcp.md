@@ -29,7 +29,7 @@ Lists return at most 50 entries per call (with the total, for paging). Texts lon
 
 ## Create a token
 
-1. *Einstellungen → API-Tokens*: enter a name (e.g. "Claude Code"), choose the validity.
+1. *Einstellungen → Zugang und Tokens → API-Tokens*: enter a name (e.g. "Claude Code"), choose the validity.
 2. Under *MCP-Funktionen*, tick what the program may do. *Alles lesen* ticks all reading functions; tick changing functions only where you want them.
 3. *Token erstellen* and copy the token right away; it is shown only once.
 

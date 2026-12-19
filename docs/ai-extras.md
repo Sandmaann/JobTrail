@@ -17,7 +17,7 @@ An estimate is a guide, not a fact: check the sources before you use it in a sal
 
 ### Set up once
 
-*Einstellungen → Anschreiben*:
+*Einstellungen → Dokumente und Anschreiben → Anschreiben*:
 
 - **Lebenslauf**: your CV as text (copy it from your CV document). The AI uses only facts from here and from your profile.
 - **Hinweise**: salutation, length, tone, what to mention or avoid.
@@ -43,7 +43,7 @@ On an application, *Antwort entwerfen* opens a page for answering a message abou
 
 1. Paste the message.
 2. Optional: enter instructions, e.g. "Termin am Dienstag zusagen" or "freundlich absagen".
-3. *Entwurf erstellen*. The AI writes a reply in the language and tone of the message and follows the guidance from *Einstellungen → Anschreiben*. Where your decision is needed and the instructions do not say, it leaves a placeholder in square brackets, e.g. `[Terminvorschlag]`.
+3. *Entwurf erstellen*. The AI writes a reply in the language and tone of the message and follows the guidance from *Einstellungen → Dokumente und Anschreiben → Anschreiben*. Where your decision is needed and the instructions do not say, it leaves a placeholder in square brackets, e.g. `[Terminvorschlag]`.
 4. Edit subject and text. *Neu erstellen* replaces the draft (JobTrail asks first).
 
 What the AI gets: the message, your instructions, the company name and position, the status of the application, the last 10 history entries, the names and roles of the company's contacts, and your CV and guidance from the cover letter settings if you set them up. It does not get your notes on the company or the application, the reflection field of history entries, or the email addresses and phone numbers of contacts.

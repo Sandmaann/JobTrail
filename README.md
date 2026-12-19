@@ -76,7 +76,7 @@ The OpenAPI document `openapi/jobtrail.json` is the API contract. It is regenera
 
 Requirements: Docker with Compose, x86-64, about 650 MB RAM for both containers.
 
-**[Installation guide](docs/installation.md)**: step by step, no Docker experience needed, with update, backup and common problems.
+**[Installation guide](docs/installation.md)**: step by step, no Docker experience needed, with update, backup and common problems. On a Synology NAS: **[Synology guide](docs/install-synology.md)**, all in the web interface, without SSH.
 
 In short, for those who know Docker: take `docker-compose.yml` and `env.example` (as `.env`) from the [latest release](https://github.com/Sandmaann/JobTrail/releases/latest), set user/group IDs and folders, create the folders, run `docker compose up -d`, open `http://<nas>:8080` and create the user. A setup wizard does the rest.
 

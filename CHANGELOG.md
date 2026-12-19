@@ -2,16 +2,31 @@
 
 What changed in each version, and what you have to do when updating. How to update: [installation guide](docs/installation.md#update).
 
-## Unreleased
+## 0.9.3 (2026-12-19)
+
+Wishes from daily use, an update hint in the app, and supply chain checks.
+
+### New
+
+- The app shows when a new version is out (dashboard and settings), with release notes and update steps; `JOBTRAIL_UPDATE_CHECK=false` turns the check off
+- AI log: totals of calls, duration, tokens and cost for the selection, overall and per purpose
+- New page *Open-Source-Lizenzen* (Einstellungen → System): all packages with version and license
+- New guide for Synology NAS without SSH: [docs/install-synology.md](docs/install-synology.md)
+
+### Changes
 
 - The back arrow returns to the page you came from, e.g. the inbox with its filters
 - Posting texts are shown with headings, lists and bold text (Markdown)
-- AI log: totals of calls, duration, tokens and cost for the selection, overall and per purpose
 - A posting opened from the inbox offers "Interessant" and "Aussortieren" instead of "Archivieren"
-- New guide for Synology NAS without SSH
-- The app shows when a new version is out (dashboard and settings), with release notes and update steps; `JOBTRAIL_UPDATE_CHECK=false` turns the check off
-- New page *Open-Source-Lizenzen* (Einstellungen → System): all packages with version and license
-- Supply chain: dependencies checked for known vulnerabilities and licenses, images scanned weekly, base images pinned, published images with SBOM and a signed build provenance (check with `gh attestation verify`, see docs/security.md)
+
+### Security
+
+- The images contain Alpine's security updates (busybox had several fixed vulnerabilities rated high in the .NET base image)
+- Supply chain: dependencies checked for known vulnerabilities and licenses, images scanned weekly, base images pinned, npm install scripts blocked, published images with SBOM and a signed build provenance (check with `gh attestation verify`, see [docs/security.md](docs/security.md))
+
+### Updating from 0.9.2
+
+Nothing to change in `.env`. The new `docker-compose.yml` from the release only adds `JOBTRAIL_UPDATE_CHECK` (default: on); the old one works as well. On Synology, delete the old `jobtrail` images before *Erstellen*, see [the guide](docs/install-synology.md#update).
 
 ## 0.9.2 (2026-12-19)
 

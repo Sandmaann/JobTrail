@@ -1,3 +1,4 @@
+import { UpdateHint } from '../shared/update-hint';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -54,6 +55,7 @@ const finalStatuses: readonly ApplicationStatus[] = ['Rejected', 'Withdrawn'];
     PlaceChips,
     ScoreBadge,
     StatusChip,
+    UpdateHint,
   ],
   templateUrl: './dashboard-page.html',
   styleUrl: './dashboard-page.scss',

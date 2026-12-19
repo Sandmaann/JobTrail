@@ -1548,9 +1548,15 @@ export interface components {
             /** Format: date-time */
             archivedAt: null | string;
         };
-        /** @description The running version of JobTrail. */
+        /**
+         * @description The running version of JobTrail and, when the update check is on and has succeeded, the newest release.
+         *     `UpdateAvailable` is true when that release is newer than the running version.
+         */
         AppVersion: {
             version: string;
+            updateCheck: boolean;
+            latest: null | components["schemas"]["LatestRelease"];
+            updateAvailable: boolean;
         };
         /**
          * @description One entry in the calendar. `HistoryType` and `HistoryEntryId` are set for history entries only; `Text` is
@@ -2162,6 +2168,13 @@ export interface components {
             id: string;
             title: string;
             applicationIds: string[];
+        };
+        /** @description The newest published release of JobTrail. */
+        LatestRelease: {
+            version: string;
+            url: string;
+            /** Format: date-time */
+            publishedAt: null | string;
         };
         LoginRequest: {
             email: string;

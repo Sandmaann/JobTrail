@@ -306,3 +306,8 @@ Short log of decisions: date, question, decision, reason. One entry per decision
 - **Question:** A posting opened from the inbox only offered "Archivieren", while the inbox offers "Aussortieren". Both hide the posting, but in different places. Which action belongs on the posting page?
 - **Decision:** The posting page shows the actions that fit the posting: a posting still in the inbox (status New or Dismissed) gets "Interessant" and "Aussortieren" / "Zurück in die Inbox" like the inbox; saved postings (status Interesting, which includes postings with an application) and archived postings keep "Archivieren" / "Wiederherstellen". No change to the data model.
 - **Reason:** Removes the confusion without a data migration; merging both concepts would change the schema.
+
+## 2026-12-19 – Updates
+- **Question:** Other Docker apps update themselves or through a button. Should JobTrail do that too?
+- **Decision:** No self-update. The app asks GitHub at most once a day for the newest release and shows a hint with release notes and the update steps (dashboard; version line under *Einstellungen → System*); the hint can be hidden until the next version. The check can be switched off with `JOBTRAIL_UPDATE_CHECK=false`. The update itself stays outside the app (Container Manager or `docker compose`). No "back up now" button for now.
+- **Reason:** A self-update needs access to Docker, which means control of the whole NAS; that contradicts the container hardening. Actual Budget and Plex in Docker work the same way: hint in the app, update from outside.

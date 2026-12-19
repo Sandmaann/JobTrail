@@ -33,5 +33,8 @@
     "openapi-typescript": {
       "typescript": "$typescript"
     }
+  },
+  "allowScripts": {
+    "esbuild": false
   }
 }

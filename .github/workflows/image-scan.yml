@@ -1,0 +1,29 @@
+# Weekly scan of the published images: new vulnerabilities become known after a release, without any push.
+# A failed run sends the usual GitHub notification; the fix is a rebuild with updated base images or packages.
+name: Image scan
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    name: Scan ${{ matrix.image }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [jobtrail-app, jobtrail-worker]
+    steps:
+      # Grype (Anchore), pinned to a commit. Not trivy-action: its tags were hijacked in March 2026.
+      - uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        with:
+          image: ghcr.io/sandmaann/${{ matrix.image }}:latest
+          fail-build: true
+          severity-cutoff: high
+          only-fixed: true
+          output-format: table

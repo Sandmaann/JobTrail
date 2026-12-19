@@ -32,6 +32,20 @@ jobs:
       - name: Restore
         run: dotnet restore --locked-mode
 
+      # Shipped packages only (src/); fails on known vulnerabilities rated high or critical.
+      - name: Known vulnerabilities (NuGet)
+        run: |
+          dotnet list package --vulnerable --include-transitive --format json > vulnerable.json
+          jq -r '.projects[] | select(.path | contains("/src/")) | .frameworks[]?
+            | (.topLevelPackages[]?, .transitivePackages[]?)
+            | select(any(.vulnerabilities[]?; .severity == "High" or .severity == "Critical"))
+            | "\(.id) \(.resolvedVersion): \([.vulnerabilities[].advisoryurl] | join(" "))"' vulnerable.json | sort -u > found.txt
+          if [ -s found.txt ]; then
+            echo "::error::NuGet packages with known high or critical vulnerabilities:"
+            cat found.txt
+            exit 1
+          fi
+
       - name: Build
         run: dotnet build --no-restore --configuration Release
 
@@ -63,6 +77,10 @@ jobs:
 
       - name: Install
         run: npm ci
+
+      # Production dependencies only; fails on known vulnerabilities rated high or critical.
+      - name: Known vulnerabilities (npm)
+        run: npm audit --omit=dev --audit-level=high
 
       - name: Generated API client is up to date
         run: |
@@ -99,6 +117,10 @@ jobs:
       - name: Install
         run: npm ci
 
+      # Production dependencies only; fails on known vulnerabilities rated high or critical.
+      - name: Known vulnerabilities (npm)
+        run: npm audit --omit=dev --audit-level=high
+
       - name: Generated API client is up to date
         run: |
           npm run generate:api
@@ -129,6 +151,17 @@ jobs:
           name: jobtrail-extension-chrome
           path: extension/dist/chrome
           if-no-files-found: error
+
+  dependency-review:
+    name: Dependency review (vulnerabilities, licenses)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          config-file: ./.github/dependency-review-config.yml
 
   secrets:
     name: Secret scan (gitleaks)

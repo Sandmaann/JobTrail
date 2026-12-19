@@ -28,8 +28,9 @@ RUN dotnet publish src/JobTrail.Api/JobTrail.Api.csproj -c Release --no-restore 
 
 # --- Runtime ---------------------------------------------------------------
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine@sha256:9dd98219c969bce690111b002347724bbcb903c4604ec3bd09b452ed640b816a
-# ICU for culture-aware text handling (German), tzdata for TZ.
-RUN apk add --no-cache icu-libs tzdata
+# Security fixes of Alpine packages that the pinned base image does not have yet (e.g. busybox), then
+# ICU for culture-aware text handling (German) and tzdata for TZ.
+RUN apk upgrade --no-cache && apk add --no-cache icu-libs tzdata
 ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false \
     DOTNET_gcServer=0 \
     DOTNET_GCConserveMemory=5 \

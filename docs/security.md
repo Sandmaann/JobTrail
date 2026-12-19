@@ -154,7 +154,7 @@ HTTPS alone does not make JobTrail fit for the open internet, see [Security mode
 - **Ongoing:** Dependabot opens update PRs weekly for NuGet, both npm projects, the GitHub Actions and the Docker base images. CI restores NuGet packages in locked mode and npm packages with `npm ci`. GitHub Actions are pinned to full commit SHAs, so a moved tag cannot change what runs.
 - **Install scripts:** npm runs install scripts of dependencies only when `allowScripts` in `package.json` allows them; `strict-allow-scripts` in `.npmrc` makes a new package with an install script fail the install until it is reviewed. Today no dependency may run one (esbuild, lmdb and the others work without). CI checks that its npm supports the policy.
 - **Waiting period:** Dependabot proposes a new version only after it has been out for 5 days; hijacked package versions are usually found and removed within that time. Security updates are not delayed.
-- **Base images:** pinned by digest in the Dockerfiles, so a build always uses the same image; Dependabot updates tag and digest together.
+- **Base images:** pinned by digest in the Dockerfiles; Dependabot updates tag and digest together. The runtime stage runs `apk upgrade`, so the images get Alpine's security fixes even before Microsoft updates its base image.
 - **Image scan:** Grype (Anchore) scans both images in every CI run and the published images every Monday. Vulnerabilities rated high or critical that have a fix fail the run. (Not trivy-action: its version tags were hijacked in March 2026.)
 - **Licenses:** only permissive licenses (see `CLAUDE.md`); licenses that only require attribution are allowed.
 

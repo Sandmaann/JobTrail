@@ -136,6 +136,13 @@ HTTPS alone does not make JobTrail fit for the open internet, see [Security mode
 ### Docker
 
 - **Images:** built in CI; app and worker run as the non-root user `1654` (or `JOBTRAIL_UID`).
+- **Origin and contents:** every published image carries an SBOM (list of all packages in it) and a build provenance, and GitHub signs an attestation that the image was built by the `Publish images` workflow of this repository from a certain commit. The SBOMs are also attached to each release. To check an image before you use it (with the [GitHub CLI](https://cli.github.com)):
+
+  ```sh
+  gh attestation verify oci://ghcr.io/sandmaann/jobtrail-app:0.9.3 --repo Sandmaann/JobTrail
+  ```
+
+  The same for `jobtrail-worker`. The check fails for an image that was not built there.
 - **Network:** only the app port is published; the worker's health port stays inside its container.
 - **Data and memory:** both containers share only the data folder and have memory limits. Only the app gets the documents folder and only the worker gets the backup folder, unless they lie inside the data folder (the default).
 - **Hardening:** both containers have a read-only root file system; temporary files go to a 64 MB `tmpfs` in memory. They run without any Linux capabilities (`cap_drop: ALL`) and with `no-new-privileges`. Code that took over a container could not change the image or gain rights. (Added in #136.)

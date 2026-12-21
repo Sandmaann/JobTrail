@@ -638,9 +638,16 @@ namespace JobTrail.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("TEXT");
 
+                    b.PrimitiveCollection<string>("AliasDomains")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.PrimitiveCollection<string>("AllowedSenders")
                         .IsRequired()
                         .HasColumnType("TEXT");
+
+                    b.Property<long?>("ReprocessRequestedAt")
+                        .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
 

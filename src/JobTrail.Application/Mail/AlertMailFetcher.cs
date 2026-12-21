@@ -15,6 +15,12 @@ public interface IAlertMailFetcher
 {
     /// <summary>Does nothing when no mailbox is configured. Returns the run, or null when nothing ran.</summary>
     Task<MailRunSummary?> FetchAsync(CancellationToken cancellationToken);
+
+    /// <summary>
+    /// When the user asked for it: moves the mails of the "not recognized" folder back, forgets that they were handled and
+    /// runs as <see cref="FetchAsync"/>. Returns null when nothing was requested or no mailbox is configured.
+    /// </summary>
+    Task<MailRunSummary?> ReprocessIfRequestedAsync(CancellationToken cancellationToken);
 }
 
 internal sealed partial class AlertMailFetcher(
@@ -29,11 +35,47 @@ internal sealed partial class AlertMailFetcher(
     /// <summary>Run logs and processed-mail records are kept this long.</summary>
     private const int KeepDays = 90;
 
-    public async Task<MailRunSummary?> FetchAsync(CancellationToken cancellationToken)
+    /// <summary>The regular run and a reprocess run are separate jobs; they must never read the mailbox at the same time.</summary>
+    private static readonly SemaphoreSlim Gate = new(1, 1);
+
+    public Task<MailRunSummary?> FetchAsync(CancellationToken cancellationToken) => RunAsync(reprocess: false, cancellationToken);
+
+    public async Task<MailRunSummary?> ReprocessIfRequestedAsync(CancellationToken cancellationToken)
+    {
+        var requested = await db.MailSettings.AsNoTracking().AnyAsync(s => s.ReprocessRequestedAt != null, cancellationToken);
+        return requested ? await RunAsync(reprocess: true, cancellationToken) : null;
+    }
+
+    private async Task<MailRunSummary?> RunAsync(bool reprocess, CancellationToken cancellationToken)
+    {
+        await Gate.WaitAsync(cancellationToken);
+        try
+        {
+            return await RunLockedAsync(reprocess, cancellationToken);
+        }
+        finally
+        {
+            Gate.Release();
+        }
+    }
+
+    private async Task<MailRunSummary?> RunLockedAsync(bool reprocess, CancellationToken cancellationToken)
     {
         if (!mailbox.IsConfigured)
         {
             return null;
+        }
+
+        if (reprocess)
+        {
+            // cleared before the run, so a failing mailbox does not log a failed run every minute
+            if (await db.MailSettings.FirstOrDefaultAsync(cancellationToken) is not { ReprocessRequestedAt: not null } settings)
+            {
+                return null;
+            }
+
+            settings.ClearReprocessRequest();
+            await db.SaveChangesAsync(cancellationToken);
         }
 
         var run = new MailRun(time.GetUtcNow(), mailbox.Address);
@@ -42,7 +84,7 @@ internal sealed partial class AlertMailFetcher(
         string? error = null;
         try
         {
-            await ProcessMailboxAsync(counts, cancellationToken);
+            await ProcessMailboxAsync(reprocess, counts, cancellationToken);
         }
         catch (Exception e) when (e is MailboxException or AiException)
         {
@@ -56,14 +98,21 @@ internal sealed partial class AlertMailFetcher(
         return new MailRunSummary(run.StartedAt, run.FinishedAt, run.Read, run.Extracted, run.Unrecognized, run.Postings, run.New, run.Waiting, run.Error);
     }
 
-    private async Task ProcessMailboxAsync(Counter counts, CancellationToken cancellationToken)
+    private async Task ProcessMailboxAsync(bool reprocess, Counter counts, CancellationToken cancellationToken)
     {
-        var allowed = (await db.MailSettings.AsNoTracking().FirstOrDefaultAsync(cancellationToken))?.AllowedSenders ?? MailSettings.DefaultSenders;
+        var settings = await db.MailSettings.AsNoTracking().FirstOrDefaultAsync(cancellationToken);
+        var allowed = settings?.AllowedSenders ?? MailSettings.DefaultSenders;
+        var aliasDomains = settings?.AliasDomains ?? MailSettings.DefaultAliasDomains;
         var budget = await budgets.TodayAsync(AiBudgetKind.MailExtraction, cancellationToken);
         var limit = budgets.DailyLimit(AiBudgetKind.MailExtraction);
         var aiAvailable = ai.GetStatus().Available;
 
         await using var session = await mailbox.OpenAsync(cancellationToken);
+        if (reprocess)
+        {
+            await RestoreUnrecognizedAsync(session, cancellationToken);
+        }
+
         var mails = await session.ListAsync(cancellationToken);
         counts.Read = mails.Count;
         try
@@ -80,7 +129,7 @@ internal sealed partial class AlertMailFetcher(
                 }
 
                 var content = await session.ReadAsync(mail, cancellationToken);
-                if (!SenderAllowlist.IsAllowed(mail.From, content.Text, allowed))
+                if (!SenderAllowlist.IsAllowed(mail.From, content.Text, allowed, aliasDomains))
                 {
                     await FinishMailAsync(session, mail, key, MailOutcome.Unrecognized, cancellationToken);
                     counts.Unrecognized++;
@@ -112,6 +161,19 @@ internal sealed partial class AlertMailFetcher(
         {
             await db.SaveChangesAsync(cancellationToken);
         }
+    }
+
+    /// <summary>
+    /// Moves the "not recognized" mails back to the source folder and forgets them as handled (only those recorded as not
+    /// recognized), so the run reads them again: the sender check with the current settings, then the AI.
+    /// </summary>
+    private async Task RestoreUnrecognizedAsync(IMailboxSession session, CancellationToken cancellationToken)
+    {
+        var restored = await session.RestoreUnrecognizedAsync(cancellationToken);
+        var keys = restored.Select(Key).ToList();
+        await db.ProcessedMails
+            .Where(m => keys.Contains(m.Key) && m.Outcome == MailOutcome.Unrecognized)
+            .ExecuteDeleteAsync(cancellationToken);
     }
 
     /// <summary>Records the mail first, then moves it: if moving fails, the next run moves it without the AI.</summary>

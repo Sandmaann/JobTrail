@@ -1238,6 +1238,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/mail/reprocess": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The worker picks the request up within a minute and reads the "not recognized" mails again. */
+        post: operations["ReprocessUnrecognizedMails"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/server-log": {
         parameters: {
             query?: never;
@@ -2201,20 +2218,27 @@ export interface components {
             waiting: number;
             error: null | string;
         };
-        /** @description Senders whose mails go to the AI; addresses or domains. */
+        /**
+         * @description Senders whose mails go to the AI (addresses or domains), and the domains of alias services whose reverse aliases
+         *     ("jobs_at_example_com_abcde@passmail.net") are checked by the original sender they name.
+         */
         MailSendersDto: {
             allowedSenders: string[];
+            aliasDomains: string[];
         };
         /**
          * @description State of the alert mail source for the settings page. `LatestRun` is null until the worker has read the mailbox
          *     once (it does not run without IMAP settings); `UnrecognizedTotal` counts the mails moved to the "not recognized"
          *     folder in the runs kept (90 days). `MailboxAddress` is the address of the mailbox as of the latest run, for copying.
+         *     `ReprocessRequestedAt` is set while a request to read the "not recognized" mails again waits for the worker.
          */
         MailStatus: {
             latestRun: null | components["schemas"]["MailRunSummary"];
             /** Format: int32 */
             unrecognizedTotal: number;
             mailboxAddress: null | string;
+            /** Format: date-time */
+            reprocessRequestedAt: null | string;
         };
         MarkPackageSentInput: {
             sent: boolean;
@@ -6338,6 +6362,26 @@ export interface operations {
         };
     };
     GetMailStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MailStatus"];
+                };
+            };
+        };
+    };
+    ReprocessUnrecognizedMails: {
         parameters: {
             query?: never;
             header?: never;

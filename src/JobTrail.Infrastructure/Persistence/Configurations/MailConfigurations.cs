@@ -40,5 +40,7 @@ internal sealed class MailSettingsConfiguration : IEntityTypeConfiguration<MailS
         builder.HasKey(s => s.Id);
         builder.Property(s => s.Id).ValueGeneratedNever();
         builder.PrimitiveCollection(s => s.AllowedSenders).IsRequired();
+        builder.PrimitiveCollection(s => s.AliasDomains).IsRequired();
+        builder.Property(s => s.ReprocessRequestedAt).AsSortableTimestamp();
     }
 }

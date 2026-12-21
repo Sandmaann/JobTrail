@@ -21,18 +21,23 @@ public sealed class MailEndpointTests : IAsyncLifetime
     [Fact]
     public async Task Senders_start_with_the_defaults_and_can_be_changed()
     {
-        Assert.Equal(MailSettings.DefaultSenders, (await GetSendersAsync()).AllowedSenders);
+        var defaults = await GetSendersAsync();
+        Assert.Equal(MailSettings.DefaultSenders, defaults.AllowedSenders);
+        Assert.Equal(MailSettings.DefaultAliasDomains, defaults.AliasDomains);
 
-        var response = await _api.Client.PutAsJsonAsync("/api/mail/senders", new MailSendersDto(["StepStone.de", "jobs@example.com"]), Ct);
+        var response = await _api.Client.PutAsJsonAsync("/api/mail/senders",
+            new MailSendersDto(["StepStone.de", "jobs@example.com"], ["PassMail.net", "alias.example"]), Ct);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal(["stepstone.de", "jobs@example.com"], (await GetSendersAsync()).AllowedSenders);
+        var changed = await GetSendersAsync();
+        Assert.Equal(["stepstone.de", "jobs@example.com"], changed.AllowedSenders);
+        Assert.Equal(["passmail.net", "alias.example"], changed.AliasDomains);
     }
 
     [Fact]
     public async Task Invalid_senders_are_rejected()
     {
-        var response = await _api.Client.PutAsJsonAsync("/api/mail/senders", new MailSendersDto(["not a sender"]), Ct);
+        var response = await _api.Client.PutAsJsonAsync("/api/mail/senders", new MailSendersDto(["not a sender"], []), Ct);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -40,7 +45,21 @@ public sealed class MailEndpointTests : IAsyncLifetime
     [Fact]
     public async Task No_run_before_the_first_mail_fetch()
     {
-        Assert.Equal(new MailStatus(null, 0, null), await GetStatusAsync());
+        Assert.Equal(new MailStatus(null, 0, null, null), await GetStatusAsync());
+    }
+
+    [Fact]
+    public async Task Reprocessing_is_requested_once_until_the_worker_picks_it_up()
+    {
+        var first = await _api.Client.PostAsync("/api/mail/reprocess", null, Ct);
+        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+        var requested = (await first.Content.ReadFromJsonAsync<MailStatus>(SignedInApi.Json, Ct))!.ReprocessRequestedAt;
+        Assert.NotNull(requested);
+
+        await _api.Client.PostAsync("/api/mail/reprocess", null, Ct);
+
+        Assert.Equal(requested, (await GetStatusAsync()).ReprocessRequestedAt);
+        Assert.Equal(MailSettings.DefaultSenders, (await GetSendersAsync()).AllowedSenders);
     }
 
     [Fact]

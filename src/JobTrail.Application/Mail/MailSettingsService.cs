@@ -13,28 +13,47 @@ public interface IMailSettingsService
     Task<MailSendersDto> UpdateSendersAsync(MailSendersDto input, CancellationToken cancellationToken);
 
     Task<MailStatus> StatusAsync(CancellationToken cancellationToken);
+
+    /// <summary>Asks the worker to read the mails in the "not recognized" folder again with the current settings.</summary>
+    Task<MailStatus> RequestReprocessAsync(CancellationToken cancellationToken);
 }
 
-internal sealed class MailSettingsService(IJobTrailDbContext db) : IMailSettingsService
+internal sealed class MailSettingsService(IJobTrailDbContext db, TimeProvider time) : IMailSettingsService
 {
     public async Task<MailSendersDto> GetSendersAsync(CancellationToken cancellationToken) =>
-        new((await db.MailSettings.AsNoTracking().FirstOrDefaultAsync(cancellationToken))?.AllowedSenders ?? MailSettings.DefaultSenders);
+        await db.MailSettings.AsNoTracking().FirstOrDefaultAsync(cancellationToken) is { } settings
+            ? new MailSendersDto(settings.AllowedSenders, settings.AliasDomains)
+            : new MailSendersDto(MailSettings.DefaultSenders, MailSettings.DefaultAliasDomains);
 
     public async Task<MailSendersDto> UpdateSendersAsync(MailSendersDto input, CancellationToken cancellationToken)
     {
         var settings = await db.MailSettings.FirstOrDefaultAsync(cancellationToken);
         if (settings is null)
         {
-            settings = new MailSettings(input.AllowedSenders);
+            settings = new MailSettings(input.AllowedSenders, input.AliasDomains);
             db.MailSettings.Add(settings);
         }
         else
         {
-            settings.Update(input.AllowedSenders);
+            settings.Update(input.AllowedSenders, input.AliasDomains);
         }
 
         await db.SaveChangesAsync(cancellationToken);
-        return new MailSendersDto(settings.AllowedSenders);
+        return new MailSendersDto(settings.AllowedSenders, settings.AliasDomains);
+    }
+
+    public async Task<MailStatus> RequestReprocessAsync(CancellationToken cancellationToken)
+    {
+        var settings = await db.MailSettings.FirstOrDefaultAsync(cancellationToken);
+        if (settings is null)
+        {
+            settings = new MailSettings(MailSettings.DefaultSenders);
+            db.MailSettings.Add(settings);
+        }
+
+        settings.RequestReprocess(time.GetUtcNow());
+        await db.SaveChangesAsync(cancellationToken);
+        return await StatusAsync(cancellationToken);
     }
 
     public async Task<MailStatus> StatusAsync(CancellationToken cancellationToken)
@@ -48,6 +67,7 @@ internal sealed class MailSettingsService(IJobTrailDbContext db) : IMailSettings
             .Select(r => r.MailboxAddress)
             .FirstOrDefaultAsync(cancellationToken);
         var unrecognized = await db.MailRuns.SumAsync(r => r.Unrecognized, cancellationToken);
-        return new MailStatus(latest, unrecognized, address);
+        var requested = await db.MailSettings.AsNoTracking().Select(s => s.ReprocessRequestedAt).FirstOrDefaultAsync(cancellationToken);
+        return new MailStatus(latest, unrecognized, address, requested);
     }
 }

@@ -36,11 +36,41 @@
     <p class="unrecognized">
       {{ t.settings.mail.unrecognized.replace('{count}', s.unrecognizedTotal.toString()) }}
     </p>
+    @if (s.latestRun) {
+      <div class="actions">
+        @if (s.reprocessRequestedAt; as requested) {
+          <span class="muted reprocess-pending" role="status">
+            {{
+              t.settings.mail.reprocessPending.replace(
+                '{date}',
+                (requested | date: 'dd.MM.yyyy HH:mm') ?? ''
+              )
+            }}
+          </span>
+        } @else {
+          <button
+            mat-stroked-button
+            type="button"
+            class="reprocess"
+            [disabled]="busy()"
+            (click)="reprocess()"
+          >
+            {{ t.settings.mail.reprocess }}
+          </button>
+        }
+      </div>
+      <p class="muted">{{ t.settings.mail.reprocessHint }}</p>
+    }
   }
   <mat-form-field class="senders">
     <mat-label>{{ t.settings.mail.senders }}</mat-label>
     <textarea matInput rows="6" [formControl]="senders"></textarea>
     <mat-hint>{{ t.settings.mail.sendersHint }}</mat-hint>
+  </mat-form-field>
+  <mat-form-field class="alias-domains">
+    <mat-label>{{ t.settings.mail.aliasDomains }}</mat-label>
+    <textarea matInput rows="4" [formControl]="aliasDomains"></textarea>
+    <mat-hint>{{ t.settings.mail.aliasDomainsHint }}</mat-hint>
   </mat-form-field>
   <div class="actions">
     <button mat-flat-button type="button" class="save-senders" [disabled]="busy()" (click)="save()">

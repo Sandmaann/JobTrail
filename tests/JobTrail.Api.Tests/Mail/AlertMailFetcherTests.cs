@@ -186,6 +186,79 @@ public sealed class AlertMailFetcherTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Mails_from_a_reverse_alias_count_by_the_original_sender()
+    {
+        _mailbox.Add("1", "jobs_at_mail_xing_com_abcde@passmail.net", "Neue Jobs");
+
+        await FetchAsync();
+
+        Assert.Equal(["1"], _processor.Mails);
+    }
+
+    [Fact]
+    public async Task Without_a_request_reprocessing_does_not_open_the_mailbox()
+    {
+        _mailbox.FailOpen = true;
+
+        Assert.Null(await ReprocessAsync());
+        Assert.Equal(0, _mailbox.Restores);
+    }
+
+    [Fact]
+    public async Task Requested_reprocessing_reads_not_recognized_mails_again_with_the_current_settings()
+    {
+        await using (var db = _database.CreateContext())
+        {
+            db.MailSettings.Add(new MailSettings(["xing.com"], []));
+            await db.SaveChangesAsync(Ct);
+        }
+
+        _mailbox.Add("1", "jobs_at_mail_xing_com_abcde@passmail.net", "Neue Jobs");
+        _mailbox.Add("2", "friend@example.com", "Hallo");
+        await FetchAsync();
+        Assert.Empty(_processor.Mails);
+        Assert.Equal(2, _mailbox.Unrecognized.Count);
+
+        await using (var db = _database.CreateContext())
+        {
+            var settings = await db.MailSettings.SingleAsync(Ct);
+            settings.Update(settings.AllowedSenders, ["passmail.net"]);
+            settings.RequestReprocess(_time.GetUtcNow());
+            await db.SaveChangesAsync(Ct);
+        }
+
+        var run = await ReprocessAsync();
+
+        Assert.Equal(["1"], _processor.Mails);
+        Assert.Equal((2, 1, 1), (run!.Read, run.Extracted, run.Unrecognized));
+        Assert.Equal(["2"], _mailbox.Unrecognized.Select(m => m.Summary.Id));
+        await using (var db = _database.CreateContext())
+        {
+            Assert.Null((await db.MailSettings.SingleAsync(Ct)).ReprocessRequestedAt);
+        }
+
+        Assert.Null(await ReprocessAsync());
+        Assert.Equal(1, _mailbox.Restores);
+    }
+
+    [Fact]
+    public async Task A_failing_mailbox_ends_the_reprocess_request()
+    {
+        await using (var db = _database.CreateContext())
+        {
+            var settings = new MailSettings(MailSettings.DefaultSenders);
+            settings.RequestReprocess(_time.GetUtcNow());
+            db.MailSettings.Add(settings);
+            await db.SaveChangesAsync(Ct);
+        }
+
+        _mailbox.FailOpen = true;
+
+        Assert.Equal("Login failed.", (await ReprocessAsync())!.Error);
+        Assert.Null(await ReprocessAsync());
+    }
+
+    [Fact]
     public void Mails_without_message_id_get_a_stable_key()
     {
         var mail = new MailSummary("7", null, "alerts@stepstone.de", "Jobs", new DateTimeOffset(2026, 12, 14, 8, 0, 0, TimeSpan.Zero));
@@ -196,6 +269,14 @@ public sealed class AlertMailFetcherTests : IAsyncLifetime
     }
 
     private async Task<MailRunSummary?> FetchAsync() => await FetchAsync(dailyLimit: 20);
+
+    private async Task<MailRunSummary?> ReprocessAsync()
+    {
+        await using var db = _database.CreateContext();
+        var ai = new AiClient(new FakeAiProvider(), db, _time, NullLogger<AiClient>.Instance);
+        var fetcher = new AlertMailFetcher(db, _mailbox, _processor, Budgets(db, 20), ai, _time, NullLogger<AlertMailFetcher>.Instance);
+        return await fetcher.ReprocessIfRequestedAsync(Ct);
+    }
 
     private async Task<MailRunSummary?> FetchAsync(int dailyLimit = 20, FakeAiProvider? provider = null)
     {

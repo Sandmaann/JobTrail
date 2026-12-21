@@ -22,6 +22,7 @@ public static class SchedulingServiceCollectionExtensions
         services.AddScoped<IScheduledJob, ScorePostingsJob>();
         services.AddScoped<IScheduledJob, ResearchPostingsJob>();
         services.AddScoped<IScheduledJob, FetchAlertMailsJob>();
+        services.AddScoped<IScheduledJob, ReprocessAlertMailsJob>();
         services.AddHostedService<SchedulerService>();
 
         return services;

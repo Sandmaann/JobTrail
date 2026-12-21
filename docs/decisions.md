@@ -311,3 +311,8 @@ Short log of decisions: date, question, decision, reason. One entry per decision
 - **Question:** Other Docker apps update themselves or through a button. Should JobTrail do that too?
 - **Decision:** No self-update. The app asks GitHub at most once a day for the newest release and shows a hint with release notes and the update steps (dashboard; version line under *Einstellungen → System*); the hint can be hidden until the next version. The check can be switched off with `JOBTRAIL_UPDATE_CHECK=false`. The update itself stays outside the app (Container Manager or `docker compose`). No "back up now" button for now.
 - **Reason:** A self-update needs access to Docker, which means control of the whole NAS; that contradicts the container hardening. Actual Budget and Plex in Docker work the same way: hint in the app, update from outside.
+
+## 2026-12-21 – Alert mails through alias services, reading unrecognized mails again
+- **Question:** XING alerts reached the mailbox through a Proton Pass alias, whose rewritten sender (`…@passmail.net`) failed the allowlist. How are such mails recognized, and how can mails that were already rejected be read again?
+- **Decision:** Reverse aliases on configurable alias domains (default: the Proton Pass domains) count by the original sender they name. A button on the settings page asks the worker to read the mails in `JobTrail/Nicht erkannt` again; the request is stored in the database and a worker job checks for it every minute.
+- **Reason:** Adding `passmail.net` to the allowlist would send every mail to any alias to the AI. The mailbox password stays with the worker only, so the web app cannot open the mailbox itself; a minute's delay is acceptable, the regular 30-minute run would feel too slow.

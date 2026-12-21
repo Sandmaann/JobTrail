@@ -22,7 +22,8 @@ p.failed {
   word-break: break-all;
 }
 
-.senders {
+.senders,
+.alias-domains {
   width: 100%;
   max-width: 480px;
   margin-top: 8px;

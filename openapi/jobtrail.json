@@ -4934,6 +4934,27 @@
         }
       }
     },
+    "/api/mail/reprocess": {
+      "post": {
+        "tags": [
+          "Mail"
+        ],
+        "summary": "The worker picks the request up within a minute and reads the \"not recognized\" mails again.",
+        "operationId": "ReprocessUnrecognizedMails",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/server-log": {
       "get": {
         "tags": [
@@ -8307,7 +8328,8 @@
       },
       "MailSendersDto": {
         "required": [
-          "allowedSenders"
+          "allowedSenders",
+          "aliasDomains"
         ],
         "type": "object",
         "properties": {
@@ -8316,15 +8338,22 @@
             "items": {
               "type": "string"
             }
+          },
+          "aliasDomains": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
-        "description": "Senders whose mails go to the AI; addresses or domains."
+        "description": "Senders whose mails go to the AI (addresses or domains), and the domains of alias services whose reverse aliases\n(\"jobs_at_example_com_abcde@passmail.net\") are checked by the original sender they name."
       },
       "MailStatus": {
         "required": [
           "latestRun",
           "unrecognizedTotal",
-          "mailboxAddress"
+          "mailboxAddress",
+          "reprocessRequestedAt"
         ],
         "type": "object",
         "properties": {
@@ -8347,9 +8376,16 @@
               "null",
               "string"
             ]
+          },
+          "reprocessRequestedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
         },
-        "description": "State of the alert mail source for the settings page. `LatestRun` is null until the worker has read the mailbox\nonce (it does not run without IMAP settings); `UnrecognizedTotal` counts the mails moved to the \"not recognized\"\nfolder in the runs kept (90 days). `MailboxAddress` is the address of the mailbox as of the latest run, for copying."
+        "description": "State of the alert mail source for the settings page. `LatestRun` is null until the worker has read the mailbox\nonce (it does not run without IMAP settings); `UnrecognizedTotal` counts the mails moved to the \"not recognized\"\nfolder in the runs kept (90 days). `MailboxAddress` is the address of the mailbox as of the latest run, for copying.\n`ReprocessRequestedAt` is set while a request to read the \"not recognized\" mails again waits for the worker."
       },
       "MarkPackageSentInput": {
         "required": [

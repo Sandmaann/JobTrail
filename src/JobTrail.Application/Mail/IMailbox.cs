@@ -23,6 +23,9 @@ public interface IMailboxSession : IAsyncDisposable
     Task<MailContent> ReadAsync(MailSummary mail, CancellationToken cancellationToken);
 
     Task MoveAsync(MailSummary mail, MailTarget target, CancellationToken cancellationToken);
+
+    /// <summary>Moves every mail of the "not recognized" folder back to the source folder; returns the moved mails.</summary>
+    Task<IReadOnlyList<MailSummary>> RestoreUnrecognizedAsync(CancellationToken cancellationToken);
 }
 
 /// <summary>Where a mail goes after it was looked at.</summary>

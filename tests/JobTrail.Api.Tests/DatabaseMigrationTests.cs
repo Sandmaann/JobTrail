@@ -121,6 +121,29 @@ public sealed class DatabaseMigrationTests : IDisposable
         Assert.Equal(["NotRequired"], await QueryAsync("SELECT DataState FROM JobPostings"));
     }
 
+    [Fact]
+    public async Task Existing_mail_settings_get_the_default_alias_domains()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var options = new DbContextOptionsBuilder<JobTrailDbContext>()
+            .UseSqlite(SqliteConnectionStrings.ForDataDirectory(_data.Path))
+            .Options;
+        await using (var db = new JobTrailDbContext(options))
+        {
+            await db.GetService<IMigrator>().MigrateAsync("20261218141341_AddMailRunAddress", ct);
+        }
+
+        await ExecuteAsync("INSERT INTO MailSettings (Id, AllowedSenders) VALUES ('00000000-0000-0000-0000-000000000001', '[\"xing.com\"]');");
+
+        await using (var db = new JobTrailDbContext(options))
+        {
+            await db.Database.MigrateAsync(ct);
+            var settings = await db.MailSettings.SingleAsync(ct);
+            Assert.Equal(JobTrail.Domain.Mail.MailSettings.DefaultAliasDomains, settings.AliasDomains);
+            Assert.Null(settings.ReprocessRequestedAt);
+        }
+    }
+
     private async Task ExecuteAsync(string sql)
     {
         await using var connection = new SqliteConnection($"Data Source={_data.DatabaseFile}");

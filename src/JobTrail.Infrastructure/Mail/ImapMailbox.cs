@@ -150,16 +150,29 @@ internal sealed partial class ImapMailbox(IOptions<MailOptions> options) : IMail
                 return [];
             }
 
-            var items = await source.FetchAsync(uids, MessageSummaryItems.UniqueId | MessageSummaryItems.Envelope, cancellationToken);
-            return items
-                .OrderBy(i => i.UniqueId.Id)
-                .Select(i => new MailSummary(
-                    i.UniqueId.Id.ToString(System.Globalization.CultureInfo.InvariantCulture),
-                    i.Envelope?.MessageId,
-                    i.Envelope?.From.Mailboxes.FirstOrDefault()?.Address,
-                    i.Envelope?.Subject ?? string.Empty,
-                    i.Envelope?.Date ?? DateTimeOffset.MinValue))
-                .ToList();
+            return await SummariesAsync(source, uids, cancellationToken);
+        }
+
+        public async Task<IReadOnlyList<MailSummary>> RestoreUnrecognizedAsync(CancellationToken cancellationToken)
+        {
+            // IMAP has one selected folder per connection: select the "not recognized" folder, then the source again
+            try
+            {
+                await unrecognized.OpenAsync(FolderAccess.ReadWrite, cancellationToken);
+                var uids = await unrecognized.SearchAsync(SearchQuery.All, cancellationToken);
+                if (uids.Count == 0)
+                {
+                    return [];
+                }
+
+                var mails = await SummariesAsync(unrecognized, uids, cancellationToken);
+                await unrecognized.MoveToAsync(uids, source, cancellationToken);
+                return mails;
+            }
+            finally
+            {
+                await source.OpenAsync(FolderAccess.ReadWrite, cancellationToken);
+            }
         }
 
         public async Task<MailContent> ReadAsync(MailSummary mail, CancellationToken cancellationToken)
@@ -179,6 +192,20 @@ internal sealed partial class ImapMailbox(IOptions<MailOptions> options) : IMail
             }
 
             client.Dispose();
+        }
+
+        private static async Task<IReadOnlyList<MailSummary>> SummariesAsync(IMailFolder folder, IList<UniqueId> uids, CancellationToken cancellationToken)
+        {
+            var items = await folder.FetchAsync(uids, MessageSummaryItems.UniqueId | MessageSummaryItems.Envelope, cancellationToken);
+            return items
+                .OrderBy(i => i.UniqueId.Id)
+                .Select(i => new MailSummary(
+                    i.UniqueId.Id.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                    i.Envelope?.MessageId,
+                    i.Envelope?.From.Mailboxes.FirstOrDefault()?.Address,
+                    i.Envelope?.Subject ?? string.Empty,
+                    i.Envelope?.Date ?? DateTimeOffset.MinValue))
+                .ToList();
         }
 
         private static UniqueId Uid(MailSummary mail) => new(uint.Parse(mail.Id, System.Globalization.CultureInfo.InvariantCulture));

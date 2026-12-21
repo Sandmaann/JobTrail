@@ -2,6 +2,19 @@
 
 What changed in each version, and what you have to do when updating. How to update: [installation guide](docs/installation.md#update).
 
+## 0.9.4 (2026-12-21)
+
+Alert mails through alias services are recognized, and mails that were not recognized can be read again.
+
+### New
+
+- Alert mails through an alias service such as Proton Pass (`jobs_at_mail_example_com_abcde@passmail.net`) count by the original sender. The alias domains are a new list under *Einstellungen → Alert-Mails*, starting with the Proton Pass domains
+- *Nicht erkannte Mails neu verarbeiten* (Einstellungen → Alert-Mails): the worker reads the mails in `JobTrail/Nicht erkannt` again within a minute, with the current senders and alias domains, see [docs/alert-mails.md](docs/alert-mails.md#reading-not-recognized-mails-again)
+
+### Updating from 0.9.3
+
+Nothing to change in `.env` or `docker-compose.yml`. The database gets two new columns on start; your allowed senders stay as they are, and the default alias domains are added. On Synology, delete the old `jobtrail` images before *Erstellen*, see [the guide](docs/install-synology.md#update).
+
 ## 0.9.3 (2026-12-19)
 
 Wishes from daily use, an update hint in the app, and supply chain checks.

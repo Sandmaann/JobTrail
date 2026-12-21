@@ -7,6 +7,9 @@ internal sealed class FakeMailbox : IMailbox
 {
     private readonly List<MailContent> _mails = [];
 
+    /// <summary>Mails in the "not recognized" folder.</summary>
+    public List<MailContent> Unrecognized { get; } = [];
+
     public bool Configured { get; set; } = true;
 
     public bool FailOpen { get; set; }
@@ -14,6 +17,8 @@ internal sealed class FakeMailbox : IMailbox
     public bool FailMoves { get; set; }
 
     public List<(string Id, MailTarget Target)> Moves { get; } = [];
+
+    public int Restores { get; private set; }
 
     public bool IsConfigured => Configured;
 
@@ -43,9 +48,24 @@ internal sealed class FakeMailbox : IMailbox
                 throw new MailboxException("Moving failed.");
             }
 
-            box._mails.RemoveAll(m => m.Summary.Id == mail.Id);
+            var moved = box._mails.Single(m => m.Summary.Id == mail.Id);
+            box._mails.Remove(moved);
+            if (target == MailTarget.Unrecognized)
+            {
+                box.Unrecognized.Add(moved);
+            }
+
             box.Moves.Add((mail.Id, target));
             return Task.CompletedTask;
+        }
+
+        public Task<IReadOnlyList<MailSummary>> RestoreUnrecognizedAsync(CancellationToken cancellationToken)
+        {
+            var restored = box.Unrecognized.ToList();
+            box.Unrecognized.Clear();
+            box._mails.AddRange(restored);
+            box.Restores++;
+            return Task.FromResult<IReadOnlyList<MailSummary>>(restored.Select(m => m.Summary).ToList());
         }
 
         public ValueTask DisposeAsync() => ValueTask.CompletedTask;

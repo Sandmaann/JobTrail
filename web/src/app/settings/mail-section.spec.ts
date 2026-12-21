@@ -21,15 +21,16 @@ const run: MailRunSummary = {
 function api(
   latestRun: MailRunSummary | null = run,
   mailboxAddress: string | null = 'x7k2q@mail.example.com',
+  reprocessRequestedAt: string | null = null,
 ): FakeApiClient {
   return new FakeApiClient()
     .on('GET', '/api/mail/status', {
       status: 200,
-      data: { latestRun, unrecognizedTotal: 9, mailboxAddress },
+      data: { latestRun, unrecognizedTotal: 9, mailboxAddress, reprocessRequestedAt },
     })
     .on('GET', '/api/mail/senders', {
       status: 200,
-      data: { allowedSenders: ['stepstone.de', 'indeed.com'] },
+      data: { allowedSenders: ['stepstone.de', 'indeed.com'], aliasDomains: ['passmail.net'] },
     });
 }
 
@@ -94,14 +95,18 @@ describe('MailSection', () => {
   it('edits the sender allowlist one per line', async () => {
     const fake = api().on('PUT', '/api/mail/senders', {
       status: 200,
-      data: { allowedSenders: ['stepstone.de', 'jobs@example.com'] },
+      data: { allowedSenders: ['stepstone.de', 'jobs@example.com'], aliasDomains: [] },
     });
     const { element, settle } = await render(fake);
-    const textarea = element.querySelector<HTMLTextAreaElement>('textarea')!;
+    const textarea = element.querySelector<HTMLTextAreaElement>('.senders textarea')!;
+    const aliases = element.querySelector<HTMLTextAreaElement>('.alias-domains textarea')!;
     expect(textarea.value).toBe('stepstone.de\nindeed.com');
+    expect(aliases.value).toBe('passmail.net');
 
     textarea.value = 'stepstone.de\n\n  jobs@example.com  \n';
     textarea.dispatchEvent(new Event('input'));
+    aliases.value = '\n';
+    aliases.dispatchEvent(new Event('input'));
     element.querySelector<HTMLButtonElement>('button.save-senders')!.click();
     await settle();
 
@@ -109,6 +114,7 @@ describe('MailSection', () => {
       fake.calls.find((c) => c.path === '/api/mail/senders' && c.method === 'PUT')!.body,
     ).toEqual({
       allowedSenders: ['stepstone.de', 'jobs@example.com'],
+      aliasDomains: [],
     });
     expect(element.textContent).toContain(de.settings.mail.saved);
   });
@@ -124,5 +130,40 @@ describe('MailSection', () => {
     await settle();
 
     expect(element.querySelector('[role="alert"]')).not.toBeNull();
+  });
+
+  it('requests reading the unrecognized mails again', async () => {
+    const fake = api().on('POST', '/api/mail/reprocess', {
+      status: 200,
+      data: {
+        latestRun: run,
+        unrecognizedTotal: 9,
+        mailboxAddress: 'x7k2q@mail.example.com',
+        reprocessRequestedAt: '2026-12-14T08:00:00Z',
+      },
+    });
+    const { element, settle } = await render(fake);
+
+    element.querySelector<HTMLButtonElement>('button.reprocess')!.click();
+    await settle();
+
+    expect(fake.calls.some((c) => c.path === '/api/mail/reprocess' && c.method === 'POST')).toBe(
+      true,
+    );
+    expect(element.querySelector('button.reprocess')).toBeNull();
+    expect(element.querySelector('.reprocess-pending')!.textContent).toContain('14.12.2026');
+  });
+
+  it('shows a pending request instead of the button', async () => {
+    const { element } = await render(api(run, 'x7k2q@mail.example.com', '2026-12-14T08:00:00Z'));
+
+    expect(element.querySelector('button.reprocess')).toBeNull();
+    expect(element.querySelector('.reprocess-pending')).not.toBeNull();
+  });
+
+  it('offers no reprocessing before the first run', async () => {
+    const { element } = await render(api(null));
+
+    expect(element.querySelector('button.reprocess')).toBeNull();
   });
 });

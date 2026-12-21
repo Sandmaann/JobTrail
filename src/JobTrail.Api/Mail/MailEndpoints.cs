@@ -12,6 +12,7 @@ public static class MailEndpoints
         mail.MapGet("/senders", GetSendersAsync).WithName("GetMailSenders");
         mail.MapPut("/senders", UpdateSendersAsync).WithName("UpdateMailSenders");
         mail.MapGet("/status", StatusAsync).WithName("GetMailStatus");
+        mail.MapPost("/reprocess", ReprocessAsync).WithName("ReprocessUnrecognizedMails");
         return app;
     }
 
@@ -24,4 +25,8 @@ public static class MailEndpoints
 
     internal static async Task<Ok<MailStatus>> StatusAsync(IMailSettingsService service, CancellationToken cancellationToken) =>
         TypedResults.Ok(await service.StatusAsync(cancellationToken));
+
+    /// <summary>The worker picks the request up within a minute and reads the "not recognized" mails again.</summary>
+    internal static async Task<Ok<MailStatus>> ReprocessAsync(IMailSettingsService service, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.RequestReprocessAsync(cancellationToken));
 }

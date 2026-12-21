@@ -818,8 +818,16 @@ export const de = {
       senders: 'Erlaubte Absender',
       sendersHint:
         'Eine Adresse oder Domain pro Zeile, z. B. „stepstone.de“ oder „jobs@example.com“. Bei weitergeleiteten Mails zählt der ursprüngliche Absender.',
+      aliasDomains: 'Alias-Domains',
+      aliasDomainsHint:
+        'Eine Domain pro Zeile, z. B. „passmail.net“. Kommt eine Mail über einen Alias-Dienst wie Proton Pass („jobs_at_xing_com_abc@passmail.net“), zählt der ursprüngliche Absender.',
       save: 'Absender speichern',
       saved: 'Gespeichert.',
+      reprocess: 'Nicht erkannte Mails neu verarbeiten',
+      reprocessHint:
+        'Liest die Mails aus „JobTrail/Nicht erkannt“ noch einmal mit den aktuellen Absendern und Alias-Domains. Erlaubte Mails gehen an die KI (Tageslimit gilt), die übrigen bleiben im Ordner.',
+      reprocessPending:
+        'Neu verarbeiten angefordert ({date}). Der Worker startet innerhalb einer Minute; danach die Seite neu laden.',
     },
     tokens: {
       title: 'API-Tokens',

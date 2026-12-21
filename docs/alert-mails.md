@@ -5,7 +5,7 @@ Job portals send job alerts by mail. JobTrail can read these mails from a mailbo
 ## How it works
 
 1. **Mailbox** (job `FetchAlertMails`, every 30 minutes). The worker reads new mails in a mailbox that exists only for JobTrail.
-2. **Sender check without AI.** Only mails from a sender on the allowlist go on. For a forwarded mail, the original sender in the forwarded header counts ("Von:" / "From:"). All other mails are moved to the folder `JobTrail/Nicht erkannt` and nobody reads them.
+2. **Sender check without AI.** Only mails from a sender on the allowlist go on. For a forwarded mail, the original sender in the forwarded header counts ("Von:" / "From:"); for a mail through an alias service, the original sender the alias names (see [Alias domains](#alias-domains)). All other mails are moved to the folder `JobTrail/Nicht erkannt` and nobody reads them.
 3. **Reading with AI** (limit `JOBTRAIL_MAIL_DAILY_LIMIT`). The AI takes title, company, place, remote share, link and the short text of each posting from the mail.
    - Mails with postings are moved to `JobTrail/Verarbeitet`.
    - Mails without postings (newsletters, confirmations) are moved to `JobTrail/Nicht erkannt`.
@@ -16,6 +16,15 @@ Job portals send job alerts by mail. JobTrail can read these mails from a mailbo
 6. **Scoring.** As for the job sources. A posting that waits for research is scored after its research, as long as research is left today, and at the latest after a day.
 
 The settings page (*Einstellungen → Quellen und Mail → Alert-Mails*) shows the address of the mailbox with a button to copy it (after the first run), and the last run of the mailbox: how many mails it found, how many the AI read, how many it did not recognize, how many postings it found and how many were new, or the error.
+
+### Reading "not recognized" mails again
+
+After you changed the allowlist or the alias domains, *Nicht erkannte Mails neu verarbeiten* on the settings page reads the mails in `JobTrail/Nicht erkannt` again. The web app has no access to the mailbox, so the button only stores the request; the worker job `ReprocessAlertMails` looks for it every minute (a database query, no mailbox connection) and then:
+
+1. moves every mail from `JobTrail/Nicht erkannt` back to the source folder and forgets that it was handled,
+2. runs the normal mail run: sender check with the current settings, then the AI within today's limit.
+
+Mails that still fail the sender check go back to `JobTrail/Nicht erkannt` without an AI call. Mails the AI read before without finding postings (newsletters) are read again and cost one call each. The request ends with the run, also when the mailbox cannot be opened; the error shows in the last run.
 
 ## Setting up the mailbox
 
@@ -69,6 +78,14 @@ Forward by **sender only**, never everything: the rule decides what leaves your 
 *Einstellungen → Quellen und Mail → Alert-Mails → Erlaubte Absender*: one address (`jobs@example.com`) or domain (`stepstone.de`, which also covers subdomains such as `mail.stepstone.de`) per line. The list starts with the common German job portals.
 
 The allowlist is a filter for costs and privacy, not a security boundary: anyone who knows the address of the JobTrail mailbox can send a mail that claims to be forwarded from a portal. Keep the address to yourself. The worst such a mail can do is put postings into your inbox and cost one AI call.
+
+## Alias domains
+
+Alias services hide your real address and rewrite the sender of every mail. Proton Pass turns `jobs@mail.example.com` into a reverse alias such as `jobs_at_mail_example_com_abcde@passmail.net`. The allowlist alone would only see `passmail.net`.
+
+*Einstellungen → Quellen und Mail → Alert-Mails → Alias-Domains*: one domain per line. A sender on one of these domains (also in a forwarded header) is checked by the original address its reverse alias names: the part before `_at_` is the local part, the rest with `_` read as `.` the domain, without the random suffix at the end. The list starts with the Proton Pass domains `passmail.net`, `passmail.com`, `passinbox.com` and `passfwd.com`; add another service that writes reverse aliases the same way, or empty the list to turn this off.
+
+Like the allowlist, this is a filter for costs, not a security boundary.
 
 ## Web research
 

@@ -7,10 +7,18 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { de } from '../i18n/de';
 import { problemMessage } from '../shared/problems';
-import { MailService, type MailRunSummary, type MailStatus } from './mail.service';
+import {
+  MailService,
+  type MailRunSummary,
+  type MailSenders,
+  type MailStatus,
+} from './mail.service';
 import { lines } from './search-profile.service';
 
-/** Settings section: state of the alert mailbox (address, last run, unrecognized mails) and the sender allowlist. */
+/**
+ * Settings section: state of the alert mailbox (address, last run, unrecognized mails and reading them again), the
+ * sender allowlist and the alias domains.
+ */
 @Component({
   selector: 'app-mail-section',
   imports: [DatePipe, MatButtonModule, MatFormFieldModule, MatInputModule, ReactiveFormsModule],
@@ -29,6 +37,7 @@ export class MailSection implements OnInit {
   protected readonly copied = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly senders = new FormControl('', { nonNullable: true });
+  protected readonly aliasDomains = new FormControl('', { nonNullable: true });
 
   async ngOnInit(): Promise<void> {
     const [status, senders] = await Promise.all([this.service.status(), this.service.senders()]);
@@ -36,7 +45,7 @@ export class MailSection implements OnInit {
       this.status.set(status.data);
     }
     if (senders.ok) {
-      this.senders.setValue(senders.data.allowedSenders.join('\n'));
+      this.showSenders(senders.data);
     }
     const failed = !status.ok ? status : !senders.ok ? senders : null;
     if (failed) {
@@ -70,14 +79,37 @@ export class MailSection implements OnInit {
     }
     this.busy.set(true);
     this.saved.set(false);
-    const result = await this.service.updateSenders(lines(this.senders.value));
+    const result = await this.service.updateSenders(
+      lines(this.senders.value),
+      lines(this.aliasDomains.value),
+    );
     this.busy.set(false);
     if (result.ok) {
       this.error.set(null);
       this.saved.set(true);
-      this.senders.setValue(result.data.allowedSenders.join('\n'));
+      this.showSenders(result.data);
     } else {
       this.error.set(problemMessage(result.error));
     }
+  }
+
+  protected async reprocess(): Promise<void> {
+    if (this.busy()) {
+      return;
+    }
+    this.busy.set(true);
+    const result = await this.service.reprocess();
+    this.busy.set(false);
+    if (result.ok) {
+      this.error.set(null);
+      this.status.set(result.data);
+    } else {
+      this.error.set(problemMessage(result.error));
+    }
+  }
+
+  private showSenders(senders: MailSenders): void {
+    this.senders.setValue(senders.allowedSenders.join('\n'));
+    this.aliasDomains.setValue(senders.aliasDomains.join('\n'));
   }
 }

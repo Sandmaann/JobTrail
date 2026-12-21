@@ -1,7 +1,10 @@
 namespace JobTrail.Application.Mail;
 
-/// <summary>Senders whose mails go to the AI; addresses or domains.</summary>
-public sealed record MailSendersDto(IReadOnlyList<string> AllowedSenders);
+/// <summary>
+/// Senders whose mails go to the AI (addresses or domains), and the domains of alias services whose reverse aliases
+/// ("jobs_at_example_com_abcde@passmail.net") are checked by the original sender they name.
+/// </summary>
+public sealed record MailSendersDto(IReadOnlyList<string> AllowedSenders, IReadOnlyList<string> AliasDomains);
 
 /// <summary>The latest alert mail run; see <see cref="Domain.Mail.MailRun"/> for the counts.</summary>
 public sealed record MailRunSummary(
@@ -19,8 +22,9 @@ public sealed record MailRunSummary(
 /// State of the alert mail source for the settings page. <c>LatestRun</c> is null until the worker has read the mailbox
 /// once (it does not run without IMAP settings); <c>UnrecognizedTotal</c> counts the mails moved to the "not recognized"
 /// folder in the runs kept (90 days). <c>MailboxAddress</c> is the address of the mailbox as of the latest run, for copying.
+/// <c>ReprocessRequestedAt</c> is set while a request to read the "not recognized" mails again waits for the worker.
 /// </summary>
-public sealed record MailStatus(MailRunSummary? LatestRun, int UnrecognizedTotal, string? MailboxAddress);
+public sealed record MailStatus(MailRunSummary? LatestRun, int UnrecognizedTotal, string? MailboxAddress, DateTimeOffset? ReprocessRequestedAt);
 
 /// <summary>What the processing of one alert mail found.</summary>
 /// <param name="IsAlert">False when the mail holds no job postings; it then goes to the "not recognized" folder.</param>

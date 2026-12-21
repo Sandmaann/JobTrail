@@ -2,7 +2,7 @@
 
 Shukatsu (就活, Japanese for "job hunting") is a self-hosted tool for finding job postings and tracking job applications. It runs as a small Docker Compose setup on a home server or NAS. Your data stays with you: no hosted backend, your own AI API key, your criteria as configuration.
 
-> **Status:** version 0.9.3, for a test in daily use. What is in it: [CHANGELOG.md](CHANGELOG.md). What comes next: [roadmap](docs/plan.md#roadmap).
+> **Status:** version 0.9.4, for a test in daily use. What is in it: [CHANGELOG.md](CHANGELOG.md). What comes next: [roadmap](docs/plan.md#roadmap).
 
 ## About this project and AI
 
